@@ -16,7 +16,7 @@ const copyFeedback = {
   copied: { label: "Email copied", message: "Email address copied." },
   failed: {
     label: "Could not copy",
-    message: "Could not copy the address. You can use the email link instead.",
+    message: "Could not copy the address. You can use Email us instead.",
   },
 } as const;
 
@@ -85,9 +85,6 @@ function Studio({ options }: { options: MountOptions }) {
               Right now, that means Brickhold: a castle full of contraptions,
               creatures, and one more reason to call your friends.
             </p>
-            <a className="studio-text-link" href="#contact">
-              Pull up a chair. Say hello. <Arrow />
-            </a>
           </div>
         </div>
       </section>
@@ -127,9 +124,6 @@ function Studio({ options }: { options: MountOptions }) {
             </div>
           </div>
           <div className="contact-bottom">
-            <a className="contact-email" href={`mailto:${email}`}>
-              {email}
-            </a>
             <div className="contact-actions">
               <a className="button" href={`mailto:${email}`}>
                 Email us <Arrow diagonal />

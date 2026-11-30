@@ -60,10 +60,10 @@ test("all four independent sections render, artwork loads and contact works", as
     "src",
     /media\/brickhold-logo.webp$/,
   );
-  await expect(page.locator(".contact-email")).toHaveAttribute(
-    "href",
-    "mailto:hello@brokenrobotstudio.co.za",
-  );
+  await expect(page.locator(".contact-email")).toHaveCount(0);
+  await expect(
+    page.locator(".contact-actions").getByRole("link", { name: "Email us" }),
+  ).toHaveAttribute("href", "mailto:hello@brokenrobotstudio.co.za");
   for (const img of await page.locator("img:visible").all()) {
     await img.scrollIntoViewIfNeeded();
     await expect
