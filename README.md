@@ -67,7 +67,7 @@ Tests start their own production preview on port 4173 and cover loading all four
 
 ## Loading and caching
 
-Production builds include the section manifest and static content in the HTML, so rendering does not wait for separate manifest or JSON requests. Styles, section modules, the opening artwork and fonts are discovered early through preload hints. The gameplay video downloads only when played.
+Production builds include the section manifest and static content in the HTML, so rendering does not wait for separate manifest or JSON requests. Styles, section modules, the opening artwork and fonts are discovered early through preload hints. The opening scene's looping background (AV1 WebM with an H.264 MP4 fallback) starts streaming only after its matching first-frame still has loaded; it pauses with the motion control or offscreen and is never downloaded for reduced-motion or Save-Data visitors. The Defend gameplay video downloads only when played.
 
 Media and section bundles use content fingerprints under `cache/<hash>/`; fonts and shell bundles use Vite's hashed filenames. Unchanged files retain the same URLs, while changed files get new ones. Development keeps live content requests, and optional BFF mode still fetches its API.
 

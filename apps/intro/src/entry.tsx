@@ -8,10 +8,19 @@ import {
 import site from "../../../content/site.json";
 import "./style.css";
 
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
 function Intro({ options }: { options: MountOptions }) {
   const scene = useRef<HTMLElement>(null);
+  const poster = useRef<HTMLImageElement>(null);
+  const backdrop = useRef<HTMLVideoElement>(null);
   const [motionPaused, setMotionPaused] = useState(false);
   const [inView, setInView] = useState(true);
+  const [posterReady, setPosterReady] = useState(false);
+  const [backdropShown, setBackdropShown] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia(reducedMotionQuery).matches,
+  );
   useEffect(() => {
     const root = document.documentElement;
     root.toggleAttribute("data-decoration-paused", motionPaused);
@@ -25,6 +34,28 @@ function Intro({ options }: { options: MountOptions }) {
     observer.observe(scene.current);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const preference = window.matchMedia(reducedMotionQuery);
+    const update = () => setReducedMotion(preference.matches);
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (poster.current?.complete) setPosterReady(true);
+  }, []);
+  // The looping capture starts on the poster's frame, only after the poster
+  // has painted, and follows the same pause/offscreen/reduced-motion rules as
+  // the other decoration. Save-Data visitors keep the still.
+  useEffect(() => {
+    const video = backdrop.current;
+    if (!video) return;
+    const saveData = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection?.saveData;
+    if (posterReady && inView && !motionPaused && !reducedMotion && !saveData)
+      void video.play().catch(() => {});
+    else video.pause();
+  }, [posterReady, inView, motionPaused, reducedMotion]);
   function lookAround(event: PointerEvent<HTMLElement>) {
     if (
       motionPaused ||
@@ -58,12 +89,40 @@ function Intro({ options }: { options: MountOptions }) {
     >
       <div className="intro-world">
         <img
-          src={media(options, "portal.webp")}
+          ref={poster}
+          src={media(options, "intro-poster.webp")}
           alt="Brickhold gameplay: a troll and skeletons emerge from the glowing purple castle portal"
-          width="1920"
-          height="1080"
+          width="1280"
+          height="720"
           fetchPriority="high"
+          onLoad={() => setPosterReady(true)}
+          onError={() => setPosterReady(true)}
         />
+        <video
+          ref={backdrop}
+          className="intro-backdrop"
+          data-shown={backdropShown}
+          aria-hidden="true"
+          tabIndex={-1}
+          width="1280"
+          height="720"
+          preload="none"
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          disableRemotePlayback
+          onPlaying={() => setBackdropShown(true)}
+        >
+          <source
+            src={media(options, "intro-loop.webm")}
+            type='video/webm; codecs="av01.0.05M.08"'
+          />
+          <source
+            src={media(options, "intro-loop.mp4")}
+            type='video/mp4; codecs="avc1.64001F"'
+          />
+        </video>
         <div className="intro-portal-light" aria-hidden="true" />
       </div>
       <div className="intro-shade" aria-hidden="true" />

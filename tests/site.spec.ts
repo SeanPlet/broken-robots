@@ -101,13 +101,15 @@ test("production bootstraps content and reuses cached artwork on reload", async 
   const hero = page.locator(".intro-world img");
   await expect(hero).toHaveAttribute(
     "src",
-    /\/cache\/[a-f0-9]{16}\/media\/portal.webp$/,
+    /\/cache\/[a-f0-9]{16}\/media\/intro-poster.webp$/,
   );
   await hero.evaluate((img: HTMLImageElement) => img.decode());
   expect(
     requests.filter((path) => /mfe-manifest\.json$|\/data\//.test(path)),
   ).toEqual([]);
-  expect(requests.filter((path) => path.endsWith(".mp4"))).toEqual([]);
+  expect(requests.filter((path) => path.endsWith("horde-loop.mp4"))).toEqual(
+    [],
+  );
   await expect(
     page.locator('link[rel="modulepreload"][href*="/mfe/"]'),
   ).toHaveCount(4);
@@ -534,7 +536,7 @@ test("hero and enemy cards fit across desktop, tablets and narrow phones", async
   }
 });
 
-test("intro motion runs gently, pauses on request or offscreen, and respects reduced motion", async ({
+test("intro motion and background capture run gently, pause on request or offscreen, and respect reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -587,6 +589,13 @@ test("intro motion runs gently, pauses on request or offscreen, and respects red
       ),
     )
     .toBe(true);
+  const backdrop = page.locator(".intro-backdrop");
+  const backdropTime = () =>
+    backdrop.evaluate((video: HTMLVideoElement) => video.currentTime);
+  await expect(backdrop).toHaveJSProperty("paused", false);
+  await expect(backdrop).toHaveAttribute("data-shown", "true");
+  await expect(backdrop).toHaveCSS("opacity", "1");
+  await expect.poll(backdropTime).toBeGreaterThan(0.3);
   const initialOffsets = await offsets();
   await page.mouse.move(200, 250);
   await expect.poll(offsets).not.toEqual(initialOffsets);
@@ -594,6 +603,8 @@ test("intro motion runs gently, pauses on request or offscreen, and respects red
   await page.getByRole("button", { name: "Pause decorative motion" }).focus();
   await page.keyboard.press("Enter");
   await expectState("paused");
+  await expect(backdrop).toHaveJSProperty("paused", true);
+  const pausedFrame = await backdropTime();
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
@@ -612,26 +623,36 @@ test("intro motion runs gently, pauses on request or offscreen, and respects red
   });
   expect(await offsets()).toEqual(pausedOffsets);
   expect(await animations()).toEqual(pausedAnimations);
+  expect(await backdropTime()).toBe(pausedFrame);
+  await expect(backdrop).toBeVisible();
 
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect(intro).not.toBeInViewport();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(intro).toBeInViewport();
   await expectState("paused");
+  await expect(backdrop).toHaveJSProperty("paused", true);
   await page.getByRole("button", { name: "Resume decorative motion" }).click();
   await expectState("running");
+  await expect(backdrop).toHaveJSProperty("paused", false);
+  await expect.poll(backdropTime).toBeGreaterThan(pausedFrame);
   await page.mouse.move(1000, 200);
   await expect.poll(offsets).not.toEqual(pausedOffsets);
 
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect(intro).not.toBeInViewport();
   await expectState("paused");
+  await expect(backdrop).toHaveJSProperty("paused", true);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expectState("running");
+  await expect(backdrop).toHaveJSProperty("paused", false);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".intro-motion-toggle")).toBeHidden();
   await expect.poll(animations).toEqual([]);
+  await expect(backdrop).toHaveJSProperty("paused", true);
+  await expect(backdrop).toBeHidden();
+  await expect(page.locator(".intro-world img")).toBeVisible();
   await expect(page.locator(".intro-world")).toHaveCSS("transform", "none");
   const reducedOffsets = await offsets();
   await page.mouse.move(300, 300);
@@ -680,7 +701,7 @@ test("reduced-motion visitors receive a paused preview until they choose to play
   await page.emulateMedia({ reducedMotion: "reduce" });
   const animatedRequests: string[] = [];
   page.on("request", (request) => {
-    if (request.url().endsWith("-loop.webp"))
+    if (/-loop\.webp$|intro-loop\./.test(request.url()))
       animatedRequests.push(request.url());
   });
   await page.goto("/");
@@ -1012,7 +1033,7 @@ test("the complete artifact works below a GitHub Pages repository path", async (
   await waitForGuide(page);
   await expect(page.locator(".intro-world img")).toHaveAttribute(
     "src",
-    /\/broken-robots\/cache\/[a-f0-9]{16}\/media\/portal.webp$/,
+    /\/broken-robots\/cache\/[a-f0-9]{16}\/media\/intro-poster.webp$/,
   );
   await expect(page.locator(".intro-game-logo")).toHaveAttribute(
     "src",

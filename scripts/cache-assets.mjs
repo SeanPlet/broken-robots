@@ -68,7 +68,7 @@ export async function emitBootstrap(directory, snapshot) {
     `<link rel="stylesheet" data-mfe="${name}" href="./${entry.stylesheet}">`,
     `<link rel="modulepreload" href="./${entry.module}">`,
   ]);
-  for (const image of ["portal.webp", "brickhold-logo.webp"]) {
+  for (const image of ["intro-poster.webp", "brickhold-logo.webp"]) {
     hints.push(
       `<link rel="preload" as="image" fetchpriority="high" href="./${snapshot.assets[`media/${image}`]}">`,
     );
