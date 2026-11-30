@@ -371,6 +371,10 @@
   height: 100%;
   object-fit: contain;
 }
+.guide-card[data-category="shardkeepers"] .guide-card-image img {
+  object-fit: cover;
+  object-position: center 55%;
+}
 .guide-card-copy {
   display: flex;
   flex-direction: column;
@@ -409,6 +413,35 @@
   border-top: 1px dashed #d4bc91;
   padding-top: 11px;
   margin-top: auto;
+}
+/* Reserve two lines for longer enemy names. */
+.guide-card[data-category="enemies"] .guide-card-name {
+  min-height: 2lh;
+}
+.guide-card[data-category="shardkeepers"] .guide-card-name {
+  margin-bottom: 4px;
+}
+.guide-card[data-category="enemies"] .guide-card-description {
+  min-height: calc(4lh + 12px);
+}
+.guide-grid[data-category="shardkeepers"] {
+  grid-auto-rows: 1fr;
+}
+.guide-card-role {
+  margin: 0;
+  font-synthesis: style;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #705125;
+}
+.guide-card-super {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #615166;
+}
+.guide-card-super strong {
+  color: var(--ink);
 }
 .guide-card[data-category="upgrades"] {
   /* Keep the coloured headers and border on the same pixel axes. */
@@ -524,59 +557,6 @@
   letter-spacing: 0.5px;
   color: #806f83;
 }
-.guide-heroes {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: 145px minmax(0, 1fr);
-  align-items: center;
-  gap: 30px;
-  padding: 25px 28px;
-  margin: 8px 7px 20px;
-  border-top: 1px solid #b69bd84a;
-  border-bottom: 1px solid #b69bd84a;
-  background: #b69bd80a;
-}
-.guide-heroes .guide-hero-particles {
-  z-index: -1;
-  --particle-color: #e5b55b;
-  --particle-accent: #c297ef;
-}
-.guide-heroes .guide-hero-particles i:nth-child(3) {
-  --particle-x: 21%;
-  --particle-y: 15%;
-}
-.guide-hero-portrait {
-  width: 145px;
-  height: 145px;
-  object-fit: contain;
-  background: var(--paper);
-  border: 3px solid #100d20;
-  border-radius: 5px;
-  box-shadow: 4px 5px 0 #100d20;
-  transform: rotate(-3deg);
-}
-.guide-hero-copy {
-  min-width: 0;
-}
-.guide-hero-copy .eyebrow {
-  color: #bba5d6;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  margin-bottom: 12px;
-}
-.guide-hero-copy h3 {
-  color: var(--paper);
-  font: 400 clamp(21px, 2.3vw, 29px)/1.25 var(--display);
-  letter-spacing: -0.5px;
-  margin-bottom: 12px;
-}
-.guide-hero-copy > p:not(.eyebrow) {
-  color: #c6b7d8;
-  font-size: 13px;
-  line-height: 1.75;
-  max-width: 670px;
-}
 .guide-bottom {
   display: flex;
   justify-content: center;
@@ -652,7 +632,9 @@
     min-height: 42px;
     font-size: 9px;
   }
-  .guide-card-description {
+  .guide-card-description,
+  .guide-card-role,
+  .guide-card-super {
     font-size: 13px;
   }
   .guide-card-copy {
@@ -671,10 +653,6 @@
   }
   .guide-map-copy h3 {
     font-size: 28px;
-  }
-  .guide-heroes {
-    gap: 24px;
-    padding-inline: 20px;
   }
 }
 @media (max-width: 620px) {
@@ -773,27 +751,6 @@
   .guide-map-copy p:not(.eyebrow) {
     font-size: 13px;
   }
-  .guide-heroes {
-    grid-template-columns: 100px minmax(0, 1fr);
-    gap: 19px;
-    padding: 22px 10px;
-  }
-  .guide-hero-portrait {
-    width: 100px;
-    height: 112px;
-  }
-  .guide-hero-copy .eyebrow {
-    font-size: 7px;
-    letter-spacing: 1px;
-  }
-  .guide-hero-copy h3 {
-    font-size: 20px;
-    letter-spacing: -0.6px;
-  }
-  .guide-hero-copy > p:not(.eyebrow) {
-    font-size: 12px;
-    line-height: 1.65;
-  }
   .guide-bottom {
     gap: 12px;
     justify-content: space-between;
@@ -846,25 +803,5 @@
   }
   .guide-card-description {
     font-size: 13px;
-  }
-  .guide-heroes {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    text-align: center;
-    padding: 27px 16px;
-    gap: 20px;
-  }
-  .guide-hero-portrait {
-    width: 126px;
-    height: 126px;
-  }
-  .guide-hero-copy .eyebrow {
-    justify-content: center;
-  }
-  .guide-hero-copy h3 {
-    font-size: 24px;
-  }
-  .guide-hero-copy > p:not(.eyebrow) {
-    max-width: 310px;
   }
 }

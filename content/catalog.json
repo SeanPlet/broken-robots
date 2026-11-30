@@ -315,7 +315,7 @@
     "name": "Knight School",
     "eyebrow": "Defence",
     "description": "Guard post archers deal 20% more damage.",
-    "image": "media/upgrades/knight-school.webp",
+    "image": "media/upgrades/knight-school-corrected.webp",
     "alt": "A smiling knight wearing a silver helmet.",
     "kind": "Upgrade card artwork",
     "upgradeType": "defence"

@@ -21,6 +21,16 @@ export type CatalogEntry = {
   rare?: boolean;
 };
 export type SiteContent = {
+  shardkeepersIntro: string;
+  shardkeepers: {
+    id: string;
+    name: string;
+    role: string;
+    description: string;
+    super: { name: string; description: string };
+    image: string;
+    alt: string;
+  }[];
   maps: {
     id: string;
     name: string;
@@ -101,6 +111,25 @@ export function useContent<T>(options: MountOptions, endpoint: string) {
   }, [options.baseUrl, options.apiBase, endpoint, embedded]);
   return state;
 }
+export function Mail() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
     <svg

@@ -20,6 +20,11 @@ const tabs = [
   { id: "kingdoms", label: "Kingdoms" },
 ] as const;
 type Category = (typeof tabs)[number]["id"];
+type RosterEntry = Omit<CatalogEntry, "category"> & {
+  category: CatalogEntry["category"] | "shardkeepers";
+  role?: string;
+  super?: SiteContent["shardkeepers"][number]["super"];
+};
 
 function Spark({ className = "" }: { className?: string }) {
   return (
@@ -42,7 +47,7 @@ function RosterCard({
   index,
   options,
 }: {
-  entry: CatalogEntry;
+  entry: RosterEntry;
   index: number;
   options: MountOptions;
 }) {
@@ -65,13 +70,21 @@ function RosterCard({
             src={media(options, entry.image.replace(/^media\//, ""))}
             alt={entry.alt}
             loading="lazy"
-            width={entry.category === "upgrades" ? "116" : "427"}
+            width={
+              entry.category === "upgrades"
+                ? "116"
+                : entry.category === "shardkeepers"
+                  ? "800"
+                  : "427"
+            }
             height={
               entry.category === "upgrades"
                 ? "116"
-                : entry.category === "traps"
-                  ? "241"
-                  : "427"
+                : entry.category === "shardkeepers"
+                  ? "1000"
+                  : entry.category === "traps"
+                    ? "241"
+                    : "427"
             }
           />
         </div>
@@ -92,34 +105,23 @@ function RosterCard({
           <h3 className="guide-card-name" id={titleId}>
             {entry.name}
           </h3>
-          <p className="guide-card-description">{entry.description}</p>
+          {entry.role && (
+            <p className="guide-card-role">
+              <em>Role: {entry.role}</em>
+            </p>
+          )}
+          {entry.category !== "shardkeepers" && (
+            <p className="guide-card-description">{entry.description}</p>
+          )}
+          {entry.super && (
+            <p className="guide-card-super">
+              <strong>Super: {entry.super.name}.</strong>{" "}
+              {entry.super.description}
+            </p>
+          )}
         </div>
       </div>
     </article>
-  );
-}
-
-function ShardkeeperPreview({ options }: { options: MountOptions }) {
-  return (
-    <div className="guide-heroes" aria-labelledby="guide-heroes-title">
-      <AmbientParticles className="guide-hero-particles" shape="runes" />
-      <img
-        className="guide-hero-portrait"
-        src={media(options, "hero.webp")}
-        alt="A smiling yellow-headed Shardkeeper in a red torso and blue legs, standing in Brickhold's courtyard"
-        loading="lazy"
-        width="800"
-        height="800"
-      />
-      <div className="guide-hero-copy">
-        <p className="eyebrow">THE OTHER SIDE OF THE FIGHT</p>
-        <h3 id="guide-heroes-title">Choose your Shardkeeper.</h3>
-        <p>
-          The heroes behind the defenses. We’ll introduce the playable roster
-          here as it takes shape.
-        </p>
-      </div>
-    </div>
   );
 }
 
@@ -139,6 +141,7 @@ function GuideContent({
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const panelsRef = usePanelTransition(category, "collection");
   function count(id: Category) {
+    if (id === "shardkeepers") return site.data?.shardkeepers.length;
     return id === "kingdoms"
       ? site.data?.maps.length
       : catalog.data?.filter((entry) => entry.category === id).length;
@@ -180,13 +183,11 @@ function GuideContent({
               onClick={() => setCategory(tab.id)}
             >
               {tab.label}
-              {tab.id !== "shardkeepers" && (
-                <span aria-hidden="true">
-                  {count(tab.id) === undefined
-                    ? "…"
-                    : String(count(tab.id)).padStart(2, "0")}
-                </span>
-              )}
+              <span aria-hidden="true">
+                {count(tab.id) === undefined
+                  ? "…"
+                  : String(count(tab.id)).padStart(2, "0")}
+              </span>
             </button>
           ))}
         </div>
@@ -194,10 +195,18 @@ function GuideContent({
       <div className="guide-panels" ref={panelsRef}>
         {tabs.map((tab) => {
           const isMaps = tab.id === "kingdoms";
-          const error = isMaps ? site.error : catalog.error;
-          const loading = isMaps ? !site.data : !catalog.data;
-          const entries =
-            catalog.data?.filter((entry) => entry.category === tab.id) ?? [];
+          const isHeroes = tab.id === "shardkeepers";
+          const error = isMaps || isHeroes ? site.error : catalog.error;
+          const loading = isMaps || isHeroes ? !site.data : !catalog.data;
+          const entries: RosterEntry[] = isHeroes
+            ? (site.data?.shardkeepers.map((hero) => ({
+                ...hero,
+                category: "shardkeepers" as const,
+                eyebrow: "Shardkeeper",
+                kind: hero.role,
+              })) ?? [])
+            : (catalog.data?.filter((entry) => entry.category === tab.id) ??
+              []);
           return (
             <div
               key={tab.id}
@@ -211,9 +220,7 @@ function GuideContent({
               aria-hidden={category !== tab.id}
               inert={category !== tab.id}
             >
-              {tab.id === "shardkeepers" ? (
-                <ShardkeeperPreview options={options} />
-              ) : error ? (
+              {error ? (
                 <div className="guide-state" role="alert">
                   <p>{error}</p>
                   <button className="button guide-reload" onClick={onRetry}>
@@ -262,18 +269,22 @@ function GuideContent({
                   <p className="guide-collection-intro">
                     <span className="guide-roster-count">
                       {entries.length}{" "}
-                      {tab.id === "traps"
-                        ? "defenses"
-                        : tab.id === "upgrades"
-                          ? "upgrades"
-                          : "troublemakers"}
+                      {isHeroes
+                        ? "Shardkeepers"
+                        : tab.id === "traps"
+                          ? "defenses"
+                          : tab.id === "upgrades"
+                            ? "upgrades"
+                            : "troublemakers"}
                       .
                     </span>{" "}
-                    {tab.id === "traps"
-                      ? "Build a plan. Make it everyone's problem."
-                      : tab.id === "upgrades"
-                        ? "A roguelike twist between waves. Choose upgrade cards to strengthen your traps, grow your stud income, bolster your defenses or power up your heroes."
-                        : "Know what is coming through that portal."}
+                    {isHeroes
+                      ? site.data!.shardkeepersIntro
+                      : tab.id === "traps"
+                        ? "Build a plan. Make it everyone's problem."
+                        : tab.id === "upgrades"
+                          ? "A roguelike twist between waves. Choose upgrade cards to strengthen your traps, grow your stud income, bolster your defenses or power up your heroes."
+                          : "Know what is coming through that portal."}
                   </p>
                   <div className="guide-grid" data-category={tab.id}>
                     {entries.map((entry, index) => (
@@ -302,7 +313,7 @@ function GuideContent({
 }
 function FieldGuide({ options }: { options: MountOptions }) {
   const [attempt, setAttempt] = useState(0);
-  const [category, setCategory] = useState<Category>("traps");
+  const [category, setCategory] = useState<Category>("shardkeepers");
   return (
     <section
       className="field-guide"
@@ -321,7 +332,8 @@ function FieldGuide({ options }: { options: MountOptions }) {
             Meet your problems.
           </h2>
           <p className="guide-intro">
-            The heroes, defenses, creatures, upgrades, and places worth protecting.
+            The heroes, defenses, creatures, upgrades, and places worth
+            protecting.
           </p>
         </div>
         <GuideContent

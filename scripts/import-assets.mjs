@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const source = resolve(process.argv[2] ?? resolve(homedir(), "Downloads"));
 const output = resolve(root, "apps/shell/public/media");
 await mkdir(resolve(output, "catalog"), { recursive: true });
+await mkdir(resolve(output, "shardkeepers"), { recursive: true });
 sharp.cache({ memory: 64 });
 sharp.concurrency(2);
 
@@ -25,6 +26,26 @@ export const screenshotSources = {
   "funnel.webp": { source: "07_barricade_funnel.jpg", width: 1600 },
   "battle.webp": { source: "01_horde_through_traps.jpg", width: 1600 },
   "hero.webp": { source: "hero.jpg", width: 800 },
+  "shardkeepers/knight.webp": {
+    source: "shardkeeper-knight.png",
+    width: 800,
+    quality: 88,
+  },
+  "shardkeepers/archer.webp": {
+    source: "shardkeeper-archer.png",
+    width: 800,
+    quality: 88,
+  },
+  "shardkeepers/mage.webp": {
+    source: "shardkeeper-mage.png",
+    width: 800,
+    quality: 88,
+  },
+  "shardkeepers/engineer.webp": {
+    source: "shardkeeper-engineer.png",
+    width: 800,
+    quality: 88,
+  },
   "cover.webp": { source: "cover_1260x1000.png", width: 1260 },
   "banner.webp": { source: "banner_1920x480.png", width: 1920 },
   "trap-roster.webp": { source: "trap_roster.png", width: 1920 },
@@ -89,7 +110,7 @@ async function report(filename) {
 for (const [filename, asset] of Object.entries(screenshotSources)) {
   await sharp(resolve(source, asset.source))
     .resize({ width: asset.width, withoutEnlargement: true })
-    .webp({ quality: 85, effort: 4 })
+    .webp({ quality: asset.quality ?? 85, effort: 4 })
     .toFile(resolve(output, filename));
   await report(filename);
 }
@@ -97,8 +118,15 @@ for (const [filename, original, width] of [
   ["studio-logo.webp", "broken_robot.png", 1200],
   ["brickhold-logo.webp", "brickhold_logo.png", 1756],
 ]) {
-  await sharp(resolve(source, original))
-    .resize({ width, withoutEnlargement: true })
+  const logo = sharp(resolve(source, original)).resize({
+    width,
+    withoutEnlargement: true,
+  });
+  if (filename === "brickhold-logo.webp") {
+    // Keep the original wordmark and swords; crop away the baked tagline.
+    logo.extract({ left: 0, top: 128, width: 1756, height: 212 });
+  }
+  await logo
     .webp({ lossless: true, effort: 4 })
     .toFile(resolve(output, filename));
   await report(filename);

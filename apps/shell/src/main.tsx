@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Arrow, media, type MountOptions } from "../../../packages/shared";
+import { Arrow, Mail, media, type MountOptions } from "../../../packages/shared";
 import { useDecorationInView } from "../../../packages/shared/use-decoration-in-view";
 import "./styles.css";
 
@@ -169,7 +169,7 @@ function App() {
             <a href="#workshop">Field guide</a>
             <a href="#studio">The studio</a>
             <a className="button nav-contact" href="#contact">
-              Contact us <Arrow diagonal />
+              Contact us <Mail />
             </a>
           </nav>
         </div>

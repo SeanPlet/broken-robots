@@ -1,4 +1,55 @@
 {
+  "shardkeepersIntro": "Every hero has a Super. Deal damage to fill the ring around your portrait, then press the right mouse button to unleash it.",
+  "shardkeepers": [
+    {
+      "id": "shardkeeper-01",
+      "name": "The Knight",
+      "role": "Tank / Melee",
+      "description": "The Knight wades into the horde with sword and shield. He has more hearts than any other hero, so he can hold the line while your traps do the rest.",
+      "super": {
+        "name": "Titan Form",
+        "description": "He grows to nearly twice his size for eight seconds. His sword hits twice as hard and sweeps wider, and he takes only half damage."
+      },
+      "image": "media/shardkeepers/knight.webp",
+      "alt": "The Knight in silver and blue armour with a crown crest, carrying a sword and shield in Brickhold's courtyard."
+    },
+    {
+      "id": "shardkeeper-02",
+      "name": "The Archer",
+      "role": "Fast ranged attacker",
+      "description": "An elf ranger with a crossbow in each hand, firing them in turn. She picks enemies off from a distance at a rapid clip. Watch her twelve-bolt supply, or press R to reload early.",
+      "super": {
+        "name": "Piercing Shot",
+        "description": "Hold to line up a lane, then let go to fire one huge bolt that tears through every enemy in its path."
+      },
+      "image": "media/shardkeepers/archer.webp",
+      "alt": "The Archer, a long-haired elf ranger in green, holding a crossbow in each hand in Brickhold's courtyard."
+    },
+    {
+      "id": "shardkeeper-03",
+      "name": "The Mage",
+      "role": "Ranged magic / Area damage",
+      "description": "An old wizard whose Magic Bolts burst on impact, hitting everything standing near the target. He has no ammo to worry about, just a steady stream of spells.",
+      "super": {
+        "name": "Meteor Shower",
+        "description": "Hold to mark a spot under the open sky, then let go and a rain of meteors pounds everything inside the circle."
+      },
+      "image": "media/shardkeepers/mage.webp",
+      "alt": "The Mage, a white-bearded wizard in a purple hat and robes, holding a glowing blue staff in Brickhold's courtyard."
+    },
+    {
+      "id": "shardkeeper-04",
+      "name": "The Engineer",
+      "role": "Melee / Machines",
+      "description": "A stout dwarf with a rune war hammer. Every swing hits hard and wide, and his clockwork drone hovers at his shoulder, taking shots at enemies nearby.",
+      "super": {
+        "name": "Dwarven Cannon",
+        "description": "Pick a spot to build his war machine, hop in, and lob ten explosive cannonballs wherever you aim."
+      },
+      "image": "media/shardkeepers/engineer.webp",
+      "alt": "The Engineer, an orange-bearded dwarf in a gold helmet, carrying a rune war hammer with a clockwork drone hovering at his shoulder."
+    }
+  ],
   "maps": [
     {
       "id": "playground",

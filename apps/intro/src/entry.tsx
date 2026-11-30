@@ -94,7 +94,7 @@ function Intro({ options }: { options: MountOptions }) {
             src={media(options, "brickhold-logo.webp")}
             alt="Brickhold"
             width="1756"
-            height="340"
+            height="212"
           />
         </h1>
         <p className="intro-tagline">

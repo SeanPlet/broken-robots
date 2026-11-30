@@ -20,14 +20,16 @@ const gallery: Record<
     image: string;
     caption: string;
     alt: string;
+    kind?: string;
     video?: string;
   }
 > = {
   world: {
     label: "The world",
-    image: "world.webp",
+    image: "playground.webp",
     caption: "The Playground",
-    alt: "An aerial in-game view of Brickhold's castle arena, gardens and crystal",
+    alt: "The Playground artwork showing a sunlit castle courtyard, blue-roofed guard posts, a glowing blue crystal and a purple portal amid green woodland.",
+    kind: "Map artwork",
   },
   build: {
     label: "Build",
@@ -72,7 +74,17 @@ function Brickhold({ options }: { options: MountOptions }) {
   const slidesRef = usePanelTransition(view, "gallery");
   const crystalRef = useDecorationInView<HTMLDivElement>();
   const { data } = useContent<SiteContent>(options, "site");
-  const selectedShot = gallery[view];
+  const playground = data?.maps.find((map) => map.id === "playground");
+  const shots: typeof gallery = {
+    ...gallery,
+    world: {
+      ...gallery.world,
+      image: playground?.image.replace(/^media\//, "") ?? gallery.world.image,
+      caption: playground?.name ?? gallery.world.caption,
+      alt: playground?.alt ?? gallery.world.alt,
+    },
+  };
+  const selectedShot = shots[view];
   const selectView = useCallback((id: string) => {
     videoRef.current?.pause();
     if (id === "defend" && videoRef.current) videoRef.current.currentTime = 0;
@@ -127,7 +139,7 @@ function Brickhold({ options }: { options: MountOptions }) {
           <span className="game-tape game-tape-right" aria-hidden="true" />
           <div className="game-visual">
             <div className="game-slides" ref={slidesRef}>
-              {Object.entries(gallery).map(([id, shot]) => (
+              {Object.entries(shots).map(([id, shot]) => (
                 <div
                   key={id}
                   className="game-shot"
@@ -201,7 +213,7 @@ function Brickhold({ options }: { options: MountOptions }) {
                   ? playing
                     ? "Animated gameplay"
                     : "Gameplay paused"
-                  : "In-game screenshot"}{" "}
+                  : (selectedShot.kind ?? "In-game screenshot")}{" "}
                 · {selectedShot.caption}
               </span>
             </span>
@@ -210,9 +222,9 @@ function Brickhold({ options }: { options: MountOptions }) {
             <div
               className="game-tabs"
               role="group"
-              aria-label="Brickhold screenshots"
+              aria-label="Brickhold gallery"
             >
-              {Object.entries(gallery).map(([id, entry]) => (
+              {Object.entries(shots).map(([id, entry]) => (
                 <button
                   type="button"
                   key={id}
@@ -229,7 +241,7 @@ function Brickhold({ options }: { options: MountOptions }) {
             </div>
           </div>
           <p className="game-gallery-caption">
-            A peek inside the actual game. Still building. Still breaking
+            A look at the world and gameplay. Still building. Still breaking
             things.
           </p>
         </div>

@@ -38,6 +38,8 @@ test("site presents the actual studio identity and development status", async ()
     assert.equal(site.studio.name, "Broken Robot");
     assert.equal(site.studio.email, "hello@brokenrobotstudio.co.za");
     assert.equal(site.game.status, "In development");
+    assert.equal(site.shardkeepers.length, 4);
+    assert.equal(site.shardkeepers[0].image, "media/shardkeepers/knight.webp");
     assert.equal(site.maps.length, 2);
     assert.equal(site.maps[0].id, "playground");
     assert.equal(site.maps[0].name, "The Playground");

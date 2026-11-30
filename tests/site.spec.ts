@@ -24,9 +24,9 @@ async function loadCollectionImages(page: Page) {
 
 async function waitForGuide(page: Page) {
   await expect(
-    page.getByRole("tab", { name: "The traps", exact: true }),
+    page.getByRole("tab", { name: "Shardkeepers", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(activeCollection(page).locator(".guide-card")).toHaveCount(8);
+  await expect(activeCollection(page).locator(".guide-card")).toHaveCount(4);
 }
 
 test("all four independent sections render, artwork loads and contact works", async ({
@@ -78,7 +78,7 @@ test("all four independent sections render, artwork loads and contact works", as
   expect(errors).toEqual([]);
   await page.evaluate(() => document.fonts.ready);
   await page.locator("#workshop").screenshot({
-    path: "test-results/field-guide-traps.png",
+    path: "test-results/field-guide-default-shardkeepers.png",
     style: collectionScreenshotStyle,
   });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -248,7 +248,7 @@ test("upgrade cards show the supplied effects, categories and rarities", async (
   await page.goto("/");
   await waitForGuide(page);
   await expect(page.getByRole("tab")).toHaveText([
-    "Shardkeepers",
+    "Shardkeepers04",
     "The traps08",
     "The troublemakers11",
     "Upgrade Cards25",
@@ -333,7 +333,10 @@ test("collection tabs support keyboard navigation, Shardkeepers and both kingdom
 }) => {
   await page.goto("/");
   await waitForGuide(page);
-  const shardkeepers = page.getByRole("tab", { name: "Shardkeepers", exact: true });
+  const shardkeepers = page.getByRole("tab", {
+    name: "Shardkeepers",
+    exact: true,
+  });
   const traps = page.getByRole("tab", { name: "The traps", exact: true });
   const enemies = page.getByRole("tab", {
     name: "The troublemakers",
@@ -344,7 +347,11 @@ test("collection tabs support keyboard navigation, Shardkeepers and both kingdom
     name: "Upgrade Cards",
     exact: true,
   });
-  await traps.focus();
+  await shardkeepers.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(traps).toBeFocused();
+  await expect(traps).toHaveAttribute("aria-selected", "true");
+  await expect(activeCollection(page).locator(".guide-card")).toHaveCount(8);
   await page.keyboard.press("ArrowRight");
   await expect(enemies).toBeFocused();
   await expect(enemies).toHaveAttribute("aria-selected", "true");
@@ -380,10 +387,7 @@ test("collection tabs support keyboard navigation, Shardkeepers and both kingdom
   await expect(kingdoms.locator("span")).toHaveText("02");
   await expect(activeCollection(page).getByRole("article")).toHaveCount(2);
   await expect(
-    page.getByRole("heading", {
-      name: "Choose your Shardkeeper.",
-      exact: true,
-    }),
+    page.locator("#guide-panel-shardkeepers .guide-grid"),
   ).toBeHidden();
   await loadCollectionImages(page);
   await page.locator("#workshop").screenshot({
@@ -393,11 +397,37 @@ test("collection tabs support keyboard navigation, Shardkeepers and both kingdom
   await page.keyboard.press("Home");
   await expect(shardkeepers).toBeFocused();
   await expect(shardkeepers).toHaveAttribute("aria-selected", "true");
+  await expect(shardkeepers.locator("span")).toHaveText("04");
   await expect(activeCollection(page)).toHaveAccessibleName("Shardkeepers");
-  await expect(activeCollection(page).getByRole("heading", { name: "Choose your Shardkeeper.", exact: true })).toBeVisible();
-  await expect(activeCollection(page).locator(".guide-hero-portrait")).toHaveAttribute("src", /media\/hero.webp$/);
-  await expect(page.locator(".guide-heroes")).toHaveCount(1);
-  await expect(page.locator(".guide-heroes button, .guide-heroes a")).toHaveCount(0);
+  await expect(
+    activeCollection(page).locator(".guide-collection-intro"),
+  ).toContainText(
+    "Every hero has a Super. Deal damage to fill the ring around your portrait, then press the right mouse button to unleash it.",
+  );
+  for (const [name, role, superName, image] of [
+    ["The Knight", "Tank / Melee", "Titan Form", "knight"],
+    ["The Archer", "Fast ranged attacker", "Piercing Shot", "archer"],
+    ["The Mage", "Ranged magic / Area damage", "Meteor Shower", "mage"],
+    ["The Engineer", "Melee / Machines", "Dwarven Cannon", "engineer"],
+  ]) {
+    const hero = activeCollection(page).getByRole("article", {
+      name,
+      exact: true,
+    });
+    await expect(hero).toBeVisible();
+    await expect(hero.locator(".guide-card-role")).toHaveText(`Role: ${role}`);
+    await expect(hero.locator(".guide-card-super strong")).toHaveText(
+      `Super: ${superName}.`,
+    );
+    await expect(hero.locator("img")).toHaveAttribute(
+      "src",
+      new RegExp(`media/shardkeepers/${image}\\.webp$`),
+    );
+  }
+  await expect(activeCollection(page).locator(".guide-card")).toHaveCount(4);
+  await expect(
+    activeCollection(page).locator(".guide-card button, .guide-card a"),
+  ).toHaveCount(0);
   await loadCollectionImages(page);
   await page.locator("#workshop").screenshot({
     path: "test-results/field-guide-shardkeepers.png",
@@ -413,14 +443,15 @@ test("collection tabs support keyboard navigation, Shardkeepers and both kingdom
   await expect(kingdoms).toHaveAttribute("aria-selected", "true");
 });
 
-test("the illustrated layout fits narrow phones and tablets", async ({
+test("hero and enemy cards fit across desktop, tablets and narrow phones", async ({
   page,
 }) => {
   await page.goto("/");
   await waitForGuide(page);
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 768, 900, 1024]) {
+  for (const width of [1440, 320, 768, 900, 1024]) {
     await page.setViewportSize({ width, height: 900 });
+    let heroDimensions: number[][] = [];
     for (const tab of [
       "Shardkeepers",
       "The traps",
@@ -429,6 +460,67 @@ test("the illustrated layout fits narrow phones and tablets", async ({
       "Kingdoms",
     ]) {
       await page.getByRole("tab", { name: tab, exact: true }).click();
+      await expect(page.locator(".guide-panels")).not.toHaveAttribute(
+        "data-transitioning",
+        "true",
+      );
+      if (tab === "Shardkeepers" || tab === "The troublemakers") {
+        const grid = activeCollection(page).locator(".guide-grid");
+        const columns = await grid.evaluate(
+          (element) =>
+            getComputedStyle(element).gridTemplateColumns.split(" ").length,
+        );
+        expect(columns).toBe(
+          width > 1100 ? 4 : width > 850 ? 3 : width > 540 ? 2 : 1,
+        );
+        const dimensions = await grid
+          .locator(".guide-card")
+          .evaluateAll((cards) =>
+            cards.slice(0, 4).map((card) => {
+              const element = card as HTMLElement;
+              const image =
+                card.querySelector<HTMLElement>(".guide-card-image")!;
+              return [
+                element.offsetWidth,
+                element.offsetHeight,
+                image.offsetWidth,
+                image.offsetHeight,
+              ];
+            }),
+          );
+        for (const [, , imageWidth, imageHeight] of dimensions) {
+          expect(imageWidth).toBe(imageHeight);
+        }
+        if (tab === "Shardkeepers") heroDimensions = dimensions;
+        else {
+          expect(
+            dimensions.map(([cardWidth, , imageWidth, imageHeight]) => [
+              cardWidth,
+              imageWidth,
+              imageHeight,
+            ]),
+          ).toEqual(
+            heroDimensions.map(([cardWidth, , imageWidth, imageHeight]) => [
+              cardWidth,
+              imageWidth,
+              imageHeight,
+            ]),
+          );
+        }
+        const textFits = await grid
+          .locator(".guide-card-copy")
+          .evaluateAll((copies) =>
+            copies.every(
+              (copy) =>
+                copy.scrollHeight <= copy.clientHeight &&
+                copy.scrollWidth <= copy.clientWidth,
+            ),
+          );
+        expect(textFits).toBe(true);
+        if (tab === "Shardkeepers") {
+          expect(new Set(dimensions.map(([, height]) => height)).size).toBe(1);
+        }
+      }
       const fits = await page.evaluate(() => {
         const title = document.querySelector("h1")!.getBoundingClientRect();
         return (
@@ -554,7 +646,6 @@ test("ambient effects run as their sections enter view and respect the site moti
   const decorations = [
     ".game-particles i:first-child",
     ".guide-particles i:first-child",
-    ".guide-hero-particles i:first-child",
     ".studio-particles i:first-child",
     ".contact-raven",
     ".footer-to-top span",
@@ -632,7 +723,7 @@ test("reduced-motion visitors receive a paused preview until they choose to play
   expect(animatedRequests).toEqual([]);
 });
 
-test("game showcase browses actual screenshots and plays clips on request", async ({
+test("game showcase shares the Kingdoms artwork, browses screenshots and plays clips on request", async ({
   page,
 }) => {
   await page.goto("/");
@@ -646,7 +737,26 @@ test("game showcase browses actual screenshots and plays clips on request", asyn
   await page.getByRole("button", { name: "The world", exact: true }).click();
   await expect(
     page.locator('.game-shot[aria-hidden="false"] img'),
-  ).toHaveAttribute("src", /world.webp$/);
+  ).toHaveAttribute("src", /playground.webp$/);
+  await expect(page.locator(".game-image-label")).toHaveText(
+    "Map artwork · The Playground",
+  );
+  const worldImage = page.locator('.game-shot[aria-hidden="false"] img');
+  await worldImage.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(page.locator(".game-slides")).not.toHaveAttribute(
+    "data-transitioning",
+    "true",
+  );
+  const worldSource = await worldImage.getAttribute("src");
+  await page
+    .locator(".game-media")
+    .screenshot({ path: "test-results/gallery-world-artwork.png" });
+  await page.getByRole("tab", { name: "Kingdoms", exact: true }).click();
+  await expect(
+    activeCollection(page)
+      .getByRole("article", { name: "The Playground", exact: true })
+      .locator("img"),
+  ).toHaveAttribute("src", worldSource!);
   await page.getByRole("button", { name: "Defend", exact: true }).click();
   const video = page.locator(".game-visual video");
   await expect(video).toHaveJSProperty("paused", true);
@@ -933,6 +1043,14 @@ test("the complete artifact works below a GitHub Pages repository path", async (
     /\/broken-robots\/cache\/[a-f0-9]{16}\/media\/upgrades\/sharpened-studs.webp$/,
   );
   await loadCollectionImages(page);
+  await page.getByRole("tab", { name: "Shardkeepers", exact: true }).click();
+  await expect(
+    activeCollection(page).locator(".guide-card-image img").first(),
+  ).toHaveAttribute(
+    "src",
+    /\/broken-robots\/cache\/[a-f0-9]{16}\/media\/shardkeepers\/knight.webp$/,
+  );
+  await loadCollectionImages(page);
   await page.getByRole("tab", { name: "Kingdoms", exact: true }).click();
   await expect(
     activeCollection(page)
@@ -974,6 +1092,7 @@ test.describe("small screens", () => {
       "aria-expanded",
       "false",
     );
+    await page.getByRole("tab", { name: "The traps", exact: true }).click();
     await expect(activeCollection(page).locator(".guide-card")).toHaveCount(8);
     await expect(
       activeCollection(page).getByRole("article", {
@@ -981,6 +1100,13 @@ test.describe("small screens", () => {
         exact: true,
       }),
     ).toBeVisible();
+    await page.getByRole("tab", { name: "Shardkeepers", exact: true }).click();
+    await expect(activeCollection(page).locator(".guide-card")).toHaveCount(4);
+    await loadCollectionImages(page);
+    await page.locator("#workshop").screenshot({
+      path: "test-results/field-guide-mobile-shardkeepers.png",
+      style: collectionScreenshotStyle,
+    });
     await page
       .getByRole("tab", { name: "The troublemakers", exact: true })
       .click();
