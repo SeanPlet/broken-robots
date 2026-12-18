@@ -5,10 +5,25 @@ import { studio } from "../../../studio/studio.ts";
 import { onceUponADoodle as game } from "../meta.ts";
 import logo from "../assets/ui/logo.webp";
 import logoSmall from "../assets/ui/logo-600.webp";
+import { RoomLife, type Life } from "../room-life.tsx";
 import { Icon } from "../ui.tsx";
 import "./hero.css";
 
 const base = import.meta.env.BASE_URL;
+
+// The title room's own life (ui/components/bed_scene.gd), in the painting's
+// pixels and placed on the footage as the footage is placed on the screen:
+// dust in the lamp's light and in the storybook's glow, and sparks rising
+// from the book's pages.
+const life: Life = {
+  painting: { width: 2048, height: 1152, x: 0.3, y: 0.5 },
+  lights: [
+    { at: [112, 520], reach: 460, motes: 12 },
+    { at: [686, 870], reach: 320, motes: 9 },
+  ],
+  sparks: { at: [400, 770], width: 560, height: 70, high: true },
+  dust: 24,
+};
 
 /**
  * The game's title screen, brought to the web: the bedroom at bedtime,
@@ -74,6 +89,7 @@ export function Hero({ variant }: { variant: "home" | "game" }) {
           ))}
         </video>
         <div className="doodle-hero-shade" />
+        <RoomLife life={life} />
       </div>
 
       <div className="doodle-hero-content">
@@ -106,10 +122,6 @@ export function Hero({ variant }: { variant: "home" | "game" }) {
           <span className="doodle-hero-status-dot" aria-hidden="true" />
           {game.statusLabel} for {game.platforms.join(", ")}
         </p>
-      </div>
-
-      <div className="doodle-hero-footer">
-        <p className="doodle-capture-note">Recorded in the game</p>
       </div>
     </section>
   );

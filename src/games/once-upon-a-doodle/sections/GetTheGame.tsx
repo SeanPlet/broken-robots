@@ -2,7 +2,11 @@ import { studio } from "../../../studio/studio.ts";
 import { onceUponADoodle as game } from "../meta.ts";
 import { facts, nightLength } from "../data/facts.ts";
 import moon from "../assets/ui/moon.webp";
+import { lamp, RoomLife } from "../room-life.tsx";
 import "./get-the-game.css";
+
+/** Where this wall's lamp hangs, and the dust in its light. */
+const room = lamp(0.92, 0.5);
 
 /**
  * Where to get the game, said honestly. While it has no store page, the site
@@ -17,8 +21,10 @@ export function GetTheGame() {
       id="get"
       className="doodle-section"
       data-surface="night"
+      style={room.style}
       aria-labelledby="get-heading"
     >
+      <RoomLife life={room.life} />
       <div className="doodle-section-inner get">
         <div className="get-card doodle-panel" data-kind="night">
           <img

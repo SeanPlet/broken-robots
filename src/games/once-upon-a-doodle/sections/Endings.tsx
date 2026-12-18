@@ -6,7 +6,11 @@ import shotsShare1600 from "../media/shots/share-1600.webp";
 import shotsShare800 from "../media/shots/share-800.webp";
 import { facts, stickerNames, totals } from "../data/facts.ts";
 import { Icon, Shot, type IconName } from "../ui.tsx";
+import { lamp, RoomLife } from "../room-life.tsx";
 import "./endings.css";
+
+/** Where this wall's lamp hangs, and the dust in its light. */
+const room = lamp(0.96, 0.3);
 
 const stickerArt = import.meta.glob<string>("../assets/stickers/*.webp", {
   eager: true,
@@ -34,8 +38,10 @@ export function Endings() {
       id="endings"
       className="doodle-section"
       data-surface="night"
+      style={room.style}
       aria-labelledby="endings-heading"
     >
+      <RoomLife life={room.life} />
       <div className="doodle-section-inner">
         <p className="doodle-eyebrow">Endings and keepsakes</p>
         <h2 id="endings-heading" className="doodle-heading">

@@ -221,25 +221,56 @@ html[data-game="once-upon-a-doodle"] .site-button-primary {
   padding: clamp(4.5rem, 10vw, 8rem) var(--site-gutter);
 }
 
+/* Positioned, so it lies over the room's moving light (room-life.tsx). */
 .doodle-section-inner {
+  position: relative;
   max-width: var(--site-max);
   margin: 0 auto;
 }
 
-.doodle-section[data-surface="night"] {
-  background: var(--doodle-night);
+/* The title room's striped wallpaper (the wall right of its window, made to
+   repeat, at about the size the title screen shows it), lit by a warm lamp
+   where the section hangs it (--light-x, --light-y), in the colours the lamp
+   throws on the title room's wall, and night blue at each end of the
+   section, so one section runs into the next as the title screen runs into
+   the first. */
+.doodle-section[data-surface="wall"],
+.doodle-section[data-surface="night"],
+html[data-game="once-upon-a-doodle"] .studio-section {
+  --wall-shade: 0.12;
+  --wall-tile: 408px;
+  background:
+    radial-gradient(
+      circle at var(--light-x, 6%) var(--light-y, 30%),
+      rgb(255 178 102 / 0.3),
+      rgb(232 128 118 / 0.14) 13rem,
+      rgb(170 92 150 / 0.05) 22rem,
+      rgb(170 92 150 / 0) 32rem
+    ),
+    linear-gradient(
+      180deg,
+      var(--doodle-night),
+      rgb(27 32 53 / var(--wall-shade)) 9rem,
+      rgb(27 32 53 / var(--wall-shade)) calc(100% - 9rem),
+      var(--doodle-night)
+    ),
+    url("./assets/bedroom/wall-tile.webp") 0 0 / var(--wall-tile)
+      var(--wall-tile),
+    #2a2858;
   color: var(--doodle-cream);
 }
 
-.doodle-section[data-surface="wall"] {
-  background:
-    radial-gradient(
-      120% 70% at 50% 0%,
-      rgb(80 108 137 / 0.28),
-      transparent 60%
-    ),
-    var(--doodle-wall);
-  color: var(--doodle-cream);
+/* The darker corners of the room. */
+.doodle-section[data-surface="night"] {
+  --wall-shade: 0.42;
+}
+
+@media (max-width: 40rem) {
+  .doodle-section[data-surface="wall"],
+  .doodle-section[data-surface="night"],
+  html[data-game="once-upon-a-doodle"] .studio-section {
+    --wall-tile: 300px;
+  }
 }
 
 .doodle-section[data-surface="paper"] {
@@ -298,25 +329,6 @@ html[data-game="once-upon-a-doodle"] .site-button-primary {
   color: var(--doodle-ink-soft);
 }
 
-/* Captions on recorded footage say where it came from. */
-.doodle-capture-note {
-  display: inline-flex;
-  margin-right: 0.5rem;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.doodle-capture-note::before {
-  content: "";
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--doodle-red);
-  box-shadow: 0 0 0 3px rgb(154 69 60 / 0.3);
-}
-
 /* Media framed like a picture on the bedroom wall. */
 .doodle-frame {
   border: 14px solid transparent;
@@ -348,10 +360,6 @@ html[data-game="once-upon-a-doodle"] .site-button-primary {
 html[data-game="once-upon-a-doodle"] .studio-nav-menu a {
   font-weight: 800;
   text-decoration-color: var(--doodle-honey);
-}
-
-html[data-game="once-upon-a-doodle"] .studio-section {
-  background: var(--doodle-wall);
 }
 
 html[data-game="once-upon-a-doodle"] .studio-section h2 span {

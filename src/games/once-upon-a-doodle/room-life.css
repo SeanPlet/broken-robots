@@ -1,0 +1,8 @@
+/* The room's moving light: over the wall, under everything in the section. */
+.room-life {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

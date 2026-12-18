@@ -55,6 +55,61 @@ async function webp(
   ]);
 }
 
+/**
+ * A square of a painted wall that repeats without seams: the paint's grain is
+ * kept, its light taken out (the page lays its own over it), and each edge is
+ * blended with the middle of the square, which is what the next tile meets.
+ */
+async function wallTile(source, target, { left, top, size, stripe }) {
+  const square = sharp(join(art, source))
+    .extract({ left, top, width: size, height: size })
+    .removeAlpha();
+  const { data, info } = await square
+    .clone()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const light = await square.clone().blur(48).raw().toBuffer();
+  const channels = info.channels;
+  const mean = [0, 0, 0];
+  for (let index = 0; index < data.length; index++)
+    mean[index % channels] += data[index] / (size * size);
+  const grain = new Float32Array(data.length);
+  for (let index = 0; index < data.length; index++)
+    grain[index] = data[index] - light[index] + mean[index % channels];
+  // Half a tile down, and across by whole stripes, so the stripes meet.
+  const down = size / 2;
+  const across = stripe ? Math.round(size / 2 / stripe) * stripe : size / 2;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const tile = Buffer.alloc(data.length);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const edge = Math.min(x, size - 1 - x, y, size - 1 - y);
+      const middle = smooth(Math.min(1, edge / (size / 4)));
+      const other = ((y + down) % size) * size + ((x + across) % size);
+      for (let channel = 0; channel < channels; channel++) {
+        const value =
+          grain[(y * size + x) * channels + channel] * middle +
+          grain[other * channels + channel] * (1 - middle);
+        tile[(y * size + x) * channels + channel] = Math.max(
+          0,
+          Math.min(255, Math.round(value)),
+        );
+      }
+    }
+  const file = join(out, target);
+  await mkdir(dirname(file), { recursive: true });
+  await sharp(tile, { raw: info })
+    .webp({ quality: 90, effort: 6 })
+    .toFile(file);
+  sources.push([
+    `content/assets/${source} (${size} px square at ${left}, ${top}, made to repeat)`,
+    `src/games/once-upon-a-doodle/assets/${target}`,
+  ]);
+  console.log(
+    `Wall colour: rgb(${mean.map((value) => Math.round(value)).join(" ")})`,
+  );
+}
+
 await rm(out, { recursive: true, force: true });
 
 // The game's painted 9-slice UI: buttons, panels, the speech bubble, tools.
@@ -73,6 +128,7 @@ for (const name of [
   "swatch_ring",
   "focus",
   "pencil",
+  "paint",
   "eraser",
   "shelf",
   "bookcase",
@@ -97,6 +153,14 @@ await webp("bedroom/title_wall.webp", "bedroom/title-wall.webp", {
 await webp("bedroom/library_room.webp", "bedroom/library-room.webp", {
   width: 1920,
   quality: 76,
+});
+// The title room's striped wallpaper, right of the window, nine stripes
+// wide (they repeat every 58 px of the painting).
+await wallTile("bedroom/title_room.webp", "bedroom/wall-tile.webp", {
+  left: 1400,
+  top: 250,
+  size: 522,
+  stripe: 58,
 });
 await webp("book/open.webp", "book/open.webp", { quality: 86 });
 await webp("book/leaf.webp", "book/leaf.webp", { quality: 86 });

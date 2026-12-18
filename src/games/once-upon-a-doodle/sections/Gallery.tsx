@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "../ui.tsx";
+import { lamp, RoomLife } from "../room-life.tsx";
 import "./gallery.css";
+
+/** Where this wall's lamp hangs, and the dust in its light. */
+const room = lamp(0.05, 0.34);
 
 const files = import.meta.glob<string>("../media/shots/*.webp", {
   eager: true,
@@ -97,8 +101,10 @@ export function Gallery({ limit }: { limit?: number }) {
       id="gallery"
       className="doodle-section"
       data-surface="wall"
+      style={room.style}
       aria-labelledby="gallery-heading"
     >
+      <RoomLife life={room.life} />
       <div className="doodle-section-inner">
         <p className="doodle-eyebrow">Gallery</p>
         <h2 id="gallery-heading" className="doodle-heading">

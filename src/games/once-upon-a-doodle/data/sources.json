@@ -56,6 +56,10 @@
     "src/games/once-upon-a-doodle/assets/ui/pencil.webp"
   ],
   [
+    "content/assets/ui/paint.png",
+    "src/games/once-upon-a-doodle/assets/ui/paint.webp"
+  ],
+  [
     "content/assets/ui/eraser.png",
     "src/games/once-upon-a-doodle/assets/ui/eraser.webp"
   ],
@@ -122,6 +126,10 @@
   [
     "content/assets/bedroom/library_room.webp",
     "src/games/once-upon-a-doodle/assets/bedroom/library-room.webp"
+  ],
+  [
+    "content/assets/bedroom/title_room.webp (522 px square at 1400, 250, made to repeat)",
+    "src/games/once-upon-a-doodle/assets/bedroom/wall-tile.webp"
   ],
   [
     "content/assets/book/open.webp",
