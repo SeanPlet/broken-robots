@@ -27,7 +27,7 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/site
+          path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
