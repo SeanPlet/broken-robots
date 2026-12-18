@@ -118,6 +118,12 @@ A game's styles are scoped to `html[data-game="<id>"]`. They override the
 studio's `--site-*` tokens, so the shared navigation, buttons and footer take
 on the game's look without the studio knowing about any game.
 
+Where a game's own behaviour is brought to the web, its port sits apart from
+the page, without the DOM, so it can be unit-tested. Once Upon a Doodle's
+sketchpad paints with `sketch/fill.ts` (the game's paint bucket,
+`core/drawing/doodle_fill.gd`) and `sketch/paint.ts` (its streaky paint,
+`doodle_brush.gd`); `tests/unit/sketch-fill.test.ts` checks them.
+
 ### Adding a game
 
 1. Write `src/games/<id>/meta.ts` and add it to `gameCatalog`. Start with
@@ -156,7 +162,9 @@ Components ask `useMotion().still` before playing anything:
 
 - the hero film shows its poster instead;
 - looping clips stay on their first frame;
-- the typed speech bubbles appear complete.
+- the typed speech bubbles appear complete;
+- the rooms' life (`room-life.tsx`: dust, sparks and glowing lights, after
+  the game's `room_life.gd`) keeps its lights on but stops moving.
 
 Pages use landmarks and a skip link, and every control can be used with the
 keyboard:

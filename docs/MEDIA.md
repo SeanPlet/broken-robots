@@ -31,9 +31,13 @@ counts below whenever the media is remade from a newer version.
 It copies the game's art into `src/games/once-upon-a-doodle/assets/`, as WebP:
 
 - **`ui/`**: the 9-slice buttons, panels, speech bubble, tools, swatches, focus
-  ring, pencil and eraser, the bookcase and shelf, step stars, ending
+  ring, pencil, paint and eraser, the bookcase and shelf, step stars, ending
   star/seal, the moon, the bunny, the pencil mascot sprite sheet and the logo.
-- **`bedroom/`**: the title-screen wall and the library room.
+- **`bedroom/`**: the title-screen wall, the library room, and
+  `wall-tile.webp`: the title room's striped wallpaper (the wall right of
+  its window, 522 px square at 1400, 250 in `title_room.webp`, nine stripes
+  wide), with its light evened out and its edges blended so it repeats. The
+  page's walls are papered with it.
 - **`book/`**: the open book, a page leaf, and the nine covers, each
   composited with its picture the way the game's bookcase draws it.
 - **`icons/`**, **`stickers/`**: the game's icons, and the eight stickers the
@@ -164,5 +168,7 @@ The site never spoils an ending. These are excluded:
 The bookshelf shows each book's premise, opening and first prompts. It hides
 its stars.
 
-Every recorded clip and still is labelled "Recorded in the game". The film's
-caption says it was shortened and has no sound.
+The gallery's introduction says its pictures were recorded in the game, at
+1920 × 1080, and the film's caption says it was shortened and has no sound.
+Each clip used to carry a small "Recorded in the game" label too; the owner
+asked for those to go (18 December 2026).
