@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { gamePath } from "../games/catalog.ts";
 import type { GameMeta } from "../games/types.ts";
 import { href, Link } from "../platform/router.tsx";
 
@@ -48,13 +49,13 @@ export function GameSwitcher({
         aria-controls={listId}
         onClick={() => setOpen((value) => !value)}
       >
-        {current ? current.name : "Our games"}
+        {current ? current.name : "Games"}
       </button>
       <ul id={listId} className="game-switcher-list" hidden={!open}>
         {games.map((game) => (
           <li key={game.id}>
             <Link
-              to={href(game.route)}
+              to={href(gamePath(game))}
               aria-current={game.id === current?.id ? "page" : undefined}
               onClick={() => setOpen(false)}
             >

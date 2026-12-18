@@ -44,8 +44,11 @@ can confirm, are listed under [Before going live](#before-going-live).
   storybook page, with the game's pencil mascot walking across. The studio's
   missing page fades in. Reduced motion, or paused animations, get a quiet
   version.
-- **Prerendered pages**: `/`, `/once-upon-a-doodle/` and `404.html` are full
-  static HTML with their own head, share tags and schema.org data, then
+- **One page**: `/` holds everything, top to bottom. The featured game's
+  experience is the home page, so there is no separate game page and nothing
+  to navigate between; the navigation scrolls to sections. A future public
+  game that is not featured would get its own page at its route.
+- **Prerendered pages**: `/` and `404.html` are full static HTML with their own head, share tags and schema.org data, then
   hydrated. A sitemap and `robots.txt` are written when `SITE_URL` is set.
 - **Routing**:
   - Back returns to the previous scroll position.
@@ -53,17 +56,10 @@ can confirm, are listed under [Before going live](#before-going-live).
     section.
   - Focus moves to the new page after a transition.
 
-### Pages
+### The page
 
-**`/`, the studio home**, opens with Once Upon a Doodle at once:
-
-- the game's cinematic hero (the bedroom at night, recorded in the game),
-  with "Broken Robot Studios presents";
-- a short "now making" section;
-- the studio section and contact;
-- the footer.
-
-**`/once-upon-a-doodle/`, the game's page**, in the game's own style:
+`/` is the whole site, top to bottom, in the game's own style. It opens with
+"Broken Robot Studios presents" over the game's cinematic hero:
 
 | Section                   | What it does                                                                                                                 |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -78,13 +74,13 @@ can confirm, are listed under [Before going live](#before-going-live).
 | Get the game              | "In development for Windows PC", no store page yet, facts and accessibility; store buttons appear only once real links exist |
 | Press and creators        | Press kit (ZIP, 5.9 MB), one-line and one-paragraph descriptions, fact sheet                                                 |
 
-Both pages share:
+Around it is the studio's frame, which the 404 page shares:
 
-- the studio navigation (it shows the game's sections while a game is on
-  screen, and collapses to a menu on small screens);
-- the studio section ("one developer");
-- contact: the email address, "Send an email" and "Copy address";
-- the footer: links, a "Pause animations" toggle and copyright.
+- at the top, the studio navigation: links that scroll to the page's
+  sections, collapsing to a menu on small screens;
+- at the end, the studio section ("one developer"), then contact (the
+  email address, "Send an email" and "Copy address");
+- the footer: links, the "Pause animations" toggle and copyright.
 
 ### Quality
 
@@ -102,7 +98,7 @@ Both pages share:
   - AV1, HEVC and H.264 versions of the hero;
   - lazy images in WebP;
   - per-game code split;
-  - fonts self-hosted, with the game page's fonts preloaded.
+  - fonts self-hosted, with the game's fonts preloaded.
 - **SEO**:
   - a title, description, canonical, Open Graph and Twitter card on each
     page;
@@ -113,19 +109,20 @@ Both pages share:
 
 ## Decisions
 
-| Decision                                                                                        | Why                                                                                                     |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| One app with prerendering, instead of micro frontends                                           | Faster first paint and full HTML for search engines; the registry gives each game its own module anyway |
-| Home introduces the game, and the game page holds the full experience; no section appears twice | The brief asks for no duplicated pages                                                                  |
-| Transitions belong to the destination                                                           | Entering Doodle's world should feel like Doodle; the studio's pages stay neutral                        |
-| The site's sketchpad never "recognises" anything                                                | It would be fake. It says plainly that it isn't the game, and nothing leaves the device                 |
-| Comparison uses sword, banana and pizza, not duck                                               | The game gives the duck the same line as the pizza                                                      |
-| No ending pages, keepsake cards, full-library or star views                                     | They name endings or show ending progress                                                               |
-| "46 endings", not the "27" in the store document                                                | Counted from the books themselves (distinct stars per book). The store document is out of date          |
-| No mention of music; footage has no sound                                                       | Music licences are still open in the game's notes                                                       |
-| Voice is "Broken Robot Studios" or "one developer", never "we" or "our team"                    | The studio is one person                                                                                |
-| Source maps are off                                                                             | Code comments quote the game's internal notes                                                           |
-| `vite preview` answers missing pages like GitHub Pages (404 and `404.html`)                     | Local checks and tests see what visitors will                                                           |
+| Decision                                                                     | Why                                                                                                                                   |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| One app with prerendering, instead of micro frontends                        | Faster first paint and full HTML for search engines; the registry gives each game its own module anyway                               |
+| One page, top to bottom, instead of a home page plus a game page             | The owner's choice (18 December): two pages felt like two separate websites. Nothing is duplicated                                    |
+| No pause button in the hero; the footer keeps "Pause animations"             | The owner asked to remove it. One pause control must stay: the hero video loops without end, and WCAG 2.2.2 requires a way to stop it |
+| Transitions belong to the destination                                        | Entering Doodle's world should feel like Doodle; the studio's pages stay neutral                                                      |
+| The site's sketchpad never "recognises" anything                             | It would be fake. It says plainly that it isn't the game, and nothing leaves the device                                               |
+| Comparison uses sword, banana and pizza, not duck                            | The game gives the duck the same line as the pizza                                                                                    |
+| No ending pages, keepsake cards, full-library or star views                  | They name endings or show ending progress                                                                                             |
+| "46 endings", not the "27" in the store document                             | Counted from the books themselves (distinct stars per book). The store document is out of date                                        |
+| No mention of music; footage has no sound                                    | Music licences are still open in the game's notes                                                                                     |
+| Voice is "Broken Robot Studios" or "one developer", never "we" or "our team" | The studio is one person                                                                                                              |
+| Source maps are off                                                          | Code comments quote the game's internal notes                                                                                         |
+| `vite preview` answers missing pages like GitHub Pages (404 and `404.html`)  | Local checks and tests see what visitors will                                                                                         |
 
 ## Design references
 
@@ -220,26 +217,27 @@ stroke on its canvas. Every clip and shot is captioned "Recorded in the game".
   - Unit tests: 38 passing. They cover the catalogue and routing, the
     transition plan, head tags and structured data, site URLs, and the game
     facts against the generated data and the press kit.
-  - Build and prerender: 3 pages.
-  - Browser tests (Playwright on Edge): 35 passing at 1440 × 900 and
+  - Build and prerender: the page and the 404 page.
+  - Browser tests (Playwright on Edge): 33 passing at 1440 × 900 and
     390 × 844, 1 skipped by design (the menu test runs on phones only). They
     cover:
-    - pages, the prerendered HTML and the 404 status;
-    - the page turn and Back;
-    - section links and `#section` addresses;
+    - the one page and every section on it, the prerendered HTML, no second
+      game page, and the 404 status;
+    - the page turn from the 404 page back to the storybook;
+    - navigation and hero links scrolling to sections, and `#section`
+      addresses;
     - the phone menu;
     - bookshelf keys, the comparison, the sketchpad (draw, undo, redo,
       keyboard drawing, save), the lightbox and the press kit;
-    - reduced motion and the pause toggle;
+    - reduced motion and the footer's pause toggle (the only one);
     - axe WCAG 2.2 A/AA on every page.
 - Console errors: none on any page.
 - **Measured load** (production build, local server, cache off):
 
-  | Page            | Device and network                   | First paint | Largest paint | Layout shift |
-  | --------------- | ------------------------------------ | ----------- | ------------- | ------------ |
-  | Home            | 390 px phone, slow 4G, 4× slower CPU | 1.3 s       | 2.3 s         | 0.006        |
-  | Game page       | 390 px phone, slow 4G, 4× slower CPU | 1.4 s       | 2.4 s         | 0.005        |
-  | Home, game page | Desktop                              | 0.2–0.3 s   | 0.2–0.3 s     | 0            |
+  | Device and network                   | First paint | Largest paint | Layout shift | Transferred on load |
+  | ------------------------------------ | ----------- | ------------- | ------------ | ------------------- |
+  | 390 px phone, slow 4G, 4× slower CPU | 1.5 s       | 2.4 s         | 0.001        | 0.9 MB              |
+  | 1440 px desktop                      | 0.3 s       | 0.3 s         | 0            | 3.0 MB              |
 
 - **Bundles (gzip)**:
   - app: 76 KB JS and 2.8 KB CSS;

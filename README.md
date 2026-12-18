@@ -5,8 +5,9 @@ Africa, at <https://brokenrobotstudio.co.za/>. It currently features one game,
 **Once Upon a Doodle**, and is built to take more games later without a
 redesign.
 
-- `/` is the studio home page. It opens straight into Once Upon a Doodle.
-- `/once-upon-a-doodle/` is the game's own page, drawn in the game's style.
+The site is one page. `/` presents Once Upon a Doodle from top to bottom,
+in the game's own style, and ends with the studio, contact and footer. The
+navigation scrolls to sections of that page.
 
 React 19, TypeScript and Vite. Every page is prerendered to static HTML and
 then hydrated, and the site is served by GitHub Pages.

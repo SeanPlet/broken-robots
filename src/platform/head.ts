@@ -1,4 +1,4 @@
-import type { Page } from "../games/catalog.ts";
+import { gamePath, type Page } from "../games/catalog.ts";
 import type { GameMeta, SocialImage } from "../games/types.ts";
 import { studio } from "../studio/studio.ts";
 
@@ -108,9 +108,9 @@ function videoGame(
     .map((link) => ({ "@type": "Offer", url: link.url }));
   return {
     "@type": "VideoGame",
-    "@id": absolute(`${game.route}#game`),
+    "@id": absolute(`${gamePath(game)}#game`),
     name: game.name,
-    url: absolute(game.route),
+    url: absolute(gamePath(game)),
     description: game.summary,
     image: absolute(game.seo.image.path),
     genre: game.seo.genre,

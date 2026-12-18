@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { publicGames, type Page } from "../games/catalog.ts";
+import { gamePath, publicGames, type Page } from "../games/catalog.ts";
 import type { GameModule } from "../games/registry.ts";
 import { href, Link } from "../platform/router.tsx";
 import { studio } from "./studio.ts";
@@ -86,8 +86,8 @@ export function StudioNav({
           {page.game && games.length === 1 && (
             <Link
               className="studio-nav-game"
-              to={href(page.game.route)}
-              aria-current={page.kind === "game" ? "page" : undefined}
+              to={href(gamePath(page.game))}
+              aria-current="page"
             >
               {page.game.name}
             </Link>
@@ -96,9 +96,9 @@ export function StudioNav({
             {page.game &&
               module?.navLinks.map((link) => (
                 <li key={link.section}>
-                  {/* Sections live on the game's page; from elsewhere the
-                      link travels there first. */}
-                  <Link to={href(page.game.route, link.section)}>
+                  {/* Sections of the game's page; from elsewhere (the 404
+                      page) the link travels there first. */}
+                  <Link to={href(gamePath(page.game), link.section)}>
                     {link.label}
                   </Link>
                 </li>

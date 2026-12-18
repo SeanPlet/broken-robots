@@ -1,4 +1,4 @@
-import { featuredGame } from "../games/catalog.ts";
+import { featuredGame, gamePath } from "../games/catalog.ts";
 import { href, Link } from "../platform/router.tsx";
 import { studio } from "./studio.ts";
 
@@ -16,12 +16,14 @@ export function NotFound() {
         {studio.name} makes is a click away from here.
       </p>
       <div className="not-found-actions">
-        <Link className="site-button site-button-primary" to={href(game.route)}>
-          Open {game.name}
+        <Link className="site-button site-button-primary" to={href("")}>
+          Back to {game.name}
         </Link>
-        <Link className="site-button" to={href("")}>
-          Studio home
-        </Link>
+        {gamePath(game) !== "" && (
+          <Link className="site-button" to={href(gamePath(game))}>
+            Open {game.name}
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const game = "/once-upon-a-doodle/";
-
 /**
  * Collects console errors, uncaught exceptions and failed requests (as
  * "404 /path"), so a test can insist there are none.
@@ -26,8 +24,26 @@ function watchErrors(page: Page) {
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 992;
 
-test.describe("pages", () => {
-  test("the studio home page introduces Once Upon a Doodle", async ({
+/** Where a section's top sits in the window: just below the navigation. */
+async function expectSectionAtTop(page: Page, id: string) {
+  await expect
+    .poll(() =>
+      page
+        .locator(`#${id}`)
+        .evaluate((section) => Math.round(section.getBoundingClientRect().top)),
+    )
+    .toBeGreaterThanOrEqual(76);
+  await expect
+    .poll(() =>
+      page
+        .locator(`#${id}`)
+        .evaluate((section) => Math.round(section.getBoundingClientRect().top)),
+    )
+    .toBeLessThanOrEqual(84);
+}
+
+test.describe("the page", () => {
+  test("is one page: the studio presents Once Upon a Doodle, top to bottom", async ({
     page,
   }) => {
     const errors = watchErrors(page);
@@ -38,24 +54,7 @@ test.describe("pages", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Once Upon a Doodle" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Open the storybook" }).first(),
-    ).toBeVisible();
-    await expect(page.locator("#contact")).toContainText(
-      "hello@brokenrobotstudio.co.za",
-    );
-    await expect(page.locator("body")).not.toContainText(
-      /brickhold|fourward|coming soon/i,
-    );
-    expect(errors).toEqual([]);
-  });
-
-  test("the game page has every section, and no store button", async ({
-    page,
-  }) => {
-    const errors = watchErrors(page);
-    await page.goto(game);
-    await expect(page).toHaveTitle(/^Once Upon a Doodle/);
+    await expect(page.getByText("Broken Robot Studios presents")).toBeVisible();
     for (const id of [
       "story",
       "books",
@@ -69,23 +68,37 @@ test.describe("pages", () => {
       "contact",
     ])
       await expect(page.locator(`#${id}`), id).toBeAttached();
+    await expect(page.locator("#contact")).toContainText(
+      "hello@brokenrobotstudio.co.za",
+    );
     await expect(
       page.getByRole("link", { name: /steam|wishlist|buy/i }),
     ).toHaveCount(0);
     await expect(page.locator("#get")).toContainText("no store page yet");
-    await expect(page.locator("body")).not.toContainText(/brickhold|fourward/i);
+    await expect(page.locator("body")).not.toContainText(
+      /brickhold|fourward|coming soon/i,
+    );
     expect(errors).toEqual([]);
   });
 
-  test("the prerendered HTML already holds the page", async ({ request }) => {
-    const html = await (await request.get(game)).text();
-    expect(html).toContain('data-path="once-upon-a-doodle/"');
+  test("the prerendered HTML already holds the whole page", async ({
+    request,
+  }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).toContain('data-path=""');
     expect(html).toContain("storybooks on the shelf.");
     expect(html).toContain("Draw something else,");
+    expect(html).toContain("Say hello");
     expect(html).toContain('<html lang="en-ZA" data-game="once-upon-a-doodle"');
   });
 
-  test("a missing page says so, with a 404 status", async ({ page }) => {
+  test("there is no second page for the game", async ({ request }) => {
+    expect((await request.get("/once-upon-a-doodle/")).status()).toBe(404);
+  });
+
+  test("a missing page says so, and turns the page back to the storybook", async ({
+    page,
+  }) => {
     const errors = watchErrors(page);
     const response = await page.goto("/no-such-page/");
     expect(response?.status()).toBe(404);
@@ -96,35 +109,23 @@ test.describe("pages", () => {
       "content",
       "noindex",
     );
-    await page.getByRole("link", { name: "Open Once Upon a Doodle" }).click();
-    await expect(page).toHaveURL(game);
+    await page
+      .getByRole("link", { name: "Back to Once Upon a Doodle" })
+      .click();
+    await expect(page.locator(".page-turn")).toBeVisible();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator(".transition-layer")).toHaveCount(0);
+    await expect(page).toHaveTitle(/^Broken Robot Studios/);
+    await expect(page.locator("#main")).toBeFocused();
     await expect(
       page.getByRole("heading", { name: "Nine storybooks on the shelf." }),
-    ).toBeVisible();
+    ).toBeAttached();
     expect(errors).toEqual(["404 /no-such-page/"]);
   });
 });
 
 test.describe("moving around", () => {
-  test("opening the storybook turns the page into the game", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page
-      .getByRole("link", { name: "Open the storybook" })
-      .first()
-      .click();
-    await expect(page.locator(".page-turn")).toBeVisible();
-    await expect(page).toHaveURL(game);
-    await expect(page.locator(".transition-layer")).toHaveCount(0);
-    await expect(page).toHaveTitle(/^Once Upon a Doodle/);
-    await expect(page.locator("#main")).toBeFocused();
-    await page.goBack();
-    await expect(page).toHaveURL("/");
-    await expect(page).toHaveTitle(/^Broken Robot Studios/);
-  });
-
-  test("a section link from home lands on that section of the game page", async ({
+  test("the navigation scrolls to a section on the same page", async ({
     page,
   }) => {
     await page.goto("/");
@@ -134,27 +135,29 @@ test.describe("moving around", () => {
       .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: "Storybooks" })
       .click();
-    await expect(page).toHaveURL(`${game}#books`);
+    await expect(page).toHaveURL("/#books");
+    // Same page: no transition plays.
     await expect(page.locator(".transition-layer")).toHaveCount(0);
     await expect(page.locator("#books")).toBeFocused();
-    const top = await page
-      .locator("#books")
-      .evaluate((section) => section.getBoundingClientRect().top);
-    expect(Math.abs(top - 80)).toBeLessThan(4);
+    await expectSectionAtTop(page, "books");
+  });
+
+  test("the hero's buttons scroll down the page", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Try a doodle" }).first().click();
+    await expect(page).toHaveURL("/#doodle");
+    await expectSectionAtTop(page, "doodle");
   });
 
   test("an address with a #section opens at that section", async ({ page }) => {
-    await page.goto(`${game}#doodle`);
+    await page.goto("/#doodle");
     await expect(page.locator("#doodle")).toBeFocused();
-    const top = await page
-      .locator("#doodle")
-      .evaluate((section) => section.getBoundingClientRect().top);
-    expect(Math.abs(top - 80)).toBeLessThan(4);
+    await expectSectionAtTop(page, "doodle");
   });
 
   test("the menu opens and closes on small screens", async ({ page }) => {
     test.skip(!isMobile(page), "small screens only");
-    await page.goto(game);
+    await page.goto("/");
     // Its name changes from "Menu" to "Close" as it opens.
     const toggle = page.locator(".studio-nav-toggle");
     await toggle.click();
@@ -167,13 +170,13 @@ test.describe("moving around", () => {
       .getByRole("link", { name: "Gallery" })
       .click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(page).toHaveURL(`${game}#gallery`);
+    await expect(page).toHaveURL("/#gallery");
   });
 });
 
-test.describe("things to try on the game page", () => {
+test.describe("things to try", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(game);
+    await page.goto("/");
   });
 
   test("the bookshelf moves with the arrow keys", async ({ page }) => {
@@ -270,21 +273,25 @@ test.describe("motion", () => {
       "data-started",
       "false",
     );
+    await page.goto("/no-such-page/");
     await page
-      .getByRole("link", { name: "Open the storybook" })
-      .first()
+      .getByRole("link", { name: "Back to Once Upon a Doodle" })
       .click();
-    await expect(page).toHaveURL(game);
+    await expect(page).toHaveURL("/");
     await expect(page.locator(".transition-layer")).toHaveCount(0, {
       timeout: 2_000,
     });
     await context.close();
   });
 
-  test("the pause button stops animation and is remembered", async ({
+  test("the footer's pause button stops animation and is remembered", async ({
     page,
   }) => {
-    await page.goto(game);
+    await page.goto("/");
+    // The only pause control: the hero has none.
+    await expect(
+      page.getByRole("button", { name: /Pause animations/ }),
+    ).toHaveCount(1);
     await page
       .locator(".studio-footer")
       .getByRole("button", { name: /Pause animations/ })

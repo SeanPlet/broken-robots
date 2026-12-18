@@ -136,25 +136,6 @@
   text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
 }
 
-.doodle-hero-pause {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.5rem;
-  padding: 0.3rem 0.9rem;
-  border: 2px solid rgb(255 244 220 / 0.35);
-  border-radius: 999px;
-  background: rgb(27 32 53 / 0.65);
-  color: var(--doodle-cream);
-  font-weight: 800;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.doodle-hero-pause:hover {
-  border-color: var(--doodle-cream);
-}
-
 /* Tall and narrow screens: the room on top, the title below it. */
 @media (max-width: 56rem), (max-aspect-ratio: 5/4) {
   .doodle-hero {

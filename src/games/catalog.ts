@@ -31,8 +31,29 @@ export function featuredGame(catalog: readonly GameMeta[] = gameCatalog) {
 }
 
 /**
+ * Where a game lives on the site. The featured game is the home page itself:
+ * the site is one page, top to bottom, so it has no page of its own. Any
+ * other public game has a page at its route.
+ */
+export function gamePath(
+  game: GameMeta,
+  catalog: readonly GameMeta[] = gameCatalog,
+) {
+  return game.id === featuredGame(catalog).id ? "" : game.route;
+}
+
+/** Every page the site prerenders (apart from the 404 page), home first. */
+export function pagePaths(catalog: readonly GameMeta[] = gameCatalog) {
+  const games = publicGames(catalog)
+    .map((game) => gamePath(game, catalog))
+    .filter((path) => path !== "");
+  return ["", ...games];
+}
+
+/**
  * The page for a path below the site base ("" is the home page). Hidden games
- * are not routed: their address is an ordinary missing page.
+ * are not routed, and neither is the featured game's own route (the home page
+ * is its page): their addresses are ordinary missing pages.
  */
 export function resolvePage(
   relativePath: string,
@@ -41,7 +62,9 @@ export function resolvePage(
   const path = relativePath.replace(/^\/+/, "").replace(/(index\.html)?$/, "");
   if (path === "") return { kind: "home", game: featuredGame(catalog) };
   const wanted = path.replace(/\/*$/, "/");
-  const game = publicGames(catalog).find((entry) => entry.route === wanted);
+  const game = publicGames(catalog).find(
+    (entry) => entry.route === wanted && gamePath(entry, catalog) !== "",
+  );
   return game ? { kind: "game", game } : { kind: "not-found", game: null };
 }
 

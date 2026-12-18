@@ -1,4 +1,4 @@
-import { publicGames, type Page } from "../games/catalog.ts";
+import { gamePath, publicGames, type Page } from "../games/catalog.ts";
 import { href, Link } from "../platform/router.tsx";
 import { useMotion } from "../platform/motion.tsx";
 import { studio } from "./studio.ts";
@@ -15,20 +15,23 @@ export function StudioFooter({ page }: { page: Page }) {
             <li>
               <Link to={href("")}>{studio.name}</Link>
             </li>
-            {publicGames().map((game) => (
-              <li key={game.id}>
-                <Link
-                  to={href(game.route)}
-                  aria-current={
-                    page.kind === "game" && page.game.id === game.id
-                      ? "page"
-                      : undefined
-                  }
-                >
-                  {game.name}
-                </Link>
-              </li>
-            ))}
+            {/* The featured game is the home page, linked just above. */}
+            {publicGames()
+              .filter((game) => gamePath(game) !== "")
+              .map((game) => (
+                <li key={game.id}>
+                  <Link
+                    to={href(gamePath(game))}
+                    aria-current={
+                      page.kind === "game" && page.game.id === game.id
+                        ? "page"
+                        : undefined
+                    }
+                  >
+                    {game.name}
+                  </Link>
+                </li>
+              ))}
             <li>
               <a href={`mailto:${studio.email}`}>{studio.email}</a>
             </li>

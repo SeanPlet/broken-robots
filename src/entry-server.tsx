@@ -10,6 +10,7 @@ import { ServerPath } from "./platform/router.tsx";
 
 export {
   gameCatalog,
+  pagePaths,
   publicGames,
   resolvePage,
   validateCatalog,

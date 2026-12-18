@@ -5,16 +5,22 @@ theme, layout, components, media and the transition that leads into it. The
 studio supplies the frame around them: navigation, the studio and contact
 section, the footer and the missing-page screen.
 
+The site is **one page**. The home page is the featured game's whole
+experience, top to bottom, followed by the studio and contact. The navigation
+scrolls to sections of that page rather than opening other pages.
+
 ## Pages and routing
 
-| Address          | Page                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| `/`              | Studio home: the featured game's hero, a short "now making" section, the studio and contact |
-| `/<game route>/` | A public game's own page: its full experience, then the studio and contact                  |
-| anything else    | The missing page (`404.html`)                                                               |
+| Address          | Page                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `/`              | The featured game's full experience ("Broken Robot Studios presents…"), then the studio and contact |
+| `/<game route>/` | Only for a public game that is _not_ featured (there is none yet): its own page                     |
+| anything else    | The missing page (`404.html`)                                                                       |
 
 `resolvePage` (`src/games/catalog.ts`) turns a path into one of these pages.
-Hidden games are not routed. Their address is an ordinary missing page.
+`gamePath` says where a game lives: `""` (the home page) for the featured
+game, its route for any other. The featured game's own route, and hidden
+games' routes, are ordinary missing pages.
 
 `src/platform/router.tsx` is a small history router:
 
@@ -43,7 +49,8 @@ page:
 Transitions are named in the game's metadata (`theme.transition`):
 
 - Once Upon a Doodle uses `storybook-page-turn`, a paper page with the game's
-  pencil mascot.
+  pencil mascot. With one page, it plays when a visitor comes back from the
+  missing page.
 - The missing page uses the studio's `fade`.
 
 A visitor who prefers reduced motion, or who has paused animations with the
@@ -56,7 +63,8 @@ prerender step:
 
 - builds `src/entry-server.tsx` for Node and renders each route with React's
   `prerenderToNodeStream`;
-- writes `index.html`, `<game route>/index.html` and `404.html`, each with:
+- writes `index.html` and `404.html` (plus `<game route>/index.html` for
+  any public game that is not featured; `pagePaths` lists them), each with:
   - its own `<head>` (`src/platform/head.ts`): title, description, share tags
     and schema.org data;
   - `data-game` on `<html>`;
@@ -97,8 +105,9 @@ It is plain data that Node can read (no React, no asset imports), shaped by
 
 `src/games/<id>/experience.tsx`, registered in `src/games/registry.ts`. It is
 loaded only when a page needs it, and its default export renders the whole
-themed page. Its props say whether it is on the studio home page (`"home"`) or
-on its own page (`"game"`). It also exports:
+themed page. Its props say whether it is the studio home page (`"home"`,
+where the hero says "Broken Robot Studios presents") or a page of its own
+(`"game"`). It also exports:
 
 - `navLinks`: the sections the studio navigation offers while the game is on
   screen;
@@ -129,7 +138,8 @@ on the game's look without the studio knowing about any game.
 6. Set `visibility: "public"`.
    - With two or more public games, the navigation's game switcher
      (`src/studio/GameSwitcher.tsx`) appears by itself.
-   - Choose which game the home page features with `featured`.
+   - The featured game is the home page; any other public game gets its
+     own page at its route. Choose which game is featured with `featured`.
 7. Run `npm run check`.
 
 No cards, placeholders or "coming soon" slots appear for games that are not

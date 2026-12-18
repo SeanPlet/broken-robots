@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 import {
   featuredGame,
   gameCatalog,
+  gamePath,
+  pagePaths,
   publicGames,
   resolvePage,
   validateCatalog,
@@ -49,17 +51,11 @@ describe("resolvePage", () => {
     }
   });
 
-  it("opens a public game's page, with or without the trailing slash", () => {
-    for (const path of [
-      "once-upon-a-doodle",
-      "once-upon-a-doodle/",
-      "/once-upon-a-doodle/",
-      "once-upon-a-doodle/index.html",
-    ]) {
-      const page = resolvePage(path);
-      assert.equal(page.kind, "game", path);
-      assert.equal(page.game?.id, "once-upon-a-doodle");
-    }
+  it("has no separate page for the featured game: the home page is its page", () => {
+    for (const path of ["once-upon-a-doodle", "once-upon-a-doodle/"])
+      assert.equal(resolvePage(path).kind, "not-found", path);
+    assert.equal(gamePath(doodle), "");
+    assert.deepEqual(pagePaths(), [""]);
   });
 
   it("treats anything else as a missing page", () => {
@@ -78,14 +74,17 @@ describe("resolvePage", () => {
       game({ id: "secret", route: "secret/", visibility: "hidden" }),
     ];
     assert.equal(resolvePage("secret/", catalog).kind, "not-found");
-    assert.equal(resolvePage("once-upon-a-doodle/", catalog).kind, "game");
+    assert.deepEqual(pagePaths(catalog), [""]);
   });
 
-  it("routes a second public game to its own page", () => {
+  it("routes a second public game to its own page, with or without the slash", () => {
     const catalog = [doodle, game({ id: "second", route: "second/" })];
-    const page = resolvePage("second/", catalog);
-    assert.equal(page.kind, "game");
-    assert.equal(page.game?.id, "second");
+    for (const path of ["second", "second/", "/second/", "second/index.html"]) {
+      const page = resolvePage(path, catalog);
+      assert.equal(page.kind, "game", path);
+      assert.equal(page.game?.id, "second");
+    }
+    assert.deepEqual(pagePaths(catalog), ["", "second/"]);
     assert.equal(resolvePage("", catalog).game?.id, "once-upon-a-doodle");
   });
 });

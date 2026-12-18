@@ -1,6 +1,5 @@
 import type { ExperienceProps, GameNavLink } from "../registry.ts";
 import { Hero } from "./sections/Hero.tsx";
-import { NowMaking } from "./sections/NowMaking.tsx";
 import { BedtimeStory } from "./sections/BedtimeStory.tsx";
 import { Bookshelf } from "./sections/Bookshelf.tsx";
 import { HowItWorks } from "./sections/HowItWorks.tsx";
@@ -14,10 +13,10 @@ import "./theme.css";
 
 export { ContactArt } from "./ContactArt.tsx";
 
-// Once Upon a Doodle's world on the web. Loaded only when one of its pages
-// is opened; everything it needs (fonts, art, footage) comes with it.
+// Once Upon a Doodle's world on the web. Loaded only when its page is
+// opened; everything it needs (fonts, art, footage) comes with it.
 
-/** Sections of the game's page the shared navigation links to. */
+/** Sections the shared navigation links to, on the same page. */
 export const navLinks: GameNavLink[] = [
   { section: "story", label: "The story" },
   { section: "books", label: "Storybooks" },
@@ -27,20 +26,13 @@ export const navLinks: GameNavLink[] = [
 ];
 
 /**
- * The studio home page opens with the game's title screen and a short
- * introduction; the game's own page tells the whole story.
+ * The whole story on one page, top to bottom: the game's title screen, then
+ * every section. On the studio home page the title says who presents it.
  */
 export default function OnceUponADoodle({ variant }: ExperienceProps) {
-  if (variant === "home")
-    return (
-      <>
-        <Hero variant="home" />
-        <NowMaking />
-      </>
-    );
   return (
     <>
-      <Hero variant="game" />
+      <Hero variant={variant} />
       <BedtimeStory />
       <Bookshelf />
       <HowItWorks />

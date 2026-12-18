@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { href, Link } from "../../../platform/router.tsx";
+import { Link } from "../../../platform/router.tsx";
 import { prefersSavedData, useMotion } from "../../../platform/motion.tsx";
 import { studio } from "../../../studio/studio.ts";
 import { onceUponADoodle as game } from "../meta.ts";
@@ -16,7 +16,7 @@ const base = import.meta.env.BASE_URL;
  * buttons where the title screen puts them.
  */
 export function Hero({ variant }: { variant: "home" | "game" }) {
-  const { still, paused, setPaused, reduced } = useMotion();
+  const { still } = useMotion();
   const video = useRef<HTMLVideoElement>(null);
   // The video replaces the poster once it has really started, and stays
   // (frozen on its frame) if motion is paused later.
@@ -94,32 +94,13 @@ export function Hero({ variant }: { variant: "home" | "game" }) {
         <p className="doodle-hero-tagline">{game.tagline}</p>
         <p className="doodle-hero-summary">{game.summary}</p>
         <div className="doodle-hero-actions">
-          {variant === "home" ? (
-            <>
-              <Link
-                className="doodle-button"
-                data-kind="leaf"
-                to={href(game.route)}
-              >
-                <Icon name="books" />
-                Open the storybook
-              </Link>
-              <Link className="doodle-button" to={href(game.route, "story")}>
-                <Icon name="play" />
-                Watch a bedtime story
-              </Link>
-            </>
-          ) : (
-            <>
-              <a className="doodle-button" data-kind="leaf" href="#story">
-                <Icon name="play" />
-                Watch a bedtime story
-              </a>
-              <a className="doodle-button" href="#doodle">
-                Try a doodle
-              </a>
-            </>
-          )}
+          <Link className="doodle-button" data-kind="leaf" to="#story">
+            <Icon name="play" />
+            Watch a bedtime story
+          </Link>
+          <Link className="doodle-button" to="#doodle">
+            Try a doodle
+          </Link>
         </div>
         <p className="doodle-hero-status">
           <span className="doodle-hero-status-dot" aria-hidden="true" />
@@ -129,17 +110,6 @@ export function Hero({ variant }: { variant: "home" | "game" }) {
 
       <div className="doodle-hero-footer">
         <p className="doodle-capture-note">Recorded in the game</p>
-        {!reduced && (
-          <button
-            type="button"
-            className="doodle-hero-pause"
-            aria-pressed={paused}
-            onClick={() => setPaused(!paused)}
-          >
-            <Icon name={paused ? "play" : "pause"} />
-            <span>{paused ? "Play animations" : "Pause animations"}</span>
-          </button>
-        )}
       </div>
     </section>
   );

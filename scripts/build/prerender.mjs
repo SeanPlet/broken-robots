@@ -126,8 +126,8 @@ async function writePage(path, file) {
 
 console.log("Prerendering pages:");
 const pages = [await writePage("", "index.html")];
-for (const game of server.publicGames())
-  pages.push(await writePage(game.route, `${game.route}index.html`));
+for (const path of server.pagePaths().slice(1))
+  pages.push(await writePage(path, `${path}index.html`));
 await writePage("404.html", "404.html");
 
 // GitHub Pages: serve files as they are (no Jekyll processing).

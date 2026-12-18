@@ -6,8 +6,7 @@ import { expect, test } from "@playwright/test";
 // covered by site.spec.ts and by hand.
 for (const [name, path] of [
   ["home", "/"],
-  ["game", "/once-upon-a-doodle/"],
-  ["missing page", "/404.html"],
+  ["not found", "/404.html"],
 ] as const) {
   test(`the ${name} page passes axe`, async ({ page }) => {
     await page.goto(path);
