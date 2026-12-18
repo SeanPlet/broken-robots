@@ -17,6 +17,13 @@
   margin-bottom: 1rem;
 }
 
+/* Room for what the email link says, so the card never changes size. */
+.get-note {
+  min-height: 1.6em;
+  margin: 0;
+  font-weight: 700;
+}
+
 .get-moon {
   position: absolute;
   top: -3rem;

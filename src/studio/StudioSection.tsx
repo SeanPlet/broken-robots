@@ -1,18 +1,9 @@
-import { useEffect, useState } from "react";
 import type { Page } from "../games/catalog.ts";
 import type { GameModule } from "../games/registry.ts";
 import { studio } from "./studio.ts";
+import { useEmail } from "./email.ts";
 import logo480 from "./assets/studio-logo-480.webp";
 import logo960 from "./assets/studio-logo-960.webp";
-
-const copyFeedback = {
-  idle: { label: "Copy address", message: "" },
-  copied: { label: "Copied", message: "Email address copied." },
-  failed: {
-    label: "Could not copy",
-    message: "Could not copy the address. Use the email link instead.",
-  },
-} as const;
 
 /**
  * Who makes the games, and how to reach them: the same on every page. The
@@ -25,24 +16,8 @@ export function StudioSection({
   page: Page;
   module: GameModule | null;
 }) {
-  const [copy, setCopy] = useState<keyof typeof copyFeedback>("idle");
+  const email = useEmail();
   const ContactArt = module?.ContactArt;
-
-  useEffect(() => {
-    if (copy === "idle") return;
-    const timer = window.setTimeout(() => setCopy("idle"), 3000);
-    return () => window.clearTimeout(timer);
-  }, [copy]);
-
-  async function copyEmail() {
-    try {
-      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(studio.email);
-      setCopy("copied");
-    } catch {
-      setCopy("failed");
-    }
-  }
 
   return (
     <section className="studio-section" aria-labelledby="studio-heading">
@@ -90,15 +65,16 @@ export function StudioSection({
             <a
               className="site-button site-button-primary"
               href={`mailto:${studio.email}`}
+              onClick={email.send}
             >
               Send an email
             </a>
-            <button type="button" className="site-button" onClick={copyEmail}>
-              {copyFeedback[copy].label}
+            <button type="button" className="site-button" onClick={email.copy}>
+              {email.copyLabel}
             </button>
           </div>
           <p className="studio-contact-status" role="status">
-            {copyFeedback[copy].message}
+            {email.message}
           </p>
         </div>
       </div>

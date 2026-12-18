@@ -1,4 +1,5 @@
 import { studio } from "../../../studio/studio.ts";
+import { useEmail } from "../../../studio/email.ts";
 import { onceUponADoodle as game } from "../meta.ts";
 import { facts, nightLength } from "../data/facts.ts";
 import moon from "../assets/ui/moon.webp";
@@ -16,6 +17,7 @@ const room = lamp(0.92, 0.5);
 export function GetTheGame() {
   const links = game.storeLinks as readonly { label: string; url: string }[];
   const subject = encodeURIComponent(`${game.name}: tell me when it's out`);
+  const email = useEmail();
   return (
     <section
       id="get"
@@ -64,9 +66,13 @@ export function GetTheGame() {
                 className="doodle-button"
                 data-kind="leaf"
                 href={`mailto:${studio.email}?subject=${subject}`}
+                onClick={email.send}
               >
                 Ask to hear when it&rsquo;s out
               </a>
+              <p className="get-note" role="status">
+                {email.message}
+              </p>
             </>
           )}
         </div>
