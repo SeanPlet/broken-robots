@@ -6,8 +6,10 @@
 //
 // Run import-assets.mjs and encode.mjs first. Screenshots come from the same
 // recordings as the website's (see encode.mjs); nothing else of the game's
-// is included. Writes public/press/once-upon-a-doodle-press-kit.zip and
+// is included. Once the capture folder has been cleared away, the screenshots
+// are taken from the kit already built, so the facts can still be updated. Writes public/press/once-upon-a-doodle-press-kit.zip and
 // src/games/once-upon-a-doodle/data/press-kit.json (its size and contents).
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -31,6 +33,55 @@ const facts = JSON.parse(
     "utf8",
   ),
 );
+
+const { languages } = JSON.parse(
+  await readFile(
+    join(root, "src", "games", "once-upon-a-doodle", "data", "languages.json"),
+    "utf8",
+  ),
+);
+const kitFile = join(
+  root,
+  "public",
+  "press",
+  "once-upon-a-doodle-press-kit.zip",
+);
+
+/** The files in a kit this script wrote: stored entries, one after another. */
+function readKit(zip) {
+  const files = new Map();
+  let at = 0;
+  while (zip.readUInt32LE(at) === 0x04034b50) {
+    const size = zip.readUInt32LE(at + 18);
+    const nameLength = zip.readUInt16LE(at + 26);
+    const start = at + 30 + nameLength + zip.readUInt16LE(at + 28);
+    const name = zip.toString("utf8", at + 30, at + 30 + nameLength);
+    files.set(
+      name.slice(name.indexOf("/") + 1),
+      zip.subarray(start, start + size),
+    );
+    at = start + size;
+  }
+  return files;
+}
+const previous = existsSync(stills) ? null : readKit(await readFile(kitFile));
+if (previous)
+  console.log(`No captures in ${stills}: screenshots from the kit.`);
+
+/**
+ * Text wrapped to the fact sheet's width, its lines indented by `indent`.
+ * It never breaks at a no-break space, which prints as a space.
+ */
+function wrap(text, indent, width = 76) {
+  const lines = [""];
+  for (const word of text.split(" ")) {
+    const line = lines[lines.length - 1];
+    if (line && indent + line.length + 1 + word.length > width)
+      lines.push(word);
+    else lines[lines.length - 1] = line ? `${line} ${word}` : word;
+  }
+  return lines.join("\n" + " ".repeat(indent)).replaceAll("\u00a0", " ");
+}
 
 const jpeg = (input) =>
   sharp(input).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
@@ -83,8 +134,12 @@ const screenshots = [
   ["11-my-storybooks", join(checks, "library", "library_04_books.png")],
   ["12-sticker-album", join(checks, "album", "album_08_endings.png")],
 ];
-for (const [name, file] of screenshots)
-  add(`screenshots/${name}.jpg`, await jpeg(file));
+for (const [name, file] of screenshots) {
+  const entry = `screenshots/${name}.jpg`;
+  if (previous && !previous.has(entry))
+    throw new Error(`${entry} is not in the kit`);
+  add(entry, previous ? previous.get(entry) : await jpeg(file));
+}
 
 const t = facts.totals;
 add(
@@ -98,9 +153,9 @@ Status         In development. No release date or price announced.
 Platform       Windows 10 and 11 (64-bit)
 Controls       Mouse and keyboard
 Players        Single player
-Language       English
+Languages      ${wrap(`${languages.length}: ${languages.map((language) => language.english.replaceAll(" ", "\u00a0")).join(", ")}`, 15)}
 Online         No account, no internet connection, no ads
-Website        https://brokenrobotstudio.co.za/once-upon-a-doodle/
+Website        https://brokenrobotstudio.co.za/
 Press contact  hello@brokenrobotstudio.co.za
 
 IN ONE LINE
@@ -125,6 +180,7 @@ FEATURES
 - Every finished night stays on the shelf as a storybook to watch again, or
   to share as a picture or a little storybook file
 - ${t.stickers} stickers to collect in the sticker album
+- Playable in ${languages.length} languages
 - Text size up to 150%, text speed, high contrast, reduced motion and full
   keyboard control
 
