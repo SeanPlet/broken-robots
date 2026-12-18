@@ -403,6 +403,96 @@ test.describe("things to try", () => {
   });
 });
 
+test.describe("speech bubbles", () => {
+  test("Dad's and the child's faces sit beside their own words", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    // Every line on show: the bedtime talk, the chosen book, the drawing.
+    const bubbles = await page.locator(".doodle-bubble:visible").all();
+    const seen = new Set<string>();
+    for (const bubble of bubbles) {
+      const speaker = await bubble
+        .locator(".doodle-bubble-speaker")
+        .textContent();
+      const face = bubble.locator(".doodle-bubble-face");
+      await expect(face).toHaveAttribute("alt", "");
+      await expect(face).toHaveAttribute(
+        "src",
+        speaker === "Dad" ? /dad-face/ : /child-face/,
+      );
+      await bubble.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => face.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBe(192);
+      const words = (await bubble.boundingBox())!;
+      const portrait = (await face.boundingBox())!;
+      if (speaker === "Dad")
+        expect(portrait.x + portrait.width).toBeLessThanOrEqual(words.x);
+      else expect(portrait.x).toBeGreaterThanOrEqual(words.x + words.width);
+      seen.add(speaker!);
+    }
+    expect([...seen].sort()).toEqual(["Child", "Dad"]);
+  });
+});
+
+test.describe("writing to the studio", () => {
+  const address = "hello@brokenrobotstudio.co.za";
+  const clipboard = (page: Page) =>
+    page.evaluate(() => navigator.clipboard.readText());
+
+  // The email links are cancelled here, so a test never hands an address to
+  // the computer it runs on; the page reacts to the click all the same.
+  test.beforeEach(async ({ context, page }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await context.addInitScript(() => {
+      window.addEventListener(
+        "click",
+        (event) => {
+          if ((event.target as Element).closest?.('a[href^="mailto:"]'))
+            event.preventDefault();
+        },
+        true,
+      );
+    });
+    await page.goto("/");
+  });
+
+  test("both email buttons write to the studio, and copy the address when no email app opens", async ({
+    page,
+  }) => {
+    const send = page.getByRole("link", { name: "Send an email" });
+    const ask = page.getByRole("link", { name: "Ask to hear when it’s out" });
+    await expect(send).toHaveAttribute("href", `mailto:${address}`);
+    await expect(ask).toHaveAttribute(
+      "href",
+      new RegExp(`^mailto:${address.replace(/\./g, "\\.")}\\?subject=`),
+    );
+    for (const [link, note] of [
+      [send, page.locator(".studio-contact-status")],
+      [ask, page.locator(".get-note")],
+    ] as const) {
+      await page.evaluate(() => navigator.clipboard.writeText(""));
+      await link.click();
+      await expect(note).toHaveText("No email app? Address copied.");
+      expect(await clipboard(page)).toBe(address);
+    }
+    await expect(page.locator(".studio-contact-actions button")).toHaveText(
+      "Copied",
+    );
+  });
+
+  test("an email app that opens is left to it", async ({ page }) => {
+    await page.evaluate(() => navigator.clipboard.writeText("kept"));
+    await page.getByRole("link", { name: "Send an email" }).click();
+    // What the page sees when an email app opens: it loses the focus.
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await page.waitForTimeout(1500);
+    await expect(page.locator(".studio-contact-status")).toHaveText("");
+    expect(await clipboard(page)).toBe("kept");
+  });
+});
+
 /** A picture of what the hero's dust and sparks look like right now. */
 const heroLife = (page: Page) =>
   page
