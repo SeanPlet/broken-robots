@@ -1,0 +1,23 @@
+.transition-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--studio-night, #1b2035);
+  animation: transition-fade-in ease-out both;
+}
+
+.transition-fade[data-phase="reveal"] {
+  animation-name: transition-fade-out;
+}
+
+@keyframes transition-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes transition-fade-out {
+  to {
+    opacity: 0;
+  }
+}

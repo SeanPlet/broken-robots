@@ -1,32 +1,38 @@
 {
-  "name": "broken-robots",
+  "name": "broken-robot-studios-website",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "The website of Broken Robot Studios, an independent game studio in South Africa.",
   "type": "module",
-  "workspaces": [
-    "apps/*"
-  ],
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.18"
   },
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "build": "node scripts/build.mjs",
-    "build:mfe": "node scripts/build.mjs --mfe",
-    "preview": "vite preview --config apps/shell/vite.config.ts --host 127.0.0.1 --port 4173 --strictPort",
+    "dev": "vite",
+    "build": "vite build && node scripts/build/prerender.mjs",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "lint": "prettier --check .",
     "format": "prettier --write .",
-    "bff": "node services/bff/server.mjs",
-    "test": "node --test services/bff/server.test.mjs scripts/cache-assets.test.mjs",
-    "test:e2e": "playwright test"
+    "test": "node --test \"tests/unit/**/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e",
+    "media:import": "node scripts/media/once-upon-a-doodle/import-assets.mjs",
+    "media:capture": "node scripts/media/once-upon-a-doodle/capture.mjs",
+    "media:encode": "node scripts/media/once-upon-a-doodle/encode.mjs",
+    "media:press-kit": "node scripts/media/once-upon-a-doodle/press-kit.mjs",
+    "media:studio": "node scripts/media/studio-assets.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/bungee": "^5.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.0",
-    "@fontsource/bungee": "^5.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.58.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",

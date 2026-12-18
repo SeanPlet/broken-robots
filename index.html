@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--app-head-->
+    <script>
+      // Honour a saved "pause motion" choice before anything paints.
+      try {
+        if (localStorage.getItem("brs-motion-paused") === "true")
+          document.documentElement.setAttribute("data-motion-paused", "");
+      } catch (error) {}
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+  </body>
+</html>

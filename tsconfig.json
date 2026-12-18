@@ -9,8 +9,19 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["apps", "packages", "tests", "playwright.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "scripts/build",
+    "playwright.config.ts",
+    "vite.config.ts"
+  ]
 }
