@@ -1,0 +1,77 @@
+.get {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.get-card {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.get-card .doodle-lede {
+  margin-bottom: 1rem;
+}
+
+.get-moon {
+  position: absolute;
+  top: -3rem;
+  right: -1.5rem;
+  width: 8rem;
+  pointer-events: none;
+}
+
+.get-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 30rem) {
+  .get-card > .doodle-button {
+    justify-self: stretch;
+    padding-inline: 0.75rem;
+  }
+}
+
+.get-facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.get-facts div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.get-facts dt {
+  color: var(--doodle-honey);
+  font-weight: 850;
+}
+
+.get-facts dd {
+  margin: 0;
+}
+
+@media (max-width: 56rem) {
+  .get {
+    grid-template-columns: 1fr;
+  }
+}
+
+.get-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.get-list li::marker {
+  color: var(--doodle-honey);
+}

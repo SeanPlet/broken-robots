@@ -1,0 +1,157 @@
+/*
+ * The page turns on a spine at the screen's edge. Covering, it swings over
+ * from the right edge (the second half of a turn: the first half is out of
+ * sight); revealing, it lifts away toward the left edge (the first half of
+ * the next turn).
+ */
+.page-turn {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  perspective: 300vw;
+  perspective-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.page-turn-sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: var(--page-turn-duration) both;
+}
+
+.page-turn[data-phase="cover"] .page-turn-sheet {
+  animation-name: page-turn-in;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1);
+}
+
+.page-turn[data-phase="reveal"] .page-turn-sheet {
+  animation-name: page-turn-out;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4);
+}
+
+@keyframes page-turn-in {
+  from {
+    transform: translateX(100%) rotateY(-92deg);
+  }
+  to {
+    transform: translateX(100%) rotateY(-180deg);
+  }
+}
+
+@keyframes page-turn-out {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-92deg);
+  }
+}
+
+.page-turn-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  background:
+    var(--page-turn-paper) center / 100% 100% no-repeat,
+    #f6e9d0;
+  color: #352a25;
+  backface-visibility: hidden;
+}
+
+.page-turn-back {
+  transform: rotateY(180deg);
+}
+
+/* Light falls off the page as it stands up from the book. */
+.page-turn-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(53 42 37 / 0.5), rgb(53 42 37 / 0));
+  animation: var(--page-turn-duration) both;
+  pointer-events: none;
+}
+
+.page-turn[data-phase="cover"] .page-turn-shade {
+  animation-name: page-turn-shade-in;
+}
+
+.page-turn[data-phase="reveal"] .page-turn-shade {
+  animation-name: page-turn-shade-out;
+}
+
+@keyframes page-turn-shade-in {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-turn-shade-out {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The game's pencil mascot, walking (the first row of its sprite sheet). */
+.page-turn-walk {
+  width: 120px;
+  height: 120px;
+  background: var(--page-turn-mascot) 0 0 / 960px 240px no-repeat;
+  animation: page-turn-walk 800ms steps(8) infinite;
+}
+
+@keyframes page-turn-walk {
+  to {
+    background-position-x: -960px;
+  }
+}
+
+.page-turn-words {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-variation-settings:
+    "SOFT" 100,
+    "opsz" 40;
+  font-weight: 680;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+/* Reduced motion: no turning, the page just comes and goes. */
+.page-turn[data-reduced="true"] .page-turn-sheet {
+  animation-name: page-turn-appear;
+  animation-timing-function: linear;
+}
+
+.page-turn[data-reduced="true"][data-phase="reveal"] .page-turn-sheet {
+  animation-name: page-turn-disappear;
+}
+
+.page-turn[data-reduced="true"] .page-turn-shade {
+  display: none;
+}
+
+.page-turn[data-reduced="true"] .page-turn-walk {
+  animation: none;
+}
+
+@keyframes page-turn-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-turn-disappear {
+  to {
+    opacity: 0;
+  }
+}

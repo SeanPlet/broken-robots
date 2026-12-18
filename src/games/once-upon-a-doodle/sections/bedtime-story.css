@@ -1,0 +1,116 @@
+.bedtime {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.bedtime-lines {
+  display: grid;
+  gap: 2.4rem;
+  margin-top: 2.25rem;
+  padding-bottom: 1rem;
+}
+
+.bedtime-line[data-side="left"] {
+  justify-self: start;
+  margin-right: 3rem;
+}
+
+.bedtime-line[data-side="right"] {
+  justify-self: end;
+  margin-left: 3rem;
+}
+
+/* Bubbles appear in turn and their words type in, as in the game. Before
+   the page is live (or with motion off) they are simply there. */
+.bedtime-lines[data-ready="true"] .bedtime-line {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
+
+.bedtime-lines[data-ready="true"]:has(.doodle-typed[data-playing="true"])
+  .bedtime-line {
+  animation: bedtime-bubble 320ms cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+}
+
+@keyframes bedtime-bubble {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.doodle-typed[data-playing="true"] [aria-hidden="true"] > span {
+  opacity: 0;
+  animation: doodle-type 1ms linear forwards;
+  animation-delay: var(--t);
+}
+
+@keyframes doodle-type {
+  to {
+    opacity: 1;
+  }
+}
+
+.bedtime-source {
+  margin-top: 0.75rem;
+}
+
+.bedtime-film {
+  display: grid;
+  gap: 1rem;
+}
+
+.bedtime-film-frame {
+  position: relative;
+  transform: rotate(0.6deg);
+}
+
+.bedtime-film-frame video {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--doodle-night);
+}
+
+.bedtime-film-play {
+  position: absolute;
+  white-space: nowrap;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.15rem;
+}
+
+.bedtime-film-play:hover {
+  transform: translate(-50%, calc(-50% - 2px));
+}
+
+.bedtime-film figcaption {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 38rem;
+  color: var(--site-muted);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 30rem) {
+  .bedtime-film-play {
+    min-height: 2.75rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 56rem) {
+  .bedtime {
+    grid-template-columns: 1fr;
+  }
+
+  .bedtime-line[data-side="left"] {
+    margin-right: 1rem;
+  }
+
+  .bedtime-line[data-side="right"] {
+    margin-left: 1rem;
+  }
+}

@@ -1,0 +1,149 @@
+/* The game's open storybook (book/open.webp, 1884 × 764) holds each step. */
+.how-book {
+  margin-top: 2.5rem;
+  padding: 2.6% 3.4% 3.6%;
+  background: url("../assets/book/open.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 18px 26px rgb(53 42 37 / 0.28));
+}
+
+.how-pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  align-items: center;
+  min-height: clamp(18rem, 32vw, 26rem);
+}
+
+.how-page-media {
+  display: grid;
+  place-items: center;
+}
+
+.how-media {
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 rgb(53 42 37 / 0.15);
+}
+
+.how-media video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: var(--doodle-wall);
+}
+
+.how-page-words {
+  display: grid;
+  gap: 0.75rem;
+  align-content: center;
+  padding: 1rem 0.5rem;
+}
+
+.how-count {
+  color: #8a5a1c;
+  font-weight: 850;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.how-title {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  line-height: 1.1;
+}
+
+.how-text {
+  max-width: 30rem;
+  color: var(--doodle-ink-soft);
+  font-size: 1.05rem;
+}
+
+.how-turn {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.how-turn-button {
+  min-width: 4.25rem;
+}
+
+/* The game marks drawing progress with stars: done, now, to do. */
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.how-step {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--doodle-ink-soft);
+  font-weight: 800;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.how-step:hover {
+  background: rgb(214 161 77 / 0.14);
+}
+
+.how-step[aria-selected="true"] {
+  color: var(--doodle-ink);
+}
+
+.how-step-star {
+  width: 2.6rem;
+  height: 2.6rem;
+  background: url("../assets/ui/step-todo.webp") center / contain no-repeat;
+  transition: transform 200ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.how-step[data-state="done"] .how-step-star {
+  background-image: url("../assets/ui/step-done.webp");
+}
+
+.how-step[data-state="now"] .how-step-star {
+  background-image: url("../assets/ui/step-now.webp");
+  transform: scale(1.15);
+}
+
+.how-source {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 48rem) {
+  .how-book {
+    padding: 1rem;
+    border: 23px solid transparent;
+    border-image: url("../assets/ui/panel-paper.webp") 46 fill / 23px stretch;
+    background: none;
+  }
+
+  .how-pages {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .how-steps {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  /* Stars only on small screens; the names stay for assistive technology. */
+  .how-step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

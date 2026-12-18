@@ -1,0 +1,379 @@
+/*
+ * Once Upon a Doodle's look on the web, taken from the game itself:
+ * ui/theme/story_theme.gd (palette, type), core/drawing/doodle_palette.gd
+ * (crayons) and the painted 9-slice art in content/assets/ui. Measurements
+ * in comments are the game's (1920 × 1080 reference).
+ */
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/nunito/wght.css";
+
+html[data-game="once-upon-a-doodle"] {
+  /* story_theme.gd */
+  --doodle-night: #1b2035;
+  --doodle-wall: #263149;
+  --doodle-paper: #f6e9d0;
+  --doodle-cream: #fff4dc;
+  --doodle-ink: #352a25;
+  --doodle-ink-soft: #5c4b42;
+  --doodle-wood: #795340;
+  --doodle-honey: #d6a14d;
+  --doodle-leaf: #376849;
+  --doodle-dusty: #506c89;
+  --doodle-red: #9a453c;
+  --doodle-focus: #ffe27a;
+
+  --doodle-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --doodle-text: "Nunito Variable", "Segoe UI", system-ui, sans-serif;
+
+  /* The studio chrome, dressed for the bedroom at night. */
+  --site-bg: var(--doodle-night);
+  --site-ink: var(--doodle-cream);
+  --site-muted: #ddd2bf;
+  --site-accent: var(--doodle-honey);
+  --site-accent-ink: var(--doodle-ink);
+  --site-surface: var(--doodle-wall);
+  --site-surface-ink: var(--doodle-cream);
+  --site-line: rgb(255 244 220 / 0.2);
+  --site-focus: var(--doodle-focus);
+  --site-focus-ink: var(--doodle-night);
+  --site-font-body: var(--doodle-text);
+  --site-font-display: var(--doodle-display);
+  --site-display-weight: 680;
+  --site-nav-bg: rgb(27 32 53 / 0.94);
+  --site-nav-solid: var(--doodle-night);
+  --site-nav-ink: var(--doodle-cream);
+  color-scheme: dark;
+}
+
+html[data-game="once-upon-a-doodle"] body {
+  font-weight: 640;
+}
+
+html[data-game="once-upon-a-doodle"] :focus-visible {
+  outline: 4px solid var(--doodle-focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Headings: Fraunces at the game's settings (wght 680, SOFT 100, opsz 40). */
+.doodle-display,
+html[data-game="once-upon-a-doodle"] h1,
+html[data-game="once-upon-a-doodle"] h2,
+html[data-game="once-upon-a-doodle"] h3 {
+  font-family: var(--doodle-display);
+  font-weight: 680;
+  font-variation-settings:
+    "SOFT" 100,
+    "opsz" 40;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+html[data-game="once-upon-a-doodle"] strong,
+html[data-game="once-upon-a-doodle"] b {
+  font-weight: 850;
+}
+
+/* --------------------------------------------- the game's 9-slice buttons */
+/* button_*.png: 168 × 104, slice 34; drawn here at half size. The bottom
+   edge is the button's painted side, so the label sits a little higher. */
+.doodle-button,
+html[data-game="once-upon-a-doodle"] .site-button {
+  --button-art: url("./assets/ui/button-paper.webp");
+  /* The art's own colour under its middle: what contrast checkers measure
+     against, and what shows if the art has not loaded. */
+  --art-fill: #f7ebd1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.35rem 1.4rem 0.6rem;
+  border: 17px solid transparent;
+  border-width: 14px 16px 18px;
+  border-radius: 0;
+  border-image: var(--button-art) 34 fill / 17px stretch;
+  background: var(--art-fill) content-box;
+  color: var(--doodle-ink);
+  font-family: var(--doodle-text);
+  font-weight: 850;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 0 rgb(27 32 53 / 0.25));
+  transition:
+    transform 140ms ease,
+    filter 140ms ease;
+}
+
+.doodle-button:hover,
+html[data-game="once-upon-a-doodle"] .site-button:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 5px 0 rgb(27 32 53 / 0.25)) brightness(1.04);
+}
+
+.doodle-button:active,
+html[data-game="once-upon-a-doodle"] .site-button:active {
+  transform: translateY(1px);
+  filter: drop-shadow(0 1px 0 rgb(27 32 53 / 0.25));
+}
+
+.doodle-button[data-kind="leaf"],
+html[data-game="once-upon-a-doodle"] .site-button-primary {
+  --button-art: url("./assets/ui/button-leaf.webp");
+  --art-fill: #437753;
+  color: var(--doodle-cream);
+}
+
+.doodle-button[data-kind="wood"] {
+  --button-art: url("./assets/ui/button-wood.webp");
+  --art-fill: #7e5945;
+  color: var(--doodle-cream);
+}
+
+.doodle-button[disabled] {
+  cursor: default;
+  opacity: 0.5;
+  transform: none;
+}
+
+/* The game's chalk icons are white; it tints them, and so does the site. */
+.doodle-icon {
+  flex: none;
+  display: inline-block;
+  width: 1.35em;
+  height: 1.35em;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* ------------------------------------------------------------ panels */
+/* panel_paper.png 300 × 240, slice 46; panel_wood/panel_night slice 40. */
+.doodle-panel {
+  border: 23px solid transparent;
+  border-image: url("./assets/ui/panel-paper.webp") 46 fill / 23px stretch;
+  background: #f7ebd1 padding-box;
+  color: var(--doodle-ink);
+}
+
+.doodle-panel[data-kind="wood"] {
+  border-width: 20px;
+  border-image: url("./assets/ui/panel-wood.webp") 40 fill / 20px stretch;
+  background: #704b3a padding-box;
+  color: var(--doodle-cream);
+}
+
+.doodle-panel[data-kind="night"] {
+  border-width: 20px;
+  border-image: url("./assets/ui/panel-night.webp") 40 fill / 20px stretch;
+  background: #252d4e padding-box;
+  color: var(--doodle-cream);
+}
+
+/* ------------------------------------------------------- speech bubbles */
+/* bubble.png 220 × 160, slice 50, with tail.png pointing at the speaker. */
+.doodle-bubble {
+  position: relative;
+  display: block;
+  max-width: 30rem;
+  padding: 0.2rem 0.4rem 0.35rem;
+  border: 24px solid transparent;
+  border-width: 18px 22px 22px;
+  border-image: url("./assets/ui/bubble.webp") 50 fill / 25px stretch;
+  background: #faf1de content-box;
+  color: var(--doodle-ink);
+  font-weight: 640;
+  line-height: 1.4;
+  filter: drop-shadow(0 4px 6px rgb(27 32 53 / 0.25));
+}
+
+.doodle-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -32px;
+  left: 1.25rem;
+  width: 38px;
+  height: 30px;
+  background: url("./assets/ui/tail.webp") center / contain no-repeat;
+}
+
+.doodle-bubble[data-side="right"]::after {
+  right: 1.25rem;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.doodle-bubble-speaker {
+  display: block;
+  margin-bottom: 0.1rem;
+  color: var(--doodle-ink-soft);
+  font-size: 0.8rem;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------- sections */
+.doodle-section {
+  position: relative;
+  padding: clamp(4.5rem, 10vw, 8rem) var(--site-gutter);
+}
+
+.doodle-section-inner {
+  max-width: var(--site-max);
+  margin: 0 auto;
+}
+
+.doodle-section[data-surface="night"] {
+  background: var(--doodle-night);
+  color: var(--doodle-cream);
+}
+
+.doodle-section[data-surface="wall"] {
+  background:
+    radial-gradient(
+      120% 70% at 50% 0%,
+      rgb(80 108 137 / 0.28),
+      transparent 60%
+    ),
+    var(--doodle-wall);
+  color: var(--doodle-cream);
+}
+
+.doodle-section[data-surface="paper"] {
+  background: var(--doodle-paper);
+  color: var(--doodle-ink);
+}
+
+.doodle-eyebrow {
+  margin-bottom: 0.75rem;
+  color: var(--doodle-honey);
+  font-weight: 850;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doodle-section[data-surface="paper"] .doodle-eyebrow {
+  color: #8a5a1c;
+}
+
+.doodle-heading {
+  margin-bottom: 1.1rem;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  line-height: 1.08;
+}
+
+/* The honey crayon underline the game draws under a page's prompt. */
+.doodle-underline {
+  background: linear-gradient(
+    transparent 72%,
+    rgb(214 161 77 / 0.55) 72%,
+    rgb(214 161 77 / 0.55) 90%,
+    transparent 90%
+  );
+  padding: 0 0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.doodle-lede {
+  max-width: 40rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.doodle-section[data-surface="paper"] .doodle-lede {
+  color: var(--doodle-ink-soft);
+}
+
+.doodle-note {
+  color: var(--site-muted);
+  font-size: 0.92rem;
+}
+
+.doodle-section[data-surface="paper"] .doodle-note {
+  color: var(--doodle-ink-soft);
+}
+
+/* Captions on recorded footage say where it came from. */
+.doodle-capture-note {
+  display: inline-flex;
+  margin-right: 0.5rem;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.doodle-capture-note::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--doodle-red);
+  box-shadow: 0 0 0 3px rgb(154 69 60 / 0.3);
+}
+
+/* Media framed like a picture on the bedroom wall. */
+.doodle-frame {
+  border: 14px solid transparent;
+  border-image: url("./assets/ui/panel-wood.webp") 40 fill / 20px stretch;
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.35));
+}
+
+.doodle-frame img,
+.doodle-frame video {
+  width: 100%;
+  border-radius: 4px;
+}
+
+/* A page pinned like a picture: cream border, soft shadow. */
+.doodle-page {
+  padding: 0.55rem;
+  border-radius: 6px;
+  background: var(--doodle-cream);
+  box-shadow:
+    0 1px 0 rgb(53 42 37 / 0.12),
+    0 14px 26px rgb(0 0 0 / 0.28);
+}
+
+.doodle-page img {
+  border-radius: 3px;
+}
+
+/* --------------------------------------- the studio chrome, in this world */
+html[data-game="once-upon-a-doodle"] .studio-nav-menu a {
+  font-weight: 800;
+  text-decoration-color: var(--doodle-honey);
+}
+
+html[data-game="once-upon-a-doodle"] .studio-section {
+  background: var(--doodle-wall);
+}
+
+html[data-game="once-upon-a-doodle"] .studio-section h2 span {
+  color: var(--doodle-honey);
+}
+
+html[data-game="once-upon-a-doodle"] .studio-contact {
+  padding: 1.75rem;
+  border: 23px solid transparent;
+  border-image: url("./assets/ui/panel-paper.webp") 46 fill / 23px stretch;
+  background: #f7ebd1 padding-box;
+  color: var(--doodle-ink);
+}
+
+html[data-game="once-upon-a-doodle"]
+  .studio-contact
+  .site-button:not(.site-button-primary) {
+  --button-art: url("./assets/ui/button-wood.webp");
+  --art-fill: #7e5945;
+  color: var(--doodle-cream);
+}
+
+html[data-game="once-upon-a-doodle"] .studio-footer {
+  background: var(--doodle-night);
+}

@@ -1,0 +1,44 @@
+.doodle-contact-art {
+  position: absolute;
+  top: -4.5rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.doodle-contact-envelope {
+  width: 7.5rem;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.3));
+}
+
+/* mascot.png: 8 × 2 frames of 160 px. The second row's last five frames
+   walk with a letter. Shown at 96 px a frame. */
+.doodle-contact-mascot {
+  width: 96px;
+  height: 96px;
+  margin-left: -1.5rem;
+  background: 0 -96px / 768px 192px no-repeat;
+  background-position-x: -288px;
+  animation: doodle-carry 750ms steps(5) infinite;
+}
+
+@keyframes doodle-carry {
+  from {
+    background-position-x: -288px;
+  }
+  to {
+    background-position-x: -768px;
+  }
+}
+
+@media (max-width: 40rem) {
+  .doodle-contact-art {
+    top: -3.5rem;
+  }
+
+  .doodle-contact-envelope {
+    width: 5.5rem;
+  }
+}

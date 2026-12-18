@@ -1,0 +1,201 @@
+/* The title screen: the room fills the screen, the logo and menu sit in the
+   right third (title.gd's _stage), over the dark wall. */
+.doodle-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 34rem);
+  align-items: center;
+  min-height: max(38rem, min(100svh, 56.25vw + 2rem));
+  padding: calc(var(--site-nav-height) + 2rem) var(--site-gutter) 5rem;
+  overflow: hidden;
+  background: var(--doodle-night);
+  color: var(--doodle-cream);
+  isolation: isolate;
+}
+
+.doodle-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.doodle-hero-poster,
+.doodle-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
+}
+
+.doodle-hero-video {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.doodle-hero-media[data-started="true"] .doodle-hero-video {
+  opacity: 1;
+}
+
+/* Keeps the words readable where the wall meets the string lights, and
+   lets the page below begin in the same night blue. */
+.doodle-hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 45%, rgb(27 32 53 / 0.45) 75%),
+    linear-gradient(
+      180deg,
+      rgb(27 32 53 / 0.55),
+      transparent 22%,
+      transparent 78%,
+      var(--doodle-night)
+    );
+}
+
+.doodle-hero-content {
+  grid-column: 2;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.doodle-hero-presents {
+  color: var(--doodle-honey);
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doodle-hero-title {
+  width: min(32rem, 100%);
+  margin: 0;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35));
+}
+
+.doodle-hero-title img {
+  width: 100%;
+}
+
+/* "Every drawing tells a different story." sits under the logo in the game. */
+.doodle-hero-tagline {
+  margin-top: -0.5rem;
+  font-weight: 850;
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.doodle-hero-summary {
+  max-width: 28rem;
+  color: #f2e6cf;
+  font-size: 1.05rem;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+}
+
+.doodle-hero-actions {
+  display: grid;
+  gap: 0.35rem;
+  width: min(22rem, 100%);
+  margin-top: 0.5rem;
+}
+
+.doodle-hero-actions .doodle-button {
+  width: 100%;
+}
+
+.doodle-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: rgb(27 32 53 / 0.7);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.doodle-hero-status-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--doodle-focus);
+  box-shadow: 0 0 10px var(--doodle-focus);
+}
+
+.doodle-hero-footer {
+  position: absolute;
+  right: var(--site-gutter);
+  bottom: 1.25rem;
+  left: var(--site-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+}
+
+.doodle-hero-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid rgb(255 244 220 / 0.35);
+  border-radius: 999px;
+  background: rgb(27 32 53 / 0.65);
+  color: var(--doodle-cream);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.doodle-hero-pause:hover {
+  border-color: var(--doodle-cream);
+}
+
+/* Tall and narrow screens: the room on top, the title below it. */
+@media (max-width: 56rem), (max-aspect-ratio: 5/4) {
+  .doodle-hero {
+    grid-template-columns: 1fr;
+    align-content: end;
+    min-height: auto;
+    padding-top: calc(var(--site-nav-height) + min(52vw, 26rem));
+  }
+
+  .doodle-hero-media {
+    bottom: auto;
+    height: calc(var(--site-nav-height) + min(56vw, 28rem));
+    /* Whole pixels: on a fractional height the browser measures the video
+       a pixel taller than its poster, and the video's first frame (seconds
+       later on a slow phone) becomes the page's largest paint. */
+    height: round(down, calc(var(--site-nav-height) + min(56vw, 28rem)), 1px);
+  }
+
+  .doodle-hero-shade {
+    background: linear-gradient(
+      180deg,
+      rgb(27 32 53 / 0.6),
+      transparent 30%,
+      transparent 62%,
+      var(--doodle-night)
+    );
+  }
+
+  .doodle-hero-content {
+    grid-column: 1;
+    justify-self: center;
+    width: min(34rem, 100%);
+  }
+
+  .doodle-hero-title {
+    width: min(26rem, 90%);
+  }
+
+  .doodle-hero-footer {
+    position: static;
+    grid-column: 1;
+    margin-top: 2rem;
+  }
+}
