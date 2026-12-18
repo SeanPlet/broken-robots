@@ -54,9 +54,7 @@ test.describe("the page", () => {
   }) => {
     const errors = watchErrors(page);
     await page.goto("/");
-    await expect(page).toHaveTitle(
-      /^Broken Robot Studios \| .*Once Upon a Doodle/,
-    );
+    await expect(page).toHaveTitle("Broken Robot Studios");
     await expect(
       page.getByRole("heading", { level: 1, name: "Once Upon a Doodle" }),
     ).toBeVisible();
@@ -85,6 +83,37 @@ test.describe("the page", () => {
       /brickhold|fourward|coming soon/i,
     );
     expect(errors).toEqual([]);
+  });
+
+  test("lists the game's languages, each by its flag and in its own words", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const languages = page.locator(".get-languages-list li");
+    await expect(languages).toHaveCount(18);
+    await expect(page.locator(".get-languages-count")).toHaveText("18");
+    await expect(languages.first()).toHaveText("English");
+    await expect(languages.locator('[lang="ja"]')).toHaveText("日本語");
+    await expect(languages.locator('[lang="ar"][dir="rtl"]')).toHaveText(
+      "العربية",
+    );
+    // English names for anyone who can't read the others, by ear.
+    await expect(languages.nth(1)).toContainText("Simplified Chinese");
+    await languages.first().scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        page
+          .locator(".get-flag img")
+          .evaluateAll(
+            (flags) =>
+              flags.filter((flag) => (flag as HTMLImageElement).naturalWidth)
+                .length,
+          ),
+      )
+      .toBe(18);
+    await expect(page.locator(".press-facts")).toContainText(
+      "18: English, Simplified Chinese, Traditional Chinese, Spanish (Spain)",
+    );
   });
 
   test("the prerendered HTML already holds the whole page", async ({
