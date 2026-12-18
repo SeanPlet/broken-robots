@@ -1,0 +1,168 @@
+# Media: where every picture and video comes from
+
+Once Upon a Doodle's pages are built from the game itself:
+
+- its shipped UI art, book covers, stickers and logo;
+- footage recorded from the running game;
+- facts read from its content files.
+
+Nothing is redrawn, painted over or generated. The scripts only copy, crop,
+scale, crossfade and compress.
+
+**The game project is read-only.** The scripts read it, or record from a
+temporary copy of it, and never write to it. They do not copy its documents,
+tools, builds or Steam files into this repository.
+
+## The game version used
+
+All art, facts and footage on the site come from the game project at
+`~/Documents/once-upon-a-doodle` (the capture script's default), branch `feature/dialogue-audio`,
+commit `e98dfd573d8e03a5b310f443c6baa336e6e89c12` (Godot 4.8).
+
+The capture copy records this source in `<work>/snapshot-source.txt`.
+
+Re-check the facts in `src/games/once-upon-a-doodle/data/facts.ts` and the
+counts below whenever the media is remade from a newer version.
+
+## 1. Art and facts: `npm run media:import`
+
+`scripts/media/once-upon-a-doodle/import-assets.mjs [--game=<project>]`
+
+It copies the game's art into `src/games/once-upon-a-doodle/assets/`, as WebP:
+
+- **`ui/`**: the 9-slice buttons, panels, speech bubble, tools, swatches, focus
+  ring, pencil and eraser, the bookcase and shelf, step stars, ending
+  star/seal, the moon, the bunny, the pencil mascot sprite sheet and the logo.
+- **`bedroom/`**: the title-screen wall and the library room.
+- **`book/`**: the open book, a page leaf, and the nine covers, each
+  composited with its picture the way the game's bookcase draws it.
+- **`icons/`**, **`stickers/`**: the game's icons, and the eight stickers the
+  site shows.
+
+It also writes:
+
+- `public/games/once-upon-a-doodle/`: the logo (PNG), favicon and 256 px
+  icon, under fixed names for share cards and press use.
+- `data/books.json`: each book's title, premise, opening lines and first
+  prompts, read from `content/books/*/story.json`. It also holds:
+  - the totals: 9 books, 54 drawings, 46 endings (counted as distinct stars)
+    and 41 stickers;
+  - the eight stickers' names, from `content/achievements/achievements.json`.
+- `data/sources.json`: every file copied, as a pair of game path and site
+  path.
+
+These facts were checked by hand against the game. The source of each one is
+noted in `data/facts.ts`:
+
+- platform, input and language: `export_presets.cfg` and the store-readiness
+  notes;
+- accessibility settings: `ui/components/settings_menu.gd`;
+- sharing: the sharing screen;
+- the recogniser credit: `content/strings/credits.json`;
+- "8 to 15 minutes" a night: `scenes/book_select/book_select.gd`.
+
+The store-readiness notes still say "27 endings". That is out of date: the
+books hold 46, and the site uses 46. The site says nothing about music, whose
+licences are still open.
+
+## 2. Footage: `npm run media:capture`
+
+`scripts/media/once-upon-a-doodle/capture.mjs` records with Godot's Movie
+Maker:
+
+1. It copies the game project once into `<work>/snapshot`, skipping `.git`
+   and `build`.
+2. It adds the website's capture scene (`website_capture.gd` and `.tscn`) to
+   the copy.
+3. It writes an `override.cfg` there, so the window opens at 1920 × 1080.
+4. It records at 30 fps to MJPEG at quality 0.96.
+
+The capture scene plays the game's real screens, with the game's own sample
+doodles drawn stroke by stroke on its canvas. It writes PNG stills and frame
+markers beside each movie, in `<work>/out/`.
+
+`--work` defaults to a folder in the OS temp directory. The Godot editor comes
+from `--godot` or `GODOT`. The website's media was made with:
+
+```powershell
+$w = "<capture folder>"
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --look=room
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --look=night --book=knight --take=knight
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --look=night --book=witch --take=witch
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --look=compare --subject=sword --take=sword
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --look=compare --subject=banana --take=banana
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --look=compare --subject=pizza --take=pizza
+# Stills from the game's own visual-check looks:
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --stills --look=library --books=12
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --stills --look=album --books=12
+node scripts/media/once-upon-a-doodle/capture.mjs --work=$w --stills --look=sharing --book=witch
+```
+
+Notes on the captures:
+
+- The game draws no debug overlays in these looks.
+- The sticker album's stills show "Earned on" with the date they were taken.
+- A `duck` comparison take was also recorded. It is not used, because the
+  game gives the duck the same line as the pizza.
+
+## 3. Encoding: `npm run media:encode -- --work=<capture folder>`
+
+`scripts/media/once-upon-a-doodle/encode.mjs` needs ffmpeg with libsvtav1,
+libx265 and libx264 on the PATH. `--only=<name>[,…]` remakes only the outputs
+whose names start with that text.
+
+Every cut is placed by the capture markers: movie frame = marker frame − 1,
+measured. Crops of the 1920 × 1080 frame:
+
+- the storybook's illustrated left page: `{ left: 72, top: 292, width: 876, height: 668 }`;
+- the drawing page on the right: `{ left: 978, top: 300, width: 860, height: 650 }`.
+
+| Output                                                        | From                                                                                                                                                                         | Format                                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `public/games/once-upon-a-doodle/hero-room.*`                 | `room`, 4.6–18.5 s, the bedroom with the menu hidden, looped with a 1 s crossfade                                                                                            | AV1 WebM, HEVC MP4 (`hvc1`), H.264 720p MP4; 1920 and 960 px posters |
+| `public/games/once-upon-a-doodle/share.jpg`, `thumbnail.webp` | The hero poster, with the game's logo on the share card                                                                                                                      | 1200 × 630 JPEG, 640 × 336 WebP                                      |
+| `media/film/bedtime-story.*`                                  | `night-knight`: title, bedtime, book choice, drawing pages 1, 2 and 4, and the story pages that follow (lantern, bridge, dragon, shield, crown), cut to 45 s; no ending page | 1280 × 720 AV1 and H.264, no sound; poster on the drawn dragon       |
+| `media/steps/{choose,prompt,draw,story}.*`                    | `night-knight`: one short clip per step of a night                                                                                                                           | 960 × 540 AV1 and H.264, with posters                                |
+| `media/steps/keep-*.webp`                                     | `library` still: "My storybooks"                                                                                                                                             | WebP                                                                 |
+| `media/shots/*`                                               | `night-knight` and `night-witch` stills; the `library`, `album` and `sharing` stills                                                                                         | 1600 and 800 px WebP                                                 |
+| `media/compare/*`                                             | `compare-sword` blank page; each take's drawing (right-page crop) and its page in the story (left-page crop)                                                                 | WebP                                                                 |
+
+The script writes a report of every output, with its source and timings, to
+`<work>/encode-report.json`.
+
+## 4. Press kit: `npm run media:press-kit -- --work=<capture folder>`
+
+`scripts/media/once-upon-a-doodle/press-kit.mjs` writes
+`public/press/once-upon-a-doodle-press-kit.zip` and
+`data/press-kit.json`, which holds the zip's size and contents for the page.
+The zip contains:
+
+- the game's logo and icon, and the studio logo, as PNG;
+- key art: the bedroom at 1920 × 1080, and the share card;
+- 12 screenshots at 1920 × 1080, JPEG quality 88, from the same recordings;
+- a fact sheet in plain text.
+
+It contains only material the website already shows.
+
+## 5. Studio files: `npm run media:studio`
+
+`scripts/media/studio-assets.mjs` makes these from `src/studio/assets/`:
+
+- the site favicon;
+- the studio logo as PNG, plus 240, 480 and 960 px WebP copies;
+- the studio share card.
+
+## What is left out, and why
+
+The site never spoils an ending. These are excluded:
+
+- **ending pages and keepsake cards**, which name the ending;
+- **the full library and the stars views**, which show how many endings
+  each book has been read to;
+- **anything after a book's last drawing.**
+
+The bookshelf shows each book's premise, opening and first prompts. It hides
+its stars.
+
+Every recorded clip and still is labelled "Recorded in the game". The film's
+caption says it was shortened and has no sound.

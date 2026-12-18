@@ -1,0 +1,305 @@
+# Progress: Broken Robot Studios website
+
+This records the work that turned the Brickhold site into the Broken Robot
+Studios site featuring Once Upon a Doodle. It covers what was done, the
+decisions taken, where every asset came from, how it was tested, and what is
+still open.
+
+Last updated: 18 December 2026. Branch: `feat/broken-robot-studios-website`.
+
+## Status
+
+The site is complete and tested on the branch. It has **not** been pushed,
+deployed or renamed on GitHub. Those steps, and a few facts only the owner
+can confirm, are listed under [Before going live](#before-going-live).
+
+## Done
+
+### Repository
+
+- Renamed the package to `broken-robot-studios-website` and rewrote the README
+  and docs.
+- Moved the Brickhold site's content, media and docs to `archive/brickhold/`.
+  The whole previous site stays in git under the tag `brickhold-site-final`.
+  See `archive/brickhold/README.md`.
+- Replaced the micro-frontend apps, the optional backend and their scripts
+  with one Vite app.
+- Kept React, TypeScript, Vite, the GitHub Pages workflow and the custom
+  domain setup. The workflow now uploads `dist/`.
+
+### Architecture (`docs/ARCHITECTURE.md`)
+
+- **Game registry**: each game's metadata (`GameMeta`) and a lazily loaded
+  experience module. Metadata covers id, name, route, status, visibility,
+  featured, thumbnail, logo, favicon, hero video and poster, store links, SEO
+  and theme.
+- `validateCatalog` runs in the build and the tests.
+- Hidden games are not routed, listed or put in the sitemap.
+- The game switcher appears only once there are two public games. Nothing
+  shows a placeholder or "coming soon" slot, and there are no prev/next
+  controls.
+- **Per-game worlds**: each game brings its own theme (scoped by
+  `html[data-game]`), layout, components, fonts, media and transition.
+- **Transitions by destination**: Once Upon a Doodle's pages turn like a
+  storybook page, with the game's pencil mascot walking across. The studio's
+  missing page fades in. Reduced motion, or paused animations, get a quiet
+  version.
+- **Prerendered pages**: `/`, `/once-upon-a-doodle/` and `404.html` are full
+  static HTML with their own head, share tags and schema.org data, then
+  hydrated. A sitemap and `robots.txt` are written when `SITE_URL` is set.
+- **Routing**:
+  - Back returns to the previous scroll position.
+  - `#section` addresses land below the navigation, with focus on the
+    section.
+  - Focus moves to the new page after a transition.
+
+### Pages
+
+**`/`, the studio home**, opens with Once Upon a Doodle at once:
+
+- the game's cinematic hero (the bedroom at night, recorded in the game),
+  with "Broken Robot Studios presents";
+- a short "now making" section;
+- the studio section and contact;
+- the footer.
+
+**`/once-upon-a-doodle/`, the game's page**, in the game's own style:
+
+| Section                   | What it does                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Hero                      | Real footage, muted autoplay loop, poster first, the game's logo, status "In development"                                    |
+| The bedtime story         | The game's opening lines typed into its speech bubbles; a 45-second film of one real night                                   |
+| Storybooks                | The game's bookcase with all 9 real covers; keyboard-friendly; premise, opening and first prompts; no spoilers               |
+| How a night works         | Five steps in the game's open book, each with real footage                                                                   |
+| Drawings change the story | One page drawn three ways (sword, banana, pizza) and the game's own reaction to each                                         |
+| Try a doodle              | A sketchpad with the game's 16 crayons and S/M/L sizes; eraser, undo, redo, clear, save as PNG, keyboard drawing             |
+| Endings and keepsakes     | Verified counts (9 books, 54 drawings, 46 endings, 41 stickers), 8 stickers, sharing                                         |
+| Gallery                   | 12 screenshots and a keyboard-friendly lightbox                                                                              |
+| Get the game              | "In development for Windows PC", no store page yet, facts and accessibility; store buttons appear only once real links exist |
+| Press and creators        | Press kit (ZIP, 5.9 MB), one-line and one-paragraph descriptions, fact sheet                                                 |
+
+Both pages share:
+
+- the studio navigation (it shows the game's sections while a game is on
+  screen, and collapses to a menu on small screens);
+- the studio section ("one developer");
+- contact: the email address, "Send an email" and "Copy address";
+- the footer: links, a "Pause animations" toggle and copyright.
+
+### Quality
+
+- **Accessibility**:
+  - landmarks, a skip link and visible focus;
+  - full keyboard use;
+  - reduced motion respected, plus a remembered "Pause animations" toggle;
+  - alt text on every picture that carries meaning (decorative art has empty alt text);
+  - typed text has a full, screen-reader-only copy;
+  - axe finds no WCAG 2.2 A/AA violations on any page, at desktop and phone
+    sizes.
+- **Performance**:
+  - prerendered HTML, with the hero poster preloaded at high priority;
+  - videos load only when needed, and never with Save-Data;
+  - AV1, HEVC and H.264 versions of the hero;
+  - lazy images in WebP;
+  - per-game code split;
+  - fonts self-hosted, with the game page's fonts preloaded.
+- **SEO**:
+  - a title, description, canonical, Open Graph and Twitter card on each
+    page;
+  - schema.org Organization, WebSite and VideoGame data;
+  - sitemap and `robots.txt`;
+  - the 404 page is `noindex`.
+- **Responsive**: checked at 390, 412, 768, 1024, 1280 and 1440 px wide.
+
+## Decisions
+
+| Decision                                                                                        | Why                                                                                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| One app with prerendering, instead of micro frontends                                           | Faster first paint and full HTML for search engines; the registry gives each game its own module anyway |
+| Home introduces the game, and the game page holds the full experience; no section appears twice | The brief asks for no duplicated pages                                                                  |
+| Transitions belong to the destination                                                           | Entering Doodle's world should feel like Doodle; the studio's pages stay neutral                        |
+| The site's sketchpad never "recognises" anything                                                | It would be fake. It says plainly that it isn't the game, and nothing leaves the device                 |
+| Comparison uses sword, banana and pizza, not duck                                               | The game gives the duck the same line as the pizza                                                      |
+| No ending pages, keepsake cards, full-library or star views                                     | They name endings or show ending progress                                                               |
+| "46 endings", not the "27" in the store document                                                | Counted from the books themselves (distinct stars per book). The store document is out of date          |
+| No mention of music; footage has no sound                                                       | Music licences are still open in the game's notes                                                       |
+| Voice is "Broken Robot Studios" or "one developer", never "we" or "our team"                    | The studio is one person                                                                                |
+| Source maps are off                                                                             | Code comments quote the game's internal notes                                                           |
+| `vite preview` answers missing pages like GitHub Pages (404 and `404.html`)                     | Local checks and tests see what visitors will                                                           |
+
+## Design references
+
+The design follows the game, not a new direction.
+
+- **Fonts**: Fraunces (weight 680, soft 100, optical size 40) and Nunito (640
+  body, 850 bold), as in `ui/theme/story_theme.gd`.
+- **Palette** (`story_theme.gd`):
+
+  | Name  | Hex       |
+  | ----- | --------- |
+  | night | `#1b2035` |
+  | wall  | `#263149` |
+  | paper | `#f6e9d0` |
+  | cream | `#fff4dc` |
+  | ink   | `#352a25` |
+  | wood  | `#795340` |
+  | honey | `#d6a14d` |
+  | leaf  | `#376849` |
+  | dusty | `#506c89` |
+  | red   | `#9a453c` |
+  | focus | `#ffe27a` |
+
+- **9-slice art**, drawn with CSS `border-image` at the game's slice margins:
+
+  | Art                   | Slice             |
+  | --------------------- | ----------------- |
+  | buttons               | 34                |
+  | paper panel           | 46                |
+  | wood and night panels | 40                |
+  | speech bubble         | 50                |
+  | tools                 | 34                |
+  | bookcase              | 44                |
+  | shelf                 | 20 left and right |
+  | focus ring            | 44, no centre     |
+
+- **Crayon swatches** are the game's white `swatch.png`, tinted the way the
+  game modulates it. The selected swatch has a ring at 1.22× and a dot at
+  0.86×.
+- **Brush sizes** are 4, 10 and 24 px on a 1024 × 768 page, as in the game.
+- **Book covers**: the title box sits at (132, 94, 384, 148) on a 620 × 820
+  cover, and the picture at (130, 302), 388 × 428, as in `bookcase.gd`.
+- **Mascot**: the pencil sprite sheet is 8 × 2 frames of 160 px. Row 0 is the
+  walk cycle, used in the page turn. Row 1 holds the letter-carrying frames,
+  used by the contact card.
+- The layout was checked against the game's own screenshots (title screen,
+  book select, drawing page, library, sticker album, sharing).
+
+## Asset sources
+
+See `docs/MEDIA.md` for the full list and the commands that remake it.
+
+- **Game art**: copied by `npm run media:import` from the game's
+  `content/assets/`. Each file is listed with its source path in
+  `src/games/once-upon-a-doodle/data/sources.json` (68 files).
+- **Book text and counts**: read from `content/books/*/story.json` and
+  `content/achievements/achievements.json` into `data/books.json`.
+- **Hand-checked facts**: `data/facts.ts` notes the game file behind each one.
+- **Studio logo and favicon**: the originals the previous site used, now in
+  `src/studio/assets/`.
+- **Game version**: commit `e98dfd5` on `feature/dialogue-audio`.
+
+The game has had new commits since then, up to `84bd7ab`. They touch only the
+export settings and remove one unused story image (`telescope.webp`). Nothing
+the site uses changed.
+
+No art was generated, redrawn or traced. The site's own drawings are vector
+strokes the visitor makes in the sketchpad.
+
+## Captured footage
+
+Recorded with Godot's Movie Maker at 1920 × 1080, 30 fps, from a temporary
+copy of the game. The game project itself was never changed.
+
+| Take                                  | Used for                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `room`                                | Hero loop (4.6–18.5 s, 1 s crossfade), posters, share card                             |
+| `night-knight`                        | The 45-second bedtime film, four "how a night works" clips, seven gallery shots        |
+| `night-witch`                         | Two gallery shots (cauldron, cat)                                                      |
+| `compare-sword`, `-banana`, `-pizza`  | "Drawings change the story"                                                            |
+| `compare-duck`                        | Not used (same reaction as pizza)                                                      |
+| Stills: `library`, `album`, `sharing` | "My storybooks", the sticker album and sharing, from the game's own visual-check looks |
+
+The drawings in the footage are the game's own sample doodles, drawn stroke by
+stroke on its canvas. Every clip and shot is captioned "Recorded in the game".
+
+## Test results (18 December 2026)
+
+- `npm run check`: all passing.
+  - Prettier: clean.
+  - TypeScript: no errors.
+  - Unit tests: 38 passing. They cover the catalogue and routing, the
+    transition plan, head tags and structured data, site URLs, and the game
+    facts against the generated data and the press kit.
+  - Build and prerender: 3 pages.
+  - Browser tests (Playwright on Edge): 35 passing at 1440 × 900 and
+    390 × 844, 1 skipped by design (the menu test runs on phones only). They
+    cover:
+    - pages, the prerendered HTML and the 404 status;
+    - the page turn and Back;
+    - section links and `#section` addresses;
+    - the phone menu;
+    - bookshelf keys, the comparison, the sketchpad (draw, undo, redo,
+      keyboard drawing, save), the lightbox and the press kit;
+    - reduced motion and the pause toggle;
+    - axe WCAG 2.2 A/AA on every page.
+- Console errors: none on any page.
+- **Measured load** (production build, local server, cache off):
+
+  | Page            | Device and network                   | First paint | Largest paint | Layout shift |
+  | --------------- | ------------------------------------ | ----------- | ------------- | ------------ |
+  | Home            | 390 px phone, slow 4G, 4× slower CPU | 1.3 s       | 2.3 s         | 0.006        |
+  | Game page       | 390 px phone, slow 4G, 4× slower CPU | 1.4 s       | 2.4 s         | 0.005        |
+  | Home, game page | Desktop                              | 0.2–0.3 s   | 0.2–0.3 s     | 0            |
+
+- **Bundles (gzip)**:
+  - app: 76 KB JS and 2.8 KB CSS;
+  - Once Upon a Doodle: 16.7 KB JS and 7.5 KB CSS;
+  - page turn: under 1 KB each.
+- Lighthouse itself was not run. The figures above were measured with the
+  same throttling settings in Edge.
+
+## Known issues
+
+- The sticker album stills show "Earned on 18 December 2026", the day they
+  were recorded.
+- Safari and Firefox were not tested; Edge (Chromium) was. The newer features
+  used are `<dialog>`, container query units and CSS `round()`. Current
+  Safari and Firefox support all three, and `round()` has a fallback.
+- While cleaning the working folder, `dist` was deleted, and with it the
+  Brickhold upgrade-card source sheets, which were never committed to git.
+  The originals are in the Brickhold game project
+  (`Documents\brickhold\art\review\upgrade_cards_all.png`), and the cropped
+  cards are in `archive/brickhold/media/upgrades/`.
+
+## Before going live
+
+These need the owner.
+
+1. **The paintings of Dad and the child.** The game's store-readiness notes
+   ask the owner to record where these two paintings come from and who holds
+   their rights. They appear across the site (the hero, film, gallery and
+   press kit), so please confirm they may be published.
+2. **Press kit permission.** The fact sheet in the zip says "Everything here
+   may be used for coverage of Once Upon a Doodle." Confirm that wording, or
+   change it in `scripts/media/once-upon-a-doodle/press-kit.mjs` and run
+   `npm run media:press-kit`.
+3. **Steam.** There is no App ID or store page yet, so the site shows none.
+   When there is one, add it to `storeLinks` in
+   `src/games/once-upon-a-doodle/meta.ts`, and update `status` and
+   `statusLabel` there.
+4. **Social profiles.** None are verified, so none are shown. Add real ones to
+   `studio.socials` in `src/studio/studio.ts`.
+5. **Publishing**, in this order:
+   1. Push the branch and the tag:
+      `git push -u origin feat/broken-robot-studios-website` and
+      `git push origin brickhold-site-final`.
+   2. Review, then merge into `main`.
+   3. Rename the GitHub repository from `broken-robots` to
+      `broken-robot-studios-website` (Settings → General). GitHub redirects
+      the old address.
+   4. Point the local clone at the new address:
+      `git remote set-url origin https://github.com/SeanPlet/broken-robot-studios-website.git`.
+      Optionally rename the local folder.
+   5. Check that Settings → Pages still shows the custom domain
+      `brokenrobotstudio.co.za` with HTTPS.
+   6. Run the "Deploy website" workflow from the Actions tab. It runs only by
+      hand.
+
+## Next steps
+
+- Run Lighthouse and a quick Safari/iPhone check on the deployed site.
+- Re-record the sticker album stills, if the date in them matters.
+- When the game changes, re-run `npm run media:import` and re-check
+  `data/facts.ts`. The unit tests fail if the counts and data drift apart.
+- When the next game is ready, follow "Adding a game" in
+  `docs/ARCHITECTURE.md`.

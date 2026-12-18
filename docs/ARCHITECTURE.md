@@ -1,95 +1,166 @@
 # How the site fits together
 
-The site is a local-first React learning project: a small studio website, four real independently built micro frontends, and an optional backend for frontend (BFF). A section is a micro frontend here because it has its own workspace, Vite build, runtime entry and React root. The shell loads the section builds at runtime; it does not import their source components.
+One React app shows every page. Each game brings its own world with it: its
+theme, layout, components, media and the transition that leads into it. The
+studio supplies the frame around them: navigation, the studio and contact
+section, the footer and the missing-page screen.
 
-## Parts and responsibilities
+## Pages and routing
 
-| Part            | Responsibility                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| Shell           | Document, navigation, shared styling, runtime manifest loading, section loading and retry states |
-| Intro MFE       | Studio introduction and opening artwork                                                          |
-| Brickhold MFE   | Featured game and its current development status                                                 |
-| Field Guide MFE | Complete static trap/enemy/upgrade collections, Kingdoms maps and the Shardkeepers tab             |
-| Studio MFE      | Studio story and contact                                                                         |
-| Shared content  | `content/site.json` and `content/catalog.json` are the editorial source of truth                 |
-| Optional BFF    | Read-only HTTP presentation API over that shared content                                         |
+| Address          | Page                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `/`              | Studio home: the featured game's hero, a short "now making" section, the studio and contact |
+| `/<game route>/` | A public game's own page: its full experience, then the studio and contact                  |
+| anything else    | The missing page (`404.html`)                                                               |
 
-Every frontend uses React. Each MFE builds as a Vite ES library and exposes this lifecycle:
+`resolvePage` (`src/games/catalog.ts`) turns a path into one of these pages.
+Hidden games are not routed. Their address is an ordinary missing page.
 
-```js
-const dispose = mount(container, { baseUrl, apiBase });
-// Later, when the shell removes the section:
-dispose();
-```
+`src/platform/router.tsx` is a small history router:
 
-The shared mounting helper wraps each section in a React error boundary, so a render failure stays inside that section. Each bundle contains its own React runtime: this keeps the first version self-contained, at the cost of some duplicate download bytes. The shared package is compiled into each bundle; React elements and hook state never cross the mounting contract. A future shared-runtime or Module Federation setup could reduce duplication, but is not required to build and load these sections independently.
+- `Link` renders a real `<a href>` and follows it without reloading the page.
+- Moving to another page saves the scroll position, so Back returns to it.
+- A `#section` address scrolls to that section once it exists, and focuses
+  it.
 
-`baseUrl` is the site's deployment prefix, including a trailing slash. Asset and static-data URLs must be resolved against it so repository-subpath deployments work. `apiBase` is optional and selects BFF mode. Production HTML embeds a manifest, an asset URL map and static content. Mount options pass the map and content to each MFE. Development reads the public runtime manifest and JSON endpoints; optional BFF mode continues to use its API.
+## The stage and transitions
 
-## Request flow
+`src/app/Stage.tsx` shows the current page. When the visitor moves to another
+page:
 
-```mermaid
-flowchart TD
-  Visitor[Browser] --> Shell[React shell]
-  Shell --> Manifest[Runtime manifest]
-  Manifest --> Intro[Intro MFE]
-  Manifest --> Brickhold[Brickhold MFE]
-  Manifest --> Guide[Field Guide MFE]
-  Manifest --> Studio[Studio MFE]
-  Brickhold --> Data{Content mode}
-  Guide --> Data
-  Studio --> Data
-  Data -->|Default| Static[Static data/*.json]
-  Data -->|Optional local mode| Proxy[Vite /api proxy]
-  Proxy --> BFF[Node BFF on 127.0.0.1:8787]
-  BFF --> Content[Shared content/*.json]
-  Content -. build copies .-> Static
-```
+1. `planStageChange` (`src/platform/transitions/plan.ts`) decides whether
+   anything happens.
+   - The first page appears at once.
+   - Moving within the same page changes nothing.
+   - Any other move plays the destination's transition.
+2. The transition module loads. The destination game's experience is
+   preloaded alongside it.
+3. The transition covers the screen. Behind it, the page, its theme
+   (`html[data-game]`) and its `<head>` change, and the scroll position moves.
+4. The transition reveals the new page. Focus then moves to the address's
+   `#section`, or to `main`.
 
-The default mode is fully static. After assembling the site, `scripts/cache-assets.mjs` fingerprints each media file and MFE bundle, writes immutable resource URLs, and injects the manifest/content snapshot and preload hints into HTML. Static rendering needs no additional manifest or JSON fetch. The shell fonts are fingerprinted by Vite. Original public paths remain available for compatibility and social metadata. Host response headers determine cache lifetimes; first loads still require downloads. The production build stages public assets and the shared JSON under `dist/production-public`, then packages all frontend builds into `dist/site`. This works on GitHub Pages without a server. During development, remote builds are watched and served by shell middleware from `dist/mfe`; `/data/site.json` and `/data/catalog.json` are read directly from `content/`, and the runtime manifest comes from `scripts/runtime-manifest.mjs`. This keeps production staging separate from live development files and avoids copying JSON into a watched public directory.
+Transitions are named in the game's metadata (`theme.transition`):
 
-The Field Guide MFE reads the full trap/enemy/upgrade roster from `catalog.json` and the map collection from the `maps` array in `site.json`. The same files are exposed by `/api/catalog` and `/api/site` in optional BFF mode. Selecting a collection changes the active accessible tab panel; it does not request a paginated slice or open a detail dialog. Shardkeepers is the initially selected tab and reuses the roster card component and responsive grid. It reads `shardkeepersIntro` and the four hero profiles in the `shardkeepers` array from `site.json`, using the array length for the tab count. Each profile supplies its name, role, description, portrait and structured Super name/description; the card renders the role and Super when present, while omitting the general hero description from the Shardkeepers layout. The game gallery reads its Playground image from the same `maps` entry as Kingdoms.
+- Once Upon a Doodle uses `storybook-page-turn`, a paper page with the game's
+  pencil mascot.
+- The missing page uses the studio's `fade`.
 
-## Try the BFF locally
+A visitor who prefers reduced motion, or who has paused animations with the
+footer button, gets each transition's quiet version.
 
-Start the BFF in one terminal:
+## Prerendering and hydration
 
-```powershell
-npm run bff
-```
+`npm run build` runs `vite build`, then `scripts/build/prerender.mjs`. The
+prerender step:
 
-Start the website with the optional BFF URL in another terminal:
+- builds `src/entry-server.tsx` for Node and renders each route with React's
+  `prerenderToNodeStream`;
+- writes `index.html`, `<game route>/index.html` and `404.html`, each with:
+  - its own `<head>` (`src/platform/head.ts`): title, description, share tags
+    and schema.org data;
+  - `data-game` on `<html>`;
+  - preloads for its game's styles, fonts and hero poster;
+- adds `sitemap.xml` and `robots.txt` when `SITE_URL` is set.
 
-```powershell
-$env:VITE_BFF_URL = 'http://127.0.0.1:8787'
-npm run dev
-```
+`src/main.tsx` hydrates the prerendered HTML. `#root[data-path]` tells it which
+route was rendered, so hydration matches even when GitHub Pages serves
+`404.html` at some other address.
 
-Restart the frontend development server after changing the environment variable. Its Vite proxy forwards `/api` requests to that local server. The browser still talks to the website's own origin, avoiding a permissive cross-origin API configuration.
+## The game registry
 
-The BFF has no dependencies beyond Node's standard library and no database. It is useful here as a concrete example of a frontend-facing service boundary; a brochure site does not otherwise need one.
+A game is two things.
 
-| Endpoint                            | Response                             |
-| ----------------------------------- | ------------------------------------ |
-| `GET /api/health`                   | Service name and health status       |
-| `GET /api/site`                     | Studio identity and game description |
-| `GET /api/catalog`                  | Full catalog                         |
-| `GET /api/catalog?category=traps`   | Only traps                           |
-| `GET /api/catalog?category=enemies` | Only enemies                         |
-| `GET /api/catalog?category=upgrades` | Only upgrade cards                   |
+### 1. Its metadata
 
-Unknown categories return 400, unknown paths return 404, and methods other than GET return 405. Content failures return a generic 500 response and log details locally. The server binds to loopback and uses port 8787 by default; `PORT` overrides it. It fails clearly if the requested port is occupied. No requests mutate content, send email, or collect visitor information.
+`src/games/<id>/meta.ts`, listed in `gameCatalog` in `src/games/catalog.ts`.
+It is plain data that Node can read (no React, no asset imports), shaped by
+`GameMeta` in `src/games/types.ts`. It holds:
 
-Run API checks with:
+- id, name and route;
+- status and its wording;
+- visibility (`public` or `hidden`) and whether the game is featured;
+- tagline and summary;
+- platforms and verified store links;
+- thumbnail, logo, favicon, hero poster and video;
+- SEO and share image;
+- theme colour and transition.
 
-```powershell
-npm test
-```
+`validateCatalog` checks it when the site is built and in the unit tests:
 
-These tests call a real HTTP server on an ephemeral loopback port and close it after each check. They verify actual status codes, response content, filtering, read-only behavior and safe error responses.
+- ids and routes must be unique;
+- routes must be well formed;
+- store links must use https;
+- there must be exactly one featured public game.
 
-## Publishing later
+### 2. Its experience
 
-GitHub Pages serves `dist/site` as static files. It cannot run the Node BFF. The first deployment should keep the default static content mode. If a future feature needs a live BFF, deploy that service to an appropriate separate host and configure a production API endpoint and explicit origin policy there. A local development proxy is not a deployed backend.
+`src/games/<id>/experience.tsx`, registered in `src/games/registry.ts`. It is
+loaded only when a page needs it, and its default export renders the whole
+themed page. Its props say whether it is on the studio home page (`"home"`) or
+on its own page (`"game"`). It also exports:
 
-Micro frontends are intentionally more infrastructure than a small studio page requires. This setup makes their boundaries inspectable without adding orchestration services, authentication or a database. A larger project could version and deploy each MFE independently, update the runtime manifest atomically, add schema checks for shared content, and extract a versioned design system. Here they stay in one npm-workspaces repository, with one coordinated static deployment.
+- `navLinks`: the sections the studio navigation offers while the game is on
+  screen;
+- `ContactArt` (optional): artwork for the studio contact card, in the
+  game's style.
+
+A game's styles are scoped to `html[data-game="<id>"]`. They override the
+studio's `--site-*` tokens, so the shared navigation, buttons and footer take
+on the game's look without the studio knowing about any game.
+
+### Adding a game
+
+1. Write `src/games/<id>/meta.ts` and add it to `gameCatalog`. Start with
+   `visibility: "hidden"` while it is unfinished: it is then unrouted, unlisted
+   and kept out of the sitemap.
+2. Write `src/games/<id>/experience.tsx` and register it in
+   `src/games/registry.ts`. The registry refuses to start if a public game has
+   no experience.
+3. To give it its own transition:
+   - add the id to `TransitionId` in `src/games/types.ts`;
+   - add a loader to `src/platform/transitions/index.ts` (the `Record` type
+     won't compile without it);
+   - put the module in the game's folder.
+4. Put files that need stable addresses (share card, logo, favicon, hero
+   video) in `public/games/<id>/`. Everything else is imported, so it is
+   fingerprinted and cached.
+5. Add store links only once they exist.
+6. Set `visibility: "public"`.
+   - With two or more public games, the navigation's game switcher
+     (`src/studio/GameSwitcher.tsx`) appears by itself.
+   - Choose which game the home page features with `featured`.
+7. Run `npm run check`.
+
+No cards, placeholders or "coming soon" slots appear for games that are not
+public.
+
+## Motion and accessibility
+
+`src/platform/motion.tsx` combines the visitor's reduced-motion setting with
+the footer's "Pause animations" button. The button's choice is remembered in
+`localStorage`, and an inline script in `index.html` applies it before the
+first paint.
+
+Components ask `useMotion().still` before playing anything:
+
+- the hero film shows its poster instead;
+- looping clips stay on their first frame;
+- the typed speech bubbles appear complete.
+
+Pages use landmarks and a skip link, and every control can be used with the
+keyboard:
+
+- the bookshelf and step tabs move with the arrow keys;
+- you can draw on the sketchpad with the arrow keys and Space;
+- the gallery lightbox is a modal `<dialog>` that returns focus when it
+  closes.
+
+## Styles
+
+- `src/app/shell.css` holds the studio's tokens and the shared frame.
+- Each game's `theme.css` loads after it, and so do its section styles.
+- Fonts are self-hosted from Fontsource:
+  - the studio uses DM Sans and Bungee;
+  - Once Upon a Doodle uses the game's own Fraunces and Nunito, with its
+    font settings.
