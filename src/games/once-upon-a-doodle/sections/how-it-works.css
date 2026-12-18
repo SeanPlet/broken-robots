@@ -32,14 +32,20 @@
   background: var(--doodle-wall);
 }
 
+/* Count, title, text and buttons in fixed rows. The five steps' titles lie
+   over each other in the title row and their texts in the text row, so each
+   row is as tall as its longest step and nothing moves between steps. */
 .how-page-words {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto);
+  row-gap: 0.75rem;
   align-content: center;
   padding: 1rem 0.5rem;
 }
 
 .how-count {
+  grid-row: 1;
   color: #8a5a1c;
   font-weight: 850;
   font-size: 0.9rem;
@@ -47,18 +53,38 @@
   text-transform: uppercase;
 }
 
+.how-words {
+  display: contents;
+}
+
+.how-words > * {
+  grid-column: 1;
+  align-self: start;
+  transition:
+    opacity 180ms ease,
+    visibility 180ms;
+}
+
+.how-words[data-shown="false"] > * {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .how-title {
+  grid-row: 2;
   font-size: clamp(1.5rem, 2.6vw, 2.1rem);
   line-height: 1.1;
 }
 
 .how-text {
+  grid-row: 3;
   max-width: 30rem;
   color: var(--doodle-ink-soft);
   font-size: 1.05rem;
 }
 
 .how-turn {
+  grid-row: 4;
   display: flex;
   gap: 0.35rem;
   margin-top: 0.5rem;
@@ -114,10 +140,6 @@
 .how-step[data-state="now"] .how-step-star {
   background-image: url("../assets/ui/step-now.webp");
   transform: scale(1.15);
-}
-
-.how-source {
-  margin-top: 1.25rem;
 }
 
 @media (max-width: 48rem) {

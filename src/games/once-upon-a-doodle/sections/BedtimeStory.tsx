@@ -4,11 +4,16 @@ import filmMp4 from "../media/film/bedtime-story.mp4";
 import filmPoster from "../media/film/bedtime-story-poster.webp";
 import { bedtimeLines, drawingsPerNight, nightLength } from "../data/facts.ts";
 import { av1, Bubble, h264, Icon, Typed, useEntrance } from "../ui.tsx";
+import { lamp, RoomLife } from "../room-life.tsx";
 import "./bedtime-story.css";
+
+/** Where this wall's lamp hangs, and the dust in its light. */
+const room = lamp(0.05, 0.3);
 
 /**
  * The premise, told by the game's own opening lines, then one whole night
- * recorded in the game. The film has no sound and never plays by itself.
+ * recorded in the game, as large as the page allows. The film has no sound
+ * and never plays by itself.
  */
 export function BedtimeStory() {
   const { ref, ready, playing } = useEntrance<HTMLDivElement>();
@@ -30,8 +35,10 @@ export function BedtimeStory() {
       id="story"
       className="doodle-section"
       data-surface="wall"
+      style={room.style}
       aria-labelledby="story-heading"
     >
+      <RoomLife life={room.life} />
       <div className="doodle-section-inner bedtime">
         <div className="bedtime-words">
           <p className="doodle-eyebrow">The bedtime story</p>
@@ -44,6 +51,9 @@ export function BedtimeStory() {
             and the pictures are yours to draw. Whatever you draw goes into the
             story exactly as you drew it, and Dad has to read it that way.
           </p>
+        </div>
+
+        <div className="bedtime-talk">
           <div ref={ref} className="bedtime-lines" data-ready={ready}>
             {bedtimeLines.map((line, index) => {
               const start = delay;
@@ -71,10 +81,7 @@ export function BedtimeStory() {
         </div>
 
         <figure className="bedtime-film">
-          <div
-            className="doodle-frame bedtime-film-frame"
-            data-started={started}
-          >
+          <div className="doodle-frame bedtime-film-frame">
             <video
               ref={film}
               preload="none"
@@ -87,26 +94,27 @@ export function BedtimeStory() {
               <source src={filmWebm} type={av1} />
               <source src={filmMp4} type={h264} />
             </video>
+            {/* The whole poster starts the film. The button inside it is only
+                drawn, so its lift on hover never moves it from under the
+                pointer. */}
             {!started && (
               <button
                 type="button"
-                className="doodle-button bedtime-film-play"
-                data-kind="leaf"
+                className="bedtime-film-cover"
                 onClick={start}
               >
-                <Icon name="play" />
-                Watch one night
+                <span className="doodle-button" data-kind="leaf">
+                  <Icon name="play" />
+                  Watch one night
+                </span>
               </button>
             )}
           </div>
           <figcaption>
-            <span className="doodle-capture-note">Recorded in the game</span>
-            <span>
-              One night with <em>The Knight and the Green Dragon</em>:{" "}
-              {drawingsPerNight} drawings, {nightLength} in the game, shortened
-              to 45 seconds. No sound. The drawings are the game&rsquo;s own
-              sample doodles, drawn stroke by stroke on its canvas.
-            </span>
+            One night with <em>The Knight and the Green Dragon</em>:{" "}
+            {drawingsPerNight} drawings, {nightLength} in the game, shortened to
+            45 seconds. No sound. The drawings are the game&rsquo;s own sample
+            doodles, drawn stroke by stroke on its canvas.
           </figcaption>
         </figure>
       </div>

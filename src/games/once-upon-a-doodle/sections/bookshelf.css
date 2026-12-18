@@ -12,17 +12,29 @@
   color: var(--doodle-cream);
 }
 
+/* The bookcase and the chosen book's details side by side, as tall as each
+   other, and the book's opening lines spoken in the room beneath both. */
 .shelf {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 0.9fr);
-  gap: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-areas:
+    "case details"
+    "opening opening";
+  gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
   align-items: start;
   margin-top: 2.5rem;
 }
 
-/* bookcase.png, 9-slice margin 44 (scenes/library/bookcase.gd). */
 .shelf-case {
+  grid-area: case;
+}
+
+/* bookcase.png, 9-slice margin 44 (scenes/library/bookcase.gd). As tall as
+   the details beside it; the shelves keep to the top. */
+.shelf-case {
+  align-self: stretch;
   display: grid;
+  align-content: start;
   gap: 0.5rem;
   padding: 1.25rem 1rem 0.75rem;
   border: 22px solid transparent;
@@ -119,21 +131,63 @@
   text-align: center;
 }
 
+/* Every book's details share these rows, laid over each other; a row is as
+   tall as its longest entry, so the title, premise and the rest stay put
+   whichever book is chosen. */
 .shelf-details {
+  grid-area: details;
+  align-self: stretch;
   display: grid;
-  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto) 1fr;
+  row-gap: 0.85rem;
   padding: 0.75rem 0.6rem 0.5rem;
   filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.4));
 }
 
+.shelf-entry {
+  display: contents;
+}
+
+.shelf-entry > * {
+  grid-column: 1;
+  transition:
+    opacity 180ms ease,
+    visibility 180ms;
+}
+
+.shelf-entry > :nth-child(1) {
+  grid-row: 1;
+}
+
+.shelf-entry > :nth-child(2) {
+  grid-row: 2;
+}
+
+.shelf-entry > :nth-child(3) {
+  grid-row: 3;
+}
+
+.shelf-entry > :nth-child(4) {
+  grid-row: 4;
+}
+
+.shelf-entry > :nth-child(5) {
+  grid-row: 5;
+}
+
+.shelf-entry[data-shown="false"] > * {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .shelf-details-title {
+  align-self: end;
   font-size: clamp(1.5rem, 2.4vw, 1.9rem);
   line-height: 1.1;
 }
 
 .shelf-details-note {
-  justify-self: start;
-  margin-top: -0.4rem;
   padding: 0.05rem 0.6rem;
   border-radius: 999px;
   background: rgb(55 104 73 / 0.14);
@@ -147,6 +201,10 @@
 }
 
 .shelf-details-length {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
   color: var(--doodle-ink-soft);
   font-weight: 800;
 }
@@ -172,19 +230,12 @@
     no-repeat;
 }
 
-.shelf-details-opening {
+.shelf-details-first {
   display: grid;
-  gap: 2rem;
-  margin: 0.5rem 0 1rem;
-}
-
-.shelf-details-opening .doodle-bubble {
-  font-size: 0.98rem;
-}
-
-.shelf-details-opening .doodle-bubble[data-side="right"] {
-  justify-self: end;
-  margin-left: 2rem;
+  align-content: start;
+  gap: 0.35rem;
+  padding-top: 0.85rem;
+  border-top: 2px dashed rgb(121 83 64 / 0.3);
 }
 
 .shelf-details-prompts-heading {
@@ -194,7 +245,7 @@
 .shelf-details-prompts {
   display: grid;
   gap: 0.3rem;
-  margin-top: -0.35rem;
+  margin: 0;
   padding-left: 1.2rem;
   font-family: var(--doodle-display);
   font-weight: 680;
@@ -207,9 +258,60 @@
   color: var(--doodle-honey);
 }
 
+/* The opening lines, spoken in the room under the shelves: Dad's bubble on
+   the left and the child's answer on the right, a little lower. Every book's
+   lines share these two places. */
+.shelf-opening {
+  grid-area: opening;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.25rem clamp(1.5rem, 3vw, 2.5rem);
+  padding: 0.25rem 0.5rem 1rem;
+}
+
+.shelf-opening .shelf-entry > * {
+  grid-row: 1;
+}
+
+.shelf-opening .doodle-bubble {
+  font-size: 0.98rem;
+}
+
+.shelf-opening .doodle-bubble[data-side="left"] {
+  justify-self: start;
+}
+
+.shelf-opening .doodle-bubble[data-side="right"] {
+  grid-column: 2;
+  justify-self: end;
+  margin-top: 3.5rem;
+}
+
 @media (max-width: 62rem) {
   .shelf {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "case"
+      "details"
+      "opening";
+  }
+
+  .shelf-opening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shelf-opening .shelf-entry > :nth-child(2) {
+    grid-row: 2;
+  }
+
+  .shelf-opening .doodle-bubble[data-side="left"] {
+    margin-right: 1rem;
+  }
+
+  .shelf-opening .doodle-bubble[data-side="right"] {
+    grid-column: 1;
+    margin-top: 0;
+    margin-left: 1rem;
   }
 }
 

@@ -64,9 +64,15 @@ export const bedtimeLines = [
 /**
  * Three nights, one page: the knight's first picture, "Draw an enormous
  * sword." The lines are the game's (content/books/knight/story.json, page
- * "sword", reactions r1, r3 and r4); the pictures were recorded in the game.
+ * "sword": its intro, and reactions r1, r3 and r4); the pictures were
+ * recorded in the game.
  */
 export const swordPrompt = "Draw an enormous sword.";
+/** What Dad and the child say before anything is drawn (the page's intro). */
+export const swordIntro = {
+  dad: "The knight was armed with an enormous sword.",
+  child: "How enormous?",
+} as const;
 export const swordReactions = {
   sword: {
     drew: "An enormous sword",

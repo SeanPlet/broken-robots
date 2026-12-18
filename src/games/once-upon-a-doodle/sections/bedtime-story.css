@@ -1,14 +1,26 @@
+/* The premise and the game's first lines side by side, then the film across
+   the whole width, as large as the page allows. */
 .bedtime {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(2.5rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "words talk"
+    "film film";
+  gap: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 5rem);
   align-items: center;
+}
+
+.bedtime-words {
+  grid-area: words;
+}
+
+.bedtime-talk {
+  grid-area: talk;
 }
 
 .bedtime-lines {
   display: grid;
   gap: 2.4rem;
-  margin-top: 2.25rem;
   padding-bottom: 1rem;
 }
 
@@ -55,16 +67,21 @@
 
 .bedtime-source {
   margin-top: 0.75rem;
+  text-align: right;
 }
 
 .bedtime-film {
+  grid-area: film;
+  justify-self: center;
   display: grid;
   gap: 1rem;
+  width: min(100%, 68rem);
+  margin-top: clamp(0.5rem, 2vw, 1.5rem);
 }
 
 .bedtime-film-frame {
   position: relative;
-  transform: rotate(0.6deg);
+  transform: rotate(0.35deg);
 }
 
 .bedtime-film-frame video {
@@ -73,30 +90,50 @@
   background: var(--doodle-night);
 }
 
-.bedtime-film-play {
+/* Covers the poster until the film starts; the leaf button is drawn in the
+   middle and lifts when anything on the poster is pointed at. */
+.bedtime-film-cover {
   position: absolute;
-  white-space: nowrap;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 1.15rem;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: radial-gradient(
+    closest-side,
+    rgb(27 32 53 / 0.35),
+    rgb(27 32 53 / 0) 100%
+  );
+  cursor: pointer;
 }
 
-.bedtime-film-play:hover {
-  transform: translate(-50%, calc(-50% - 2px));
+.bedtime-film-cover .doodle-button {
+  padding-inline: 1.8rem;
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+
+.bedtime-film-cover:hover .doodle-button {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 5px 0 rgb(27 32 53 / 0.25)) brightness(1.04);
+}
+
+.bedtime-film-cover:active .doodle-button {
+  transform: translateY(1px);
+  filter: drop-shadow(0 1px 0 rgb(27 32 53 / 0.25));
 }
 
 .bedtime-film figcaption {
-  display: grid;
-  gap: 0.35rem;
-  max-width: 38rem;
+  max-width: 44rem;
   color: var(--site-muted);
   font-size: 0.92rem;
 }
 
 @media (max-width: 30rem) {
-  .bedtime-film-play {
+  .bedtime-film-cover .doodle-button {
     min-height: 2.75rem;
+    padding-inline: 1.1rem;
     font-size: 0.95rem;
   }
 }
@@ -104,6 +141,10 @@
 @media (max-width: 56rem) {
   .bedtime {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "words"
+      "talk"
+      "film";
   }
 
   .bedtime-line[data-side="left"] {

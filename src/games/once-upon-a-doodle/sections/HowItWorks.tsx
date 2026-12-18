@@ -143,12 +143,23 @@ export function HowItWorks() {
                 )
               )}
             </div>
+            {/* Every step's words share these rows, laid over each other, so
+                the title and text begin in the same place for each step and
+                the buttons below never move. */}
             <div className="how-page how-page-words">
               <p className="how-count">
                 Step {current + 1} of {steps.length}
               </p>
-              <h3 className="how-title">{step.title}</h3>
-              <p className="how-text">{step.text}</p>
+              {steps.map((item, index) => (
+                <div
+                  key={item.id}
+                  className="how-words"
+                  data-shown={index === current}
+                >
+                  <h3 className="how-title">{item.title}</h3>
+                  <p className="how-text">{item.text}</p>
+                </div>
+              ))}
               <div className="how-turn">
                 <button
                   type="button"
@@ -201,9 +212,6 @@ export function HowItWorks() {
             </button>
           ))}
         </div>
-        <p className="doodle-note how-source">
-          <span className="doodle-capture-note">Recorded in the game</span>
-        </p>
       </div>
     </section>
   );
