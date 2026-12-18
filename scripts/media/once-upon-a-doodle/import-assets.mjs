@@ -116,8 +116,16 @@ async function wallTile(source, target, { left, top, size, stripe }) {
  * (body, head, eyes, mouth, brows) laid where the rig puts them, with the
  * game's "neutral" face and the eyes on the other one, then cut square round
  * the head. Nothing is drawn; the rig's source paintings are not used.
+ *
+ * The square is made once for each size a screen draws it at, straight from
+ * the full-size crop: a browser shrinking one big picture three times over
+ * blurs the crayon, where a picture made at the size it is drawn stays sharp.
  */
-async function face(who, target, { left, top, size }) {
+// The face's picture inside its 3px ring (theme.css): 58 px on wide screens
+// at 1×, 1.5×, 2× and 3×, and 42 px on phones, 126 px at 3× (87 at 2×).
+const faceWidths = [58, 87, 116, 126, 174];
+
+async function face(who, name, { left, top, size }) {
   const folder = join(art, "characters", who);
   const rig = await readJson(join(folder, "rig.json"));
   const look = rig.faces.neutral;
@@ -160,16 +168,18 @@ async function face(who, target, { left, top, size }) {
     .extract({ left, top, width: size, height: size })
     .png()
     .toBuffer();
-  const file = join(out, target);
-  await mkdir(dirname(file), { recursive: true });
-  await sharp(square)
-    .resize(192, 192)
-    .webp({ quality: 86, alphaQuality: 90, effort: 6 })
-    .toFile(file);
-  sources.push([
-    `content/assets/characters/${who}/ (${parts.join(", ")}, as rig.json places them; ${size} px square at ${left}, ${top})`,
-    `src/games/once-upon-a-doodle/assets/${target}`,
-  ]);
+  await mkdir(join(out, "characters"), { recursive: true });
+  for (const width of faceWidths) {
+    const target = `characters/${name}-face-${width}.webp`;
+    await sharp(square)
+      .resize(width, width, { kernel: "lanczos3" })
+      .webp({ quality: 90, alphaQuality: 90, effort: 6 })
+      .toFile(join(out, target));
+    sources.push([
+      `content/assets/characters/${who}/ (${parts.join(", ")}, as rig.json places them; ${size} px square at ${left}, ${top}, made ${width} px)`,
+      `src/games/once-upon-a-doodle/assets/${target}`,
+    ]);
+  }
 }
 
 await rm(out, { recursive: true, force: true });
@@ -231,8 +241,8 @@ await webp("book/leaf.webp", "book/leaf.webp", { quality: 86 });
 // them, Dad looks right and his son looks left, at each other: on the page
 // Dad's bubbles are on the left and the child's on the right, so both faces
 // look at their own words.
-await face("dad", "characters/dad-face.webp", { left: 240, top: 0, size: 470 });
-await face("son", "characters/child-face.webp", {
+await face("dad", "dad", { left: 240, top: 0, size: 470 });
+await face("son", "child", {
   left: 140,
   top: 60,
   size: 700,

@@ -23,8 +23,6 @@ import folder from "./assets/icons/folder.webp";
 import next from "./assets/icons/next.webp";
 import previous from "./assets/icons/previous.webp";
 import home from "./assets/icons/home.webp";
-import dadFace from "./assets/characters/dad-face.webp";
-import childFace from "./assets/characters/child-face.webp";
 
 // Small pieces of the game's interface, shared by the sections.
 
@@ -67,7 +65,31 @@ export function Icon({
 
 export type Speaker = "dad" | "child";
 const speakerName: Record<Speaker, string> = { dad: "Dad", child: "Child" };
-const speakerFace: Record<Speaker, string> = { dad: dadFace, child: childFace };
+
+// Each face is made at every size a screen draws it at (import-assets.mjs),
+// so the browser takes the one that fits and never shrinks a big one, which
+// blurs it. `sizes` is the picture inside the face's 3px ring (theme.css).
+const faceFiles = import.meta.glob<string>(
+  "./assets/characters/*-face-*.webp",
+  {
+    eager: true,
+    import: "default",
+  },
+);
+function faceSizes(speaker: Speaker) {
+  return Object.entries(faceFiles)
+    .flatMap(([file, url]) => {
+      const width = file.match(new RegExp(`/${speaker}-face-(\\d+)\\.webp$`));
+      return width ? [{ width: Number(width[1]), url }] : [];
+    })
+    .sort((a, b) => a.width - b.width);
+}
+const speakerFace = {
+  dad: faceSizes("dad"),
+  child: faceSizes("child"),
+} satisfies Record<Speaker, { width: number; url: string }[]>;
+const faceSizesAttribute =
+  "(max-width: 40rem) calc(3rem - 6px), calc(4rem - 6px)";
 
 /**
  * A line of dialogue in the game's speech bubble, named as the game names it,
@@ -91,10 +113,14 @@ export function Bubble({
     <p className={`doodle-bubble ${className}`} data-side={side} style={style}>
       <img
         className="doodle-bubble-face"
-        src={speakerFace[speaker]}
+        src={speakerFace[speaker][0].url}
+        srcSet={speakerFace[speaker]
+          .map(({ width, url }) => `${url} ${width}w`)
+          .join(", ")}
+        sizes={faceSizesAttribute}
         alt=""
-        width="192"
-        height="192"
+        width="58"
+        height="58"
         loading="lazy"
         decoding="async"
       />

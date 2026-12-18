@@ -451,9 +451,18 @@ test.describe("speech bubbles", () => {
         speaker === "Dad" ? /dad-face/ : /child-face/,
       );
       await bubble.scrollIntoViewIfNeeded();
+      // The picture the browser took (its width is in its name) is the size
+      // it is drawn at, or a little bigger: never one shrunk a long way, which
+      // blurs it. naturalWidth will not do: with srcset it is the drawn size.
       await expect
-        .poll(() => face.evaluate((img: HTMLImageElement) => img.naturalWidth))
-        .toBe(192);
+        .poll(() => face.evaluate((img: HTMLImageElement) => img.complete))
+        .toBe(true);
+      const { file, drawn } = await face.evaluate((img: HTMLImageElement) => ({
+        file: Number(img.currentSrc.match(/-face-(\d+)-/)?.[1]),
+        drawn: img.clientWidth * devicePixelRatio,
+      }));
+      expect(file / drawn).toBeGreaterThanOrEqual(1);
+      expect(file / drawn).toBeLessThan(1.5);
       const words = (await bubble.boundingBox())!;
       const portrait = (await face.boundingBox())!;
       if (speaker === "Dad")
