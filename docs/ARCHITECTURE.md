@@ -118,6 +118,12 @@ A game's styles are scoped to `html[data-game="<id>"]`. They override the
 studio's `--site-*` tokens, so the shared navigation, buttons and footer take
 on the game's look without the studio knowing about any game.
 
+A game that offers to write to the studio uses the studio's `useEmail`
+(`src/studio/email.ts`), as the contact section does, so every email button
+behaves the same. Its link opens the visitor's email app. If the page keeps
+its focus for a moment after the click, no app opened, so the address is
+copied and the note beside the button says so.
+
 Where a game's own behaviour is brought to the web, its port sits apart from
 the page, without the DOM, so it can be unit-tested. Once Upon a Doodle's
 sketchpad paints with `sketch/fill.ts` (the game's paint bucket,

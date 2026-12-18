@@ -82,12 +82,18 @@ glows star by star: the game's own room life (`room_life.gd`), drawn on a
 canvas only while it is on screen, and still when motion is reduced or
 paused.
 
+Every speech bubble has its speaker's face beside it, Dad's on the left and
+the child's on the right, looking at their own words. The bubble's tail turns
+to point at the face.
+
 Around it is the studio's frame, which the 404 page shares:
 
 - at the top, the studio navigation: links that scroll to the page's
   sections, collapsing to a menu on small screens;
 - at the end, the studio section ("one developer"), then contact (the
-  email address, "Send an email" and "Copy address");
+  email address, "Send an email" and "Copy address"). When no email app
+  opens, "Send an email" and "Ask to hear when it's out" copy the address
+  and say so;
 - the footer: links, the "Pause animations" toggle and copyright.
 
 ### Quality
@@ -117,26 +123,28 @@ Around it is the studio's frame, which the 404 page shares:
 
 ## Decisions
 
-| Decision                                                                     | Why                                                                                                                                            |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| One app with prerendering, instead of micro frontends                        | Faster first paint and full HTML for search engines; the registry gives each game its own module anyway                                        |
-| One page, top to bottom, instead of a home page plus a game page             | The owner's choice (18 December): two pages felt like two separate websites. Nothing is duplicated                                             |
-| No pause button in the hero; the footer keeps "Pause animations"             | The owner asked to remove it. One pause control must stay: the hero video loops without end, and WCAG 2.2.2 requires a way to stop it          |
-| Transitions belong to the destination                                        | Entering Doodle's world should feel like Doodle; the studio's pages stay neutral                                                               |
-| The site's sketchpad never "recognises" anything                             | It would be fake. It says plainly that it isn't the game, and nothing leaves the device                                                        |
-| Comparison uses sword, banana and pizza, not duck                            | The game gives the duck the same line as the pizza                                                                                             |
-| The comparison opens on the page as Dad first reads it                       | The owner's choice: the page before the drawing should be the first to choose. It is the game's own page and the game's own lines              |
-| Choices are laid over each other in shared rows, and only shown or hidden    | Switching books, steps or drawings used to move the words and resize panels (the owner saw it "spasm"). Now nothing moves                      |
-| The film starts from anywhere on its poster                                  | Its button lifted on hover inside a centred box, which moved it from under the pointer and made it flicker                                     |
-| The paint bucket is the game's own fill, ported (`doodle_fill.gd`)           | The owner asked for it. Same rules as the game: it finds the shape you clicked, closes small gaps, fills under the lines, and recolours crayon |
-| Walls use the title room's wallpaper, lamplight and the game's room life     | The owner found the plain sections after the hero bland. Carrying the hero's own wall and its dust down the page keeps it one room             |
-| No "Recorded in the game" labels on each clip                                | The owner's choice. The gallery and the film's caption still say where the footage comes from                                                  |
-| No ending pages, keepsake cards, full-library or star views                  | They name endings or show ending progress                                                                                                      |
-| "46 endings", not the "27" in the store document                             | Counted from the books themselves (distinct stars per book). The store document is out of date                                                 |
-| No mention of music; footage has no sound                                    | Music licences are still open in the game's notes                                                                                              |
-| Voice is "Broken Robot Studios" or "one developer", never "we" or "our team" | The studio is one person                                                                                                                       |
-| Source maps are off                                                          | Code comments quote the game's internal notes                                                                                                  |
-| `vite preview` answers missing pages like GitHub Pages (404 and `404.html`)  | Local checks and tests see what visitors will                                                                                                  |
+| Decision                                                                     | Why                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One app with prerendering, instead of micro frontends                        | Faster first paint and full HTML for search engines; the registry gives each game its own module anyway                                                                                                                                                                                                                                               |
+| One page, top to bottom, instead of a home page plus a game page             | The owner's choice (18 December): two pages felt like two separate websites. Nothing is duplicated                                                                                                                                                                                                                                                    |
+| No pause button in the hero; the footer keeps "Pause animations"             | The owner asked to remove it. One pause control must stay: the hero video loops without end, and WCAG 2.2.2 requires a way to stop it                                                                                                                                                                                                                 |
+| Transitions belong to the destination                                        | Entering Doodle's world should feel like Doodle; the studio's pages stay neutral                                                                                                                                                                                                                                                                      |
+| The site's sketchpad never "recognises" anything                             | It would be fake. It says plainly that it isn't the game, and nothing leaves the device                                                                                                                                                                                                                                                               |
+| Comparison uses sword, banana and pizza, not duck                            | The game gives the duck the same line as the pizza                                                                                                                                                                                                                                                                                                    |
+| The comparison opens on the page as Dad first reads it                       | The owner's choice: the page before the drawing should be the first to choose. It is the game's own page and the game's own lines                                                                                                                                                                                                                     |
+| Choices are laid over each other in shared rows, and only shown or hidden    | Switching books, steps or drawings used to move the words and resize panels (the owner saw it "spasm"). Now nothing moves                                                                                                                                                                                                                             |
+| The film starts from anywhere on its poster                                  | Its button lifted on hover inside a centred box, which moved it from under the pointer and made it flicker                                                                                                                                                                                                                                            |
+| The paint bucket is the game's own fill, ported (`doodle_fill.gd`)           | The owner asked for it. Same rules as the game: it finds the shape you clicked, closes small gaps, fills under the lines, and recolours crayon                                                                                                                                                                                                        |
+| Walls use the title room's wallpaper, lamplight and the game's room life     | The owner found the plain sections after the hero bland. Carrying the hero's own wall and its dust down the page keeps it one room                                                                                                                                                                                                                    |
+| No "Recorded in the game" labels on each clip                                | The owner's choice. The gallery and the film's caption still say where the footage comes from                                                                                                                                                                                                                                                         |
+| Dad's and the child's faces beside their speech bubbles                      | The owner asked for it, so it is clear who is speaking. The game has no portraits, so each face is put together from the game's own character pieces in their neutral look; nothing was drawn. The tail turns to the face, as the game's tails do when the speaker is beside the bubble                                                               |
+| The email buttons copy the address when no email app opens                   | An email link opens the computer's email app, if it has one. On the owner's PC email links go to Chrome, which has no email set up, so the buttons did nothing. If the page keeps its focus for 1.2 s after the click, no app opened: the site copies the address and says so. "Ask to hear when it's out" does exactly the same, with a subject line |
+| No ending pages, keepsake cards, full-library or star views                  | They name endings or show ending progress                                                                                                                                                                                                                                                                                                             |
+| "46 endings", not the "27" in the store document                             | Counted from the books themselves (distinct stars per book). The store document is out of date                                                                                                                                                                                                                                                        |
+| No mention of music; footage has no sound                                    | Music licences are still open in the game's notes                                                                                                                                                                                                                                                                                                     |
+| Voice is "Broken Robot Studios" or "one developer", never "we" or "our team" | The studio is one person                                                                                                                                                                                                                                                                                                                              |
+| Source maps are off                                                          | Code comments quote the game's internal notes                                                                                                                                                                                                                                                                                                         |
+| `vite preview` answers missing pages like GitHub Pages (404 and `404.html`)  | Local checks and tests see what visitors will                                                                                                                                                                                                                                                                                                         |
 
 ## Design references
 
@@ -191,7 +199,7 @@ See `docs/MEDIA.md` for the full list and the commands that remake it.
 
 - **Game art**: copied by `npm run media:import` from the game's
   `content/assets/`. Each file is listed with its source path in
-  `src/games/once-upon-a-doodle/data/sources.json` (70 files).
+  `src/games/once-upon-a-doodle/data/sources.json` (72 files).
 - **Book text and counts**: read from `content/books/*/story.json` and
   `content/achievements/achievements.json` into `data/books.json`.
 - **Hand-checked facts**: `data/facts.ts` notes the game file behind each one.
@@ -234,7 +242,7 @@ stroke on its canvas.
     paint bucket (closed shapes, gaps, under the lines, recolouring, the
     paint's streaks).
   - Build and prerender: the page and the 404 page.
-  - Browser tests (Playwright on Edge): 41 passing at 1440 × 900 and
+  - Browser tests (Playwright on Edge): 47 passing at 1440 × 900 and
     390 × 844, 1 skipped by design (the menu test runs on phones only). They
     cover:
     - the one page and every section on it, the prerendered HTML, no second
@@ -250,6 +258,9 @@ stroke on its canvas.
       bucket, no mark left by a pointer), the lightbox and the press kit;
     - the hero's dust and sparks moving, and holding still with reduced
       motion; the footer's pause toggle (the only one);
+    - each speaker's face beside their own words, in every bubble on show;
+    - both email buttons: the address they write to, the address copied
+      when no email app opens, and the clipboard left alone when one does;
     - axe WCAG 2.2 A/AA on every page.
 - Console errors: none on any page.
 - **Measured load** (production build, local server, cache off):
@@ -262,7 +273,7 @@ stroke on its canvas.
 
 - **Bundles (gzip)**:
   - app: 76 KB JS and 2.8 KB CSS;
-  - Once Upon a Doodle: 22.3 KB JS and 7.8 KB CSS;
+  - Once Upon a Doodle: 22.2 KB JS and 8.0 KB CSS;
   - page turn: under 1 KB each.
 - Lighthouse itself was not run. The figures above were measured with the
   same throttling settings in Edge.
@@ -271,6 +282,10 @@ stroke on its canvas.
 
 - The sticker album stills show "Earned on 18 December 2026", the day they
   were recorded.
+- A page can't see an email app, so the email buttons' fallback is an
+  inference from the page keeping its focus. An app that takes longer than
+  1.2 s to come to the front gets the address copied as well, which does no
+  harm.
 - Safari and Firefox were not tested; Edge (Chromium) was. The newer features
   used are `<dialog>`, container query units and CSS `round()`. Current
   Safari and Firefox support all three, and `round()` has a fallback.
@@ -286,8 +301,9 @@ These need the owner.
 
 1. **The paintings of Dad and the child.** The game's store-readiness notes
    ask the owner to record where these two paintings come from and who holds
-   their rights. They appear across the site (the hero, film, gallery and
-   press kit), so please confirm they may be published.
+   their rights. They appear across the site (the hero, film, gallery, press
+   kit and the faces beside the speech bubbles), so please confirm they may
+   be published.
 2. **Press kit permission.** The fact sheet in the zip says "Everything here
    may be used for coverage of Once Upon a Doodle." Confirm that wording, or
    change it in `scripts/media/once-upon-a-doodle/press-kit.mjs` and run

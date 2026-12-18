@@ -40,6 +40,13 @@ It copies the game's art into `src/games/once-upon-a-doodle/assets/`, as WebP:
   page's walls are papered with it.
 - **`book/`**: the open book, a page leaf, and the nine covers, each
   composited with its picture the way the game's bookcase draws it.
+- **`characters/`**: Dad's and the child's faces, shown beside their speech
+  bubbles. Each is put together the way the game puts the person together
+  (`ui/components/bedtime_person.gd`): the shipped pieces of their rig in
+  `content/assets/characters/<dad|son>/` (body, head, the neutral face's eyes,
+  mouth and brows) laid where `rig.json` puts them, then cut square round the
+  head and made 192 px. Neither is mirrored: as the game draws them, Dad looks
+  right and his son looks left. The rig's `source/` paintings are not used.
 - **`icons/`**, **`stickers/`**: the game's icons, and the eight stickers the
   site shows.
 
