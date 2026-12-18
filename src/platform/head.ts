@@ -7,7 +7,10 @@ import { studio } from "../studio/studio.ts";
 // Node-safe: no DOM, no React, no asset imports.
 
 export interface PageHead {
+  /** The browser tab's title, which search results show too. */
   title: string;
+  /** The title on share cards (Open Graph, Twitter), which may say more. */
+  shareTitle: string;
   description: string;
   /** Path below the site base, "" for the home page. */
   path: string;
@@ -33,6 +36,7 @@ export function headFor(page: Page): PageHead {
   if (page.kind === "not-found")
     return {
       title: `Page not found | ${studio.name}`,
+      shareTitle: `Page not found | ${studio.name}`,
       description: "This page seems to have wandered off.",
       path: "404.html",
       themeColor: "#1b2035",
@@ -53,7 +57,11 @@ export function headFor(page: Page): PageHead {
   if (page.kind === "home")
     return {
       ...shared,
-      title: `${studio.name} | Independent games from South Africa | ${game.name}`,
+      // Only the studio's name in the tab. The game, the country and what
+      // the studio makes are in the description, the share title, the
+      // structured data and the page itself.
+      title: studio.name,
+      shareTitle: `${studio.name} | ${game.name}`,
       description: `${studio.name} is an independent game studio in South Africa, now making ${game.name}. ${game.tagline}`,
       path: "",
       favicon: studio.favicon,
@@ -61,6 +69,7 @@ export function headFor(page: Page): PageHead {
   return {
     ...shared,
     title: game.seo.title,
+    shareTitle: game.seo.title,
     description: game.seo.description,
     path: game.route,
     favicon: game.favicon,
@@ -117,6 +126,7 @@ function videoGame(
     gamePlatform: game.seo.gamePlatform,
     playMode: game.seo.playMode,
     applicationCategory: game.seo.applicationCategory,
+    inLanguage: game.seo.inLanguage,
     author: { "@id": studioId },
     publisher: { "@id": studioId },
     ...(offers.length ? { offers } : {}),
@@ -149,7 +159,7 @@ export function renderHead(page: Page, base: string, site: URL | undefined) {
     canonical ? `<link rel="canonical" href="${escape(canonical)}" />` : "",
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${escape(studio.name)}" />`,
-    `<meta property="og:title" content="${escape(head.title)}" />`,
+    `<meta property="og:title" content="${escape(head.shareTitle)}" />`,
     `<meta property="og:description" content="${escape(head.description)}" />`,
     canonical
       ? `<meta property="og:url" content="${escape(canonical)}" />`
@@ -160,7 +170,7 @@ export function renderHead(page: Page, base: string, site: URL | undefined) {
     `<meta property="og:image:height" content="${head.image.height}" />`,
     `<meta property="og:image:alt" content="${escape(head.image.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${escape(head.title)}" />`,
+    `<meta name="twitter:title" content="${escape(head.shareTitle)}" />`,
     `<meta name="twitter:description" content="${escape(head.description)}" />`,
     `<meta name="twitter:image" content="${escape(asset(head.image.path))}" />`,
     `<meta name="twitter:image:alt" content="${escape(head.image.alt)}" />`,

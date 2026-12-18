@@ -18,9 +18,9 @@ export function applyHead(page: Page) {
   meta('meta[name="description"]', "content", head.description);
   meta('meta[name="theme-color"]', "content", head.themeColor);
   meta('meta[name="color-scheme"]', "content", head.colorScheme);
-  meta('meta[property="og:title"]', "content", head.title);
+  meta('meta[property="og:title"]', "content", head.shareTitle);
   meta('meta[property="og:description"]', "content", head.description);
-  meta('meta[name="twitter:title"]', "content", head.title);
+  meta('meta[name="twitter:title"]', "content", head.shareTitle);
   meta('meta[name="twitter:description"]', "content", head.description);
   const icon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (icon) icon.href = base + head.favicon;

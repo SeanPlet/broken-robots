@@ -21,9 +21,10 @@ const second: Page = {
 };
 
 describe("headFor", () => {
-  it("names the studio first on the home page, which is the game's page", () => {
+  it("puts only the studio's name in the tab; the game is in everything else", () => {
     const head = headFor(home);
-    assert.match(head.title, /^Broken Robot Studios \| .*Once Upon a Doodle$/);
+    assert.equal(head.title, "Broken Robot Studios");
+    assert.equal(head.shareTitle, "Broken Robot Studios | Once Upon a Doodle");
     assert.match(head.description, /Once Upon a Doodle/);
     assert.equal(head.path, "");
     assert.equal(head.index, true);
@@ -61,6 +62,11 @@ describe("renderHead", () => {
       /<meta property="og:image" content="https:\/\/brokenrobotstudio\.co\.za\/games\/once-upon-a-doodle\/share\.jpg" \/>/,
     );
     assert.doesNotMatch(html, /noindex/);
+    assert.match(html, /<title>Broken Robot Studios<\/title>/);
+    assert.match(
+      html,
+      /<meta property="og:title" content="Broken Robot Studios \| Once Upon a Doodle" \/>/,
+    );
     assert.match(
       renderHead(second, "/", site),
       /<link rel="canonical" href="https:\/\/brokenrobotstudio\.co\.za\/second\/" \/>/,
@@ -102,6 +108,11 @@ describe("structuredData", () => {
     assert.equal(videoGame?.name, "Once Upon a Doodle");
     assert.equal(videoGame?.url, "https://brokenrobotstudio.co.za/");
     assert.equal("offers" in (videoGame ?? {}), false);
+    assert.deepEqual((videoGame?.inLanguage as string[]).slice(0, 3), [
+      "en",
+      "zh-Hans",
+      "zh-Hant",
+    ]);
     assert.equal(
       "sameAs" in (organization ?? {}),
       false,
