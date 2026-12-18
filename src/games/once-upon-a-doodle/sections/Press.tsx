@@ -1,6 +1,6 @@
 import { studio } from "../../../studio/studio.ts";
 import { onceUponADoodle as game } from "../meta.ts";
-import { facts, totals } from "../data/facts.ts";
+import { facts, languages, totals } from "../data/facts.ts";
 import pressKit from "../data/press-kit.json";
 import { Icon } from "../ui.tsx";
 import "./press.css";
@@ -90,8 +90,11 @@ export function Press() {
             <dd>{totals.stickers}</dd>
           </div>
           <div>
-            <dt>Language</dt>
-            <dd>{facts.language}</dd>
+            <dt>Languages</dt>
+            <dd>
+              {languages.length}:{" "}
+              {languages.map((language) => language.english).join(", ")}
+            </dd>
           </div>
           <div>
             <dt>Drawing</dt>

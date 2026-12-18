@@ -41,6 +41,8 @@ export interface GameSeo {
   gamePlatform: string[];
   playMode: string;
   applicationCategory: string;
+  /** The languages it can be played in, as BCP 47 codes. */
+  inLanguage: string[];
 }
 
 /** Colours a game lends the browser and the shared studio chrome. */

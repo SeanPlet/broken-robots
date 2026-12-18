@@ -74,6 +74,62 @@
   }
 }
 
+/* The languages, as the game's picker shows them: a crayon flag (or, for a
+   language that is not one country's, a badge with one of its letters, in
+   cream at 52% of the flag's height, as language_flag.gd letters it) and the
+   name written in that language. */
+.get-languages-count {
+  margin: 0;
+}
+
+.get-languages-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1rem;
+  margin: 0.55rem 0 0.15rem;
+  padding: 0;
+  list-style: none;
+}
+
+.get-languages-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  line-height: 1.25;
+}
+
+.get-flag {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.95rem;
+  height: 1.3rem;
+}
+
+.get-flag img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.get-flag span {
+  position: relative;
+  color: var(--doodle-cream);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Phones: the list takes the row's whole width, under its name. */
+@media (max-width: 30rem) {
+  .get-facts .get-languages {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+}
+
 .get-list {
   margin: 0;
   padding-left: 1.1rem;

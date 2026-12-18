@@ -1,10 +1,16 @@
 import { studio } from "../../../studio/studio.ts";
 import { useEmail } from "../../../studio/email.ts";
 import { onceUponADoodle as game } from "../meta.ts";
-import { facts, nightLength } from "../data/facts.ts";
+import { facts, languages, nightLength } from "../data/facts.ts";
 import moon from "../assets/ui/moon.webp";
 import { lamp, RoomLife } from "../room-life.tsx";
 import "./get-the-game.css";
+
+/** The game's crayon flags, by name (assets/flags, from media:import). */
+const flags = import.meta.glob<string>("../assets/flags/*.webp", {
+  eager: true,
+  import: "default",
+});
 
 /** Where this wall's lamp hangs, and the dust in its light. */
 const room = lamp(0.92, 0.5);
@@ -98,9 +104,45 @@ export function GetTheGame() {
             <dt>A night</dt>
             <dd>{nightLength}</dd>
           </div>
-          <div>
-            <dt>Language</dt>
-            <dd>{facts.language}</dd>
+          <div className="get-languages">
+            <dt>Languages</dt>
+            <dd>
+              <p className="get-languages-count">{languages.length}</p>
+              {/* As the game's language picker shows them: each by its
+                  flag and its name written in that language, so anybody
+                  finds their own without reading any other. */}
+              <ul className="get-languages-list">
+                {languages.map((language) => (
+                  <li key={language.id}>
+                    <span className="get-flag" aria-hidden="true">
+                      <img
+                        src={flags[`../assets/flags/${language.flag}.webp`]}
+                        alt=""
+                        width="96"
+                        height="64"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {language.letter && (
+                        <span lang={language.code}>{language.letter}</span>
+                      )}
+                    </span>
+                    <span
+                      lang={language.code}
+                      dir={language.rtl ? "rtl" : undefined}
+                    >
+                      {language.name}
+                    </span>
+                    {language.name !== language.english && (
+                      <span className="visually-hidden">
+                        {" "}
+                        ({language.english})
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </dd>
           </div>
           <div>
             <dt>Online</dt>

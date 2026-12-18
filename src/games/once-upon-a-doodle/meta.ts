@@ -1,4 +1,5 @@
 import type { GameMeta } from "../types.ts";
+import locale from "./data/languages.json" with { type: "json" };
 
 // Once Upon a Doodle's entry in the game registry. Facts here are checked
 // against the game project (see docs/MEDIA.md and data/facts.ts).
@@ -51,6 +52,7 @@ export const onceUponADoodle = {
     gamePlatform: ["Windows PC"],
     playMode: "SinglePlayer",
     applicationCategory: "Game",
+    inLanguage: locale.languages.map((language) => language.code),
   },
   theme: {
     themeColor: "#1b2035",

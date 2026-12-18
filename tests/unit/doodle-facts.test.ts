@@ -5,6 +5,7 @@ import {
   books,
   drawingsPerNight,
   facts,
+  languages,
   stickerNames,
   swordReactions,
   totals,
@@ -70,6 +71,35 @@ describe("Once Upon a Doodle facts", () => {
 
   it("offers no store link until one exists", () => {
     assert.deepEqual(onceUponADoodle.storeLinks, []);
+  });
+
+  it("lists the languages the game's picker offers, each with its flag", () => {
+    assert.equal(languages.length, 18);
+    assert.equal(languages[0].code, "en", "English, the source, comes first");
+    assert.equal(new Set(languages.map((language) => language.code)).size, 18);
+    for (const language of languages) {
+      // A real language tag, as the page's lang attributes need.
+      assert.deepEqual(Intl.getCanonicalLocales(language.code), [
+        language.code,
+      ]);
+      assert.ok(language.name && language.english, language.code);
+      statSync(
+        new URL(
+          `../../src/games/once-upon-a-doodle/assets/flags/${language.flag}.webp`,
+          import.meta.url,
+        ),
+      );
+    }
+    assert.deepEqual(
+      languages
+        .filter((language) => language.rtl)
+        .map((language) => language.code),
+      ["ar"],
+    );
+    assert.deepEqual(
+      onceUponADoodle.seo.inLanguage,
+      languages.map((language) => language.code),
+    );
   });
 
   it("matches the press kit's description of itself", () => {
