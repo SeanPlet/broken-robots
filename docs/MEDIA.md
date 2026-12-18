@@ -17,7 +17,9 @@ tools, builds or Steam files into this repository.
 
 All art, facts and footage on the site come from the game project at
 `~/Documents/once-upon-a-doodle` (the capture script's default), branch `feature/dialogue-audio`,
-commit `e98dfd573d8e03a5b310f443c6baa336e6e89c12` (Godot 4.8).
+commit `e98dfd573d8e03a5b310f443c6baa336e6e89c12` (Godot 4.8). The languages
+and their flags were read later, at `d300799f83587536e6c3d093626fab9b8e585ef2`
+on the same branch; nothing else the site uses changed in between.
 
 The capture copy records this source in `<work>/snapshot-source.txt`.
 
@@ -47,6 +49,10 @@ It copies the game's art into `src/games/once-upon-a-doodle/assets/`, as WebP:
   mouth and brows) laid where `rig.json` puts them, then cut square round the
   head and made 192 px. Neither is mirrored: as the game draws them, Dad looks
   right and his son looks left. The rig's `source/` paintings are not used.
+- **`flags/`**: the crayon flags of the game's language picker
+  (`content/assets/ui/flag_*.png`), one for each language offered, and the
+  red and green badges that Chinese and Arabic show instead, with one of
+  their letters on top (`ui/components/language_flag.gd`).
 - **`icons/`**, **`stickers/`**: the game's icons, and the eight stickers the
   site shows.
 
@@ -59,6 +65,11 @@ It also writes:
   - the totals: 9 books, 54 drawings, 46 endings (counted as distinct stars)
     and 41 stickers;
   - the eight stickers' names, from `content/achievements/achievements.json`.
+- `data/languages.json`: the languages the game's picker offers, in its
+  order (`app/services/language.gd`): English, the source, then every
+  language whose translation `content/locale/status.json` marks complete.
+  Each has its name in that language, its English name, its web language
+  tag, and its flag or badge, from `content/locale/languages.json`.
 - `data/sources.json`: every file copied, as a pair of game path and site
   path.
 
@@ -154,6 +165,10 @@ The zip contains:
 - a fact sheet in plain text.
 
 It contains only material the website already shows.
+
+When the capture folder has been cleared away, the script takes the
+screenshots from the kit it built before (the same recordings, byte for
+byte), so the fact sheet can still be updated without recording again.
 
 ## 5. Studio files: `npm run media:studio`
 

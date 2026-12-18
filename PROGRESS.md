@@ -9,9 +9,11 @@ Last updated: 18 December 2026. Branch: `feat/broken-robot-studios-website`.
 
 ## Status
 
-The site is complete and tested on the branch. It has **not** been pushed,
-deployed or renamed on GitHub. Those steps, and a few facts only the owner
-can confirm, are listed under [Before going live](#before-going-live).
+The site is live at https://brokenrobotstudio.co.za/. It was merged into
+`main` and deployed on 18 December 2026; later changes are made on a branch,
+merged into `main`, and deployed by hand from the Actions tab. A few facts
+only the owner can confirm, and the rest of the publishing steps, are listed
+under [Before going live](#before-going-live).
 
 ## Done
 
@@ -61,18 +63,18 @@ can confirm, are listed under [Before going live](#before-going-live).
 `/` is the whole site, top to bottom, in the game's own style. It opens with
 "Broken Robot Studios presents" over the game's cinematic hero:
 
-| Section                   | What it does                                                                                                                 |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Hero                      | Real footage, muted autoplay loop, poster first, the game's logo, status "In development"                                    |
-| The bedtime story         | The game's opening lines typed into its speech bubbles; a 45-second film of one real night, as wide as the page              |
-| Storybooks                | The game's bookcase with all 9 real covers; keyboard-friendly; premise, opening and first prompts; no spoilers; no jumps     |
-| How a night works         | Five steps in the game's open book, each with real footage                                                                   |
-| Drawings change the story | The page as Dad first reads it, then drawn three ways (sword, banana, pizza), with the game's own lines for each             |
-| Try a doodle              | A sketchpad with the game's 16 crayons, S/M/L sizes and paint bucket; eraser, undo, redo, clear, save as PNG, keyboard       |
-| Endings and keepsakes     | Verified counts (9 books, 54 drawings, 46 endings, 41 stickers), 8 stickers, sharing                                         |
-| Gallery                   | 12 screenshots and a keyboard-friendly lightbox                                                                              |
-| Get the game              | "In development for Windows PC", no store page yet, facts and accessibility; store buttons appear only once real links exist |
-| Press and creators        | Press kit (ZIP, 5.9 MB), one-line and one-paragraph descriptions, fact sheet                                                 |
+| Section                   | What it does                                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hero                      | Real footage, muted autoplay loop, poster first, the game's logo, status "In development"                                                                                      |
+| The bedtime story         | The game's opening lines typed into its speech bubbles; a 45-second film of one real night, as wide as the page                                                                |
+| Storybooks                | The game's bookcase with all 9 real covers; keyboard-friendly; premise, opening and first prompts; no spoilers; no jumps                                                       |
+| How a night works         | Five steps in the game's open book, each with real footage                                                                                                                     |
+| Drawings change the story | The page as Dad first reads it, then drawn three ways (sword, banana, pizza), with the game's own lines for each                                                               |
+| Try a doodle              | A sketchpad with the game's 16 crayons, S/M/L sizes and paint bucket; eraser, undo, redo, clear, save as PNG, keyboard                                                         |
+| Endings and keepsakes     | Verified counts (9 books, 54 drawings, 46 endings, 41 stickers), 8 stickers, sharing                                                                                           |
+| Gallery                   | 12 screenshots and a keyboard-friendly lightbox                                                                                                                                |
+| Get the game              | "In development for Windows PC", no store page yet, facts, the 18 languages by flag and in their own words, and accessibility; store buttons appear only once real links exist |
+| Press and creators        | Press kit (ZIP, 5.9 MB), one-line and one-paragraph descriptions, fact sheet                                                                                                   |
 
 Every dark section is papered with the title room's own striped wallpaper,
 lit by a warm lamp on alternate sides, with night blue where one section
@@ -139,6 +141,9 @@ Around it is the studio's frame, which the 404 page shares:
 | No "Recorded in the game" labels on each clip                                | The owner's choice. The gallery and the film's caption still say where the footage comes from                                                                                                                                                                                                                                                         |
 | Dad's and the child's faces beside their speech bubbles                      | The owner asked for it, so it is clear who is speaking. The game has no portraits, so each face is put together from the game's own character pieces in their neutral look; nothing was drawn. The tail turns to the face, as the game's tails do when the speaker is beside the bubble                                                               |
 | The email buttons copy the address when no email app opens                   | An email link opens the computer's email app, if it has one. On the owner's PC email links go to Chrome, which has no email set up, so the buttons did nothing. If the page keeps its focus for 1.2 s after the click, no app opened: the site copies the address and says so. "Ask to hear when it's out" does exactly the same, with a subject line |
+| The tab says only "Broken Robot Studios"                                     | The owner's choice (18 December). The game's name, the country and what the studio makes are still in the description, the share-card title, the structured data and the page's own headings, which is where search engines and share previews read them                                                                                              |
+| The languages are shown as the game's picker shows them                      | Each by its crayon flag and its name in that language, in the picker's order: the picker's own reason is that anybody finds their own without reading any other. Each name is tagged with its language, and the press card and fact sheet list them in English                                                                                        |
+| The press kit's fact sheet points at the one page                            | It still gave the old game page's address, which no longer exists. The kit was rebuilt from its own screenshots, so only the fact sheet changed                                                                                                                                                                                                       |
 | No ending pages, keepsake cards, full-library or star views                  | They name endings or show ending progress                                                                                                                                                                                                                                                                                                             |
 | "46 endings", not the "27" in the store document                             | Counted from the books themselves (distinct stars per book). The store document is out of date                                                                                                                                                                                                                                                        |
 | No mention of music; footage has no sound                                    | Music licences are still open in the game's notes                                                                                                                                                                                                                                                                                                     |
@@ -199,17 +204,19 @@ See `docs/MEDIA.md` for the full list and the commands that remake it.
 
 - **Game art**: copied by `npm run media:import` from the game's
   `content/assets/`. Each file is listed with its source path in
-  `src/games/once-upon-a-doodle/data/sources.json` (72 files).
+  `src/games/once-upon-a-doodle/data/sources.json` (89 files).
 - **Book text and counts**: read from `content/books/*/story.json` and
   `content/achievements/achievements.json` into `data/books.json`.
 - **Hand-checked facts**: `data/facts.ts` notes the game file behind each one.
 - **Studio logo and favicon**: the originals the previous site used, now in
   `src/studio/assets/`.
-- **Game version**: commit `e98dfd5` on `feature/dialogue-audio`.
+- **Game version**: commit `e98dfd5` on `feature/dialogue-audio`. The
+  languages and their flags were read later, at `d300799` on the same branch.
 
-The game has had new commits since then, up to `84bd7ab`. They touch only the
-export settings and remove one unused story image (`telescope.webp`). Nothing
-the site uses changed.
+Between the two, the game's art, books and stickers did not change: the
+commits removed one unused story image (`telescope.webp`) and re-encoded the
+studio splash film, which the site doesn't use. Re-importing at `d300799`
+changed nothing but the languages.
 
 No art was generated, redrawn or traced. The site's own drawings are vector
 strokes the visitor makes in the sketchpad.
@@ -236,16 +243,17 @@ stroke on its canvas.
 - `npm run check`: all passing.
   - Prettier: clean.
   - TypeScript: no errors.
-  - Unit tests: 48 passing. They cover the catalogue and routing, the
+  - Unit tests: 49 passing. They cover the catalogue and routing, the
     transition plan, head tags and structured data, site URLs, the game
     facts against the generated data and the press kit, and the sketchpad's
     paint bucket (closed shapes, gaps, under the lines, recolouring, the
-    paint's streaks).
+    paint's streaks), and the languages (the picker's 18, English first, real
+    language tags, a flag for each, Arabic right to left).
   - Build and prerender: the page and the 404 page.
-  - Browser tests (Playwright on Edge): 47 passing at 1440 × 900 and
+  - Browser tests (Playwright on Edge): 49 passing at 1440 × 900 and
     390 × 844, 1 skipped by design (the menu test runs on phones only). They
     cover:
-    - the one page and every section on it, the prerendered HTML, no second
+    - the one page and every section on it, its tab title, the prerendered HTML, no second
       game page, and the 404 status;
     - the page turn from the 404 page back to the storybook;
     - navigation and hero links scrolling to sections, and `#section`
@@ -259,6 +267,8 @@ stroke on its canvas.
     - the hero's dust and sparks moving, and holding still with reduced
       motion; the footer's pause toggle (the only one);
     - each speaker's face beside their own words, in every bubble on show;
+    - the 18 languages, by flag and in their own words, and in English on
+      the press card;
     - both email buttons: the address they write to, the address copied
       when no email app opens, and the clipboard left alone when one does;
     - axe WCAG 2.2 A/AA on every page.
@@ -272,8 +282,8 @@ stroke on its canvas.
   | 1440 px desktop                      | 0.2 s       | 0.2 s         | 0            | 3.0 MB              |
 
 - **Bundles (gzip)**:
-  - app: 76 KB JS and 2.8 KB CSS;
-  - Once Upon a Doodle: 22.2 KB JS and 8.0 KB CSS;
+  - app: 77 KB JS and 2.8 KB CSS;
+  - Once Upon a Doodle: 22.7 KB JS and 8.1 KB CSS;
   - page turn: under 1 KB each.
 - Lighthouse itself was not run. The figures above were measured with the
   same throttling settings in Edge.
@@ -314,21 +324,19 @@ These need the owner.
    `statusLabel` there.
 4. **Social profiles.** None are verified, so none are shown. Add real ones to
    `studio.socials` in `src/studio/studio.ts`.
-5. **Publishing**, in this order:
-   1. Push the branch and the tag:
-      `git push -u origin feat/broken-robot-studios-website` and
-      `git push origin brickhold-site-final`.
-   2. Review, then merge into `main`.
-   3. Rename the GitHub repository from `broken-robots` to
+5. **Publishing.** Done: the branch was pushed, merged into `main` and
+   deployed (18 December). Still open:
+   1. Push the tag that keeps the Brickhold site:
+      `git push origin brickhold-site-final`. Its commit is already in
+      `main`'s history, so nothing is lost meanwhile.
+   2. Rename the GitHub repository from `broken-robots` to
       `broken-robot-studios-website` (Settings → General). GitHub redirects
       the old address.
-   4. Point the local clone at the new address:
+   3. Point the local clone at the new address:
       `git remote set-url origin https://github.com/SeanPlet/broken-robot-studios-website.git`.
       Optionally rename the local folder.
-   5. Check that Settings → Pages still shows the custom domain
-      `brokenrobotstudio.co.za` with HTTPS.
-   6. Run the "Deploy website" workflow from the Actions tab. It runs only by
-      hand.
+   4. After the rename, check that Settings → Pages still shows the custom
+      domain `brokenrobotstudio.co.za` with HTTPS.
 
 ## Next steps
 
