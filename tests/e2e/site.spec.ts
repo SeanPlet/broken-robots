@@ -24,6 +24,12 @@ function watchErrors(page: Page) {
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 992;
 
+/** Waits for the page's own fonts, before anything is measured. */
+const fontsLoaded = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
 /** Where a section's top sits in the window: just below the navigation. */
 async function expectSectionAtTop(page: Page, id: string) {
   await expect
@@ -179,31 +185,109 @@ test.describe("things to try", () => {
     await page.goto("/");
   });
 
-  test("the bookshelf moves with the arrow keys", async ({ page }) => {
+  test("the bookshelf moves with the arrow keys, and nothing jumps", async ({
+    page,
+  }) => {
     const books = page.locator(".shelf-book");
+    const title = page.locator(
+      '.shelf-details .shelf-entry[data-shown="true"] h3',
+    );
+    // Where the panel's rows sit, measured from the section's heading.
+    const layout = () =>
+      page.evaluate(() => {
+        const top = (selector: string) =>
+          Math.round(
+            document.querySelector(selector)!.getBoundingClientRect().top,
+          );
+        const panel = document.querySelector(".shelf-details")!;
+        return {
+          panel: top(".shelf-details") - top("#books-heading"),
+          height: Math.round(panel.getBoundingClientRect().height),
+          length:
+            top('.shelf-entry[data-shown="true"] .shelf-details-length') -
+            top(".shelf-details"),
+        };
+      });
     await expect(books).toHaveCount(9);
+    await expect(title).toHaveText("The Knight and the Green Dragon");
+    await fontsLoaded(page);
+    const before = await layout();
     await books.first().focus();
     await page.keyboard.press("ArrowRight");
     await expect(books.nth(1)).toBeFocused();
     await expect(books.nth(1)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator(".shelf-details-title")).toHaveText(
-      "The Pirate Who Lost the Sea",
-    );
+    await expect(title).toHaveText("The Pirate Who Lost the Sea");
+    expect(await layout()).toEqual(before);
     await page.keyboard.press("End");
-    await expect(page.locator(".shelf-details-title")).toHaveText(
-      "The Monster Under the Bed",
-    );
+    await expect(title).toHaveText("The Monster Under the Bed");
+    expect(await layout()).toEqual(before);
   });
 
-  test("a different drawing changes what Dad says", async ({ page }) => {
-    await page.getByRole("radio", { name: "A banana" }).click();
-    await expect(page.locator("#drawings")).toContainText(
-      "A mighty banana. A weapon of potassium.",
+  test("a night's steps turn without moving the buttons", async ({ page }) => {
+    const next = page.getByRole("button", { name: "Next step" });
+    const title = page.locator('.how-words[data-shown="true"] .how-title');
+    // The buttons' row (a button lifts a little under the pointer).
+    const where = () =>
+      page.locator(".how-turn").evaluate((turn) => {
+        const own = turn.getBoundingClientRect();
+        const pages = turn.closest(".how-pages")!.getBoundingClientRect();
+        return [
+          Math.round(own.top - pages.top),
+          Math.round(own.left - pages.left),
+        ];
+      });
+    await expect(title).toHaveText("Choose tonight’s story");
+    await fontsLoaded(page);
+    const before = await where();
+    for (let step = 2; step <= 5; step++) {
+      await next.click();
+      await expect(page.locator(".how-count")).toHaveText(`Step ${step} of 5`);
+      expect(await where()).toEqual(before);
+    }
+    await expect(title).toHaveText("Keep the storybook");
+  });
+
+  test("a different drawing changes what Dad says, and nothing jumps", async ({
+    page,
+  }) => {
+    const choices = page
+      .getByRole("radiogroup", { name: "What was drawn" })
+      .getByRole("radio");
+    const said = page.locator('#drawings .compare-said[data-shown="true"]');
+    const height = () =>
+      page
+        .locator(".compare")
+        .evaluate((element) =>
+          Math.round(element.getBoundingClientRect().height),
+        );
+    // The page as Dad first reads it comes first, and is where it starts.
+    await expect(choices).toHaveCount(4);
+    await expect(choices.first()).toHaveAccessibleName("Nothing yet");
+    await expect(choices.first()).toHaveAttribute("aria-checked", "true");
+    await expect(said).toContainText(
+      "The knight was armed with an enormous sword.",
     );
+    await fontsLoaded(page);
+    const before = await height();
+    await page.getByRole("radio", { name: "A banana" }).click();
+    await expect(said).toContainText("A mighty banana. A weapon of potassium.");
     await page.getByRole("radio", { name: "A pizza" }).click();
-    await expect(page.locator("#drawings")).toContainText(
+    await expect(said).toContainText(
       "The blacksmith had stopped asking questions.",
     );
+    expect(await height()).toBe(before);
+  });
+
+  test("the bedtime film starts from anywhere on its poster", async ({
+    page,
+  }) => {
+    const film = page.locator(".bedtime-film video");
+    await expect(film).not.toHaveAttribute("controls");
+    await page.getByRole("button", { name: "Watch one night" }).click();
+    await expect(
+      page.getByRole("button", { name: "Watch one night" }),
+    ).toHaveCount(0);
+    await expect(film).toHaveAttribute("controls");
   });
 
   test("the sketchpad draws, undoes, saves and clears", async ({ page }) => {
@@ -237,6 +321,64 @@ test.describe("things to try", () => {
     await expect(undo).toBeEnabled();
   });
 
+  test("the sketchpad's paint fills a drawn shape, and undoes", async ({
+    page,
+  }) => {
+    const canvas = page.locator(".sketch-canvas");
+    // Where a point of the page is on the screen, with the page in view.
+    const at = async (x: number, y: number) => {
+      await canvas.evaluate((element) =>
+        element.scrollIntoView({ block: "center" }),
+      );
+      const box = (await canvas.boundingBox())!;
+      return [box.x + box.width * x, box.y + box.height * y] as const;
+    };
+    // How much of the middle of the page the paint covers.
+    const painted = () =>
+      canvas
+        .locator("canvas")
+        .first()
+        .evaluate((element) => {
+          const paint = element as HTMLCanvasElement;
+          const { width, height } = paint;
+          const middle = paint
+            .getContext("2d")!
+            .getImageData(
+              width * 0.4,
+              height * 0.4,
+              width * 0.2,
+              height * 0.2,
+            ).data;
+          let covered = 0;
+          for (let index = 3; index < middle.length; index += 4)
+            if (middle[index] > 0) covered++;
+          return covered / (middle.length / 4);
+        });
+
+    // A closed square, in crayon.
+    await page.mouse.move(...(await at(0.3, 0.3)));
+    await page.mouse.down();
+    for (const [x, y] of [
+      [0.7, 0.3],
+      [0.7, 0.7],
+      [0.3, 0.7],
+      [0.3, 0.3],
+    ])
+      await page.mouse.move(...(await at(x, y)), { steps: 12 });
+    await page.mouse.up();
+    // No mark is left in the middle of the page by a pointer.
+    await expect(page.locator(".sketch-cursor")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Paint", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Paint", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.mouse.click(...(await at(0.5, 0.5)));
+    await expect.poll(painted).toBe(1);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect.poll(painted).toBe(0);
+  });
+
   test("the gallery opens a picture and gives focus back", async ({ page }) => {
     const third = page.locator(".gallery-item").nth(2);
     await third.click();
@@ -261,7 +403,19 @@ test.describe("things to try", () => {
   });
 });
 
+/** A picture of what the hero's dust and sparks look like right now. */
+const heroLife = (page: Page) =>
+  page
+    .locator(".doodle-hero canvas.room-life")
+    .evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+
 test.describe("motion", () => {
+  test("dust drifts and sparks rise in the hero", async ({ page }) => {
+    await page.goto("/");
+    const first = await heroLife(page);
+    await expect.poll(() => heroLife(page)).not.toBe(first);
+  });
+
   test("reduced motion keeps the hero still and the page turn quiet", async ({
     browser,
   }) => {
@@ -273,6 +427,10 @@ test.describe("motion", () => {
       "data-started",
       "false",
     );
+    // Nothing drifts or rises.
+    const first = await heroLife(page);
+    await page.waitForTimeout(500);
+    expect(await heroLife(page)).toBe(first);
     await page.goto("/no-such-page/");
     await page
       .getByRole("link", { name: "Back to Once Upon a Doodle" })
