@@ -273,7 +273,10 @@
   grid-row: 1;
 }
 
+/* Each bubble fits its own words: the shared row keeps the room for the
+   longest line, so nothing moves when another book is chosen. */
 .shelf-opening .doodle-bubble {
+  align-self: start;
   font-size: 0.98rem;
 }
 

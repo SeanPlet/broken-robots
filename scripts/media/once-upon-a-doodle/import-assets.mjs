@@ -110,6 +110,68 @@ async function wallTile(source, target, { left, top, size, stripe }) {
   );
 }
 
+/**
+ * A person's face for the speech bubbles, made the way the game makes the
+ * person (ui/components/bedtime_person.gd): the shipped pieces of their rig
+ * (body, head, eyes, mouth, brows) laid where the rig puts them, with the
+ * game's "neutral" face and the eyes on the other one, then cut square round
+ * the head. Nothing is drawn; the rig's source paintings are not used.
+ */
+async function face(who, target, { left, top, size }) {
+  const folder = join(art, "characters", who);
+  const rig = await readJson(join(folder, "rig.json"));
+  const look = rig.faces.neutral;
+  const parts = [
+    "body",
+    "head",
+    `eyes_${look.eyes}_other`,
+    `mouth_${look.mouth}`,
+    "brow_near",
+    "brow_far",
+  ];
+  let width = 0;
+  let height = 0;
+  for (const part of parts) {
+    const {
+      at,
+      size: [w, h],
+    } = rig.layers[part];
+    width = Math.max(width, at[0] + w);
+    height = Math.max(height, at[1] + h);
+  }
+  const person = await sharp({
+    create: {
+      width,
+      height,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite(
+      parts.map((part) => ({
+        input: join(folder, rig.layers[part].file),
+        left: rig.layers[part].at[0],
+        top: rig.layers[part].at[1],
+      })),
+    )
+    .png()
+    .toBuffer();
+  const square = await sharp(person)
+    .extract({ left, top, width: size, height: size })
+    .png()
+    .toBuffer();
+  const file = join(out, target);
+  await mkdir(dirname(file), { recursive: true });
+  await sharp(square)
+    .resize(192, 192)
+    .webp({ quality: 86, alphaQuality: 90, effort: 6 })
+    .toFile(file);
+  sources.push([
+    `content/assets/characters/${who}/ (${parts.join(", ")}, as rig.json places them; ${size} px square at ${left}, ${top})`,
+    `src/games/once-upon-a-doodle/assets/${target}`,
+  ]);
+}
+
 await rm(out, { recursive: true, force: true });
 
 // The game's painted 9-slice UI: buttons, panels, the speech bubble, tools.
@@ -164,6 +226,17 @@ await wallTile("bedroom/title_room.webp", "bedroom/wall-tile.webp", {
 });
 await webp("book/open.webp", "book/open.webp", { quality: 86 });
 await webp("book/leaf.webp", "book/leaf.webp", { quality: 86 });
+
+// Dad's and the child's faces beside their speech bubbles. As the game draws
+// them, Dad looks right and his son looks left, at each other: on the page
+// Dad's bubbles are on the left and the child's on the right, so both faces
+// look at their own words.
+await face("dad", "characters/dad-face.webp", { left: 240, top: 0, size: 470 });
+await face("son", "characters/child-face.webp", {
+  left: 140,
+  top: 60,
+  size: 700,
+});
 
 // The game's chalk icons (white, tinted in CSS like the game tints them).
 for (const name of [

@@ -23,6 +23,8 @@ import folder from "./assets/icons/folder.webp";
 import next from "./assets/icons/next.webp";
 import previous from "./assets/icons/previous.webp";
 import home from "./assets/icons/home.webp";
+import dadFace from "./assets/characters/dad-face.webp";
+import childFace from "./assets/characters/child-face.webp";
 
 // Small pieces of the game's interface, shared by the sections.
 
@@ -65,8 +67,13 @@ export function Icon({
 
 export type Speaker = "dad" | "child";
 const speakerName: Record<Speaker, string> = { dad: "Dad", child: "Child" };
+const speakerFace: Record<Speaker, string> = { dad: dadFace, child: childFace };
 
-/** A line of dialogue in the game's speech bubble, named as the game names it. */
+/**
+ * A line of dialogue in the game's speech bubble, named as the game names it,
+ * with the speaker's face beside it on its side. The name says who speaks, so
+ * the face is decoration.
+ */
 export function Bubble({
   speaker,
   side = "left",
@@ -82,6 +89,15 @@ export function Bubble({
 }) {
   return (
     <p className={`doodle-bubble ${className}`} data-side={side} style={style}>
+      <img
+        className="doodle-bubble-face"
+        src={speakerFace[speaker]}
+        alt=""
+        width="192"
+        height="192"
+        loading="lazy"
+        decoding="async"
+      />
       <span className="doodle-bubble-speaker">{speakerName[speaker]}</span>
       {children}
     </p>

@@ -140,6 +140,14 @@
     "src/games/once-upon-a-doodle/assets/book/leaf.webp"
   ],
   [
+    "content/assets/characters/dad/ (body, head, eyes_open_other, mouth_smile, brow_near, brow_far, as rig.json places them; 470 px square at 240, 0)",
+    "src/games/once-upon-a-doodle/assets/characters/dad-face.webp"
+  ],
+  [
+    "content/assets/characters/son/ (body, head, eyes_open_other, mouth_smile, brow_near, brow_far, as rig.json places them; 700 px square at 140, 60)",
+    "src/games/once-upon-a-doodle/assets/characters/child-face.webp"
+  ],
+  [
     "content/assets/ui/icon_undo.png",
     "src/games/once-upon-a-doodle/assets/icons/undo.webp"
   ],
