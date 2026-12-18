@@ -47,8 +47,12 @@ It copies the game's art into `src/games/once-upon-a-doodle/assets/`, as WebP:
   (`ui/components/bedtime_person.gd`): the shipped pieces of their rig in
   `content/assets/characters/<dad|son>/` (body, head, the neutral face's eyes,
   mouth and brows) laid where `rig.json` puts them, then cut square round the
-  head and made 192 px. Neither is mirrored: as the game draws them, Dad looks
-  right and his son looks left. The rig's `source/` paintings are not used.
+  head. Each is made at 58, 87, 116, 126 and 174 px, straight from the
+  full-size crop: the face is drawn 58 px wide (42 on phones) at 1×, 1.5×, 2×
+  and 3×, and the page's `srcset` takes the one that fits, as a browser
+  shrinking one big picture blurs it. Neither is mirrored: as the game draws
+  them, Dad looks right and his son looks left. The rig's `source/` paintings
+  are not used.
 - **`flags/`**: the crayon flags of the game's language picker
   (`content/assets/ui/flag_*.png`), one for each language offered, and the
   red and green badges that Chinese and Arabic show instead, with one of

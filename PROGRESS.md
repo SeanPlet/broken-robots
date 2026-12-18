@@ -86,7 +86,8 @@ paused.
 
 Every speech bubble has its speaker's face beside it, Dad's on the left and
 the child's on the right, looking at their own words. The bubble's tail turns
-to point at the face.
+to point at the face. Each face is made at every size a screen draws it at
+(58 to 174 px), so the browser never shrinks a big one, which blurred it.
 
 Around it is the studio's frame, which the 404 page shares:
 
@@ -204,7 +205,7 @@ See `docs/MEDIA.md` for the full list and the commands that remake it.
 
 - **Game art**: copied by `npm run media:import` from the game's
   `content/assets/`. Each file is listed with its source path in
-  `src/games/once-upon-a-doodle/data/sources.json` (89 files).
+  `src/games/once-upon-a-doodle/data/sources.json` (97 files).
 - **Book text and counts**: read from `content/books/*/story.json` and
   `content/achievements/achievements.json` into `data/books.json`.
 - **Hand-checked facts**: `data/facts.ts` notes the game file behind each one.
