@@ -5,14 +5,22 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
 import pencilArt from "../assets/ui/pencil.webp";
+import paintArt from "../assets/ui/paint.webp";
 import eraserArt from "../assets/ui/eraser.webp";
 import { books } from "../data/facts.ts";
+import { PAGE, pour } from "../sketch/fill.ts";
+import { paintTile, random, TILE } from "../sketch/paint.ts";
 import { Icon } from "../ui.tsx";
+import { lamp, RoomLife } from "../room-life.tsx";
 import "./try-a-doodle.css";
+
+/** Where this wall's lamp hangs, and the dust in its light. */
+const room = lamp(0.04, 0.5);
 
 // The game's crayons and brush sizes (core/drawing/doodle_palette.gd), on a
 // page the size of the game's drawing page.
@@ -36,65 +44,95 @@ const crayons = [
 ] as const;
 const sizes = { S: 4, M: 10, L: 24 } as const;
 type Size = keyof typeof sizes;
-const PAGE = { width: 1024, height: 768 };
+type Tool = "pencil" | "paint" | "eraser";
+
+// The game's tray, in its order (ui/components/tool_tray.gd).
+const tools: { id: Tool; name: string; art: string; tip?: string }[] = [
+  { id: "pencil", name: "Pencil", art: pencilArt },
+  {
+    id: "paint",
+    name: "Paint",
+    art: paintArt,
+    tip: "Fill an area with this colour",
+  },
+  { id: "eraser", name: "Eraser", art: eraserArt },
+];
 
 // Every book's possible first pictures, in the game's own words.
 const prompts = books.flatMap((book) => book.firstPrompts);
 
-interface Stroke {
-  kind: "crayon" | "eraser" | "clear";
+type Point = { x: number; y: number };
+/** A line of crayon, or the eraser's path. */
+type Line = {
+  kind: "crayon" | "eraser";
   colour: string;
   width: number;
   seed: number;
-  points: { x: number; y: number }[];
+  points: Point[];
+};
+/** Paint poured: an area filled ("fill") or solid crayon recoloured ("wax"). */
+type Poured = { kind: "fill" | "wax"; colour: string; rects: Int32Array };
+type Stroke = Line | Poured | { kind: "clear" };
+
+/** The page's layers: paint lies under the crayon, as in the game. */
+interface Layers {
+  lines: CanvasRenderingContext2D;
+  paint: CanvasRenderingContext2D;
+  scratch: CanvasRenderingContext2D;
+  mask: CanvasRenderingContext2D;
 }
 
-/** A small, repeatable random sequence, so redrawn strokes look the same. */
-function random(seed: number) {
-  let state = seed >>> 0 || 1;
-  return () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return (state >>> 0) / 4294967296;
-  };
+function surface() {
+  const canvas = document.createElement("canvas");
+  canvas.width = PAGE.width;
+  canvas.height = PAGE.height;
+  return canvas.getContext("2d")!;
 }
 
-/** Draws one stroke: waxy crayon with paper showing through, or the eraser. */
-function paint(
-  target: CanvasRenderingContext2D,
+const patterns = new Map<string, CanvasPattern | null>();
+function paintPattern(context: CanvasRenderingContext2D, colour: string) {
+  if (!patterns.has(colour)) {
+    const tile = document.createElement("canvas");
+    tile.width = TILE;
+    tile.height = TILE;
+    tile
+      .getContext("2d")!
+      .putImageData(new ImageData(paintTile(colour), TILE, TILE), 0, 0);
+    patterns.set(colour, context.createPattern(tile, "repeat"));
+  }
+  return patterns.get(colour) ?? colour;
+}
+
+/** Puts one step of the drawing on the page. */
+function apply(layers: Layers, stroke: Stroke) {
+  const { lines, paint } = layers;
+  switch (stroke.kind) {
+    case "clear":
+      lines.clearRect(0, 0, PAGE.width, PAGE.height);
+      paint.clearRect(0, 0, PAGE.width, PAGE.height);
+      return;
+    case "eraser":
+      // The rubber lifts crayon and paint alike.
+      trace(lines, stroke, "destination-out");
+      trace(paint, stroke, "destination-out");
+      return;
+    case "crayon":
+      crayon(layers.scratch, stroke, lines);
+      return;
+    default:
+      pourOn(layers, stroke);
+  }
+}
+
+/** Waxy crayon with paper showing through: drawn whole on the scratch layer,
+    its tiny gaps punched out, then laid on the page. */
+function crayon(
   scratch: CanvasRenderingContext2D,
-  stroke: Stroke,
+  stroke: Line,
+  target: CanvasRenderingContext2D,
 ) {
-  if (stroke.kind === "clear") {
-    target.clearRect(0, 0, PAGE.width, PAGE.height);
-    return;
-  }
-  const context = stroke.kind === "eraser" ? target : scratch;
-  if (stroke.kind === "crayon")
-    scratch.clearRect(0, 0, PAGE.width, PAGE.height);
-  context.save();
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  context.lineWidth = stroke.width;
-  context.strokeStyle = stroke.colour;
-  context.fillStyle = stroke.colour;
-  if (stroke.kind === "eraser")
-    context.globalCompositeOperation = "destination-out";
-  const [first, ...rest] = stroke.points;
-  if (!rest.length) {
-    context.beginPath();
-    context.arc(first.x, first.y, stroke.width / 2, 0, Math.PI * 2);
-    context.fill();
-  } else {
-    context.beginPath();
-    context.moveTo(first.x, first.y);
-    for (const point of rest) context.lineTo(point.x, point.y);
-    context.stroke();
-  }
-  context.restore();
-  if (stroke.kind === "eraser") return;
-
+  scratch.clearRect(0, 0, PAGE.width, PAGE.height);
+  trace(scratch, stroke, "source-over");
   // The paper's tooth: tiny gaps where the wax skipped.
   const next = random(stroke.seed);
   scratch.save();
@@ -122,23 +160,84 @@ function paint(
   target.drawImage(scratch.canvas, 0, 0);
 }
 
+/** The stroke's path, round at the ends and corners. */
+function trace(
+  context: CanvasRenderingContext2D,
+  stroke: Line,
+  operation: GlobalCompositeOperation,
+) {
+  context.save();
+  context.globalCompositeOperation = operation;
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.lineWidth = stroke.width;
+  context.strokeStyle = stroke.colour;
+  context.fillStyle = stroke.colour;
+  const [first, ...rest] = stroke.points;
+  context.beginPath();
+  if (!rest.length) {
+    context.arc(first.x, first.y, stroke.width / 2, 0, Math.PI * 2);
+    context.fill();
+  } else {
+    context.moveTo(first.x, first.y);
+    for (const point of rest) context.lineTo(point.x, point.y);
+    context.stroke();
+  }
+  context.restore();
+}
+
+/** Paint poured: it takes the area's place under the lines, or gives solid
+    crayon its colour and leaves its shape. */
+function pourOn(layers: Layers, stroke: Poured) {
+  const { mask, paint, lines } = layers;
+  mask.clearRect(0, 0, PAGE.width, PAGE.height);
+  mask.fillStyle = "#000";
+  const r = stroke.rects;
+  for (let index = 0; index < r.length; index += 4)
+    mask.fillRect(r[index], r[index + 1], r[index + 2], r[index + 3]);
+  mask.save();
+  mask.globalCompositeOperation = "source-in";
+  mask.fillStyle =
+    stroke.kind === "fill" ? paintPattern(mask, stroke.colour) : stroke.colour;
+  mask.fillRect(0, 0, PAGE.width, PAGE.height);
+  mask.restore();
+  if (stroke.kind === "wax") {
+    lines.save();
+    lines.globalCompositeOperation = "source-atop";
+    lines.drawImage(mask.canvas, 0, 0);
+    lines.restore();
+    return;
+  }
+  // Earlier paint in the area makes way for the new colour.
+  paint.save();
+  paint.globalCompositeOperation = "destination-out";
+  for (let index = 0; index < r.length; index += 4)
+    paint.fillRect(r[index], r[index + 1], r[index + 2], r[index + 3]);
+  paint.restore();
+  paint.drawImage(mask.canvas, 0, 0);
+}
+
 /**
  * A little sketchpad dressed as the game's drawing page, with its crayons,
- * sizes and tools. It is only a sketchpad: nothing looks at the drawing and
- * nothing leaves the visitor's device unless they save it.
+ * sizes, paint and tools. It is only a sketchpad: nothing looks at the
+ * drawing and nothing leaves the visitor's device unless they save it.
  */
 export function TryADoodle() {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const linesCanvas = useRef<HTMLCanvasElement>(null);
+  const paintCanvas = useRef<HTMLCanvasElement>(null);
   const wet = useRef<HTMLCanvasElement>(null);
-  const scratch = useRef<CanvasRenderingContext2D | null>(null);
+  const extra = useRef<Pick<Layers, "scratch" | "mask"> | null>(null);
   const strokes = useRef<Stroke[]>([]);
   const undone = useRef<Stroke[]>([]);
-  const current = useRef<Stroke | null>(null);
-  const [tool, setTool] = useState<"crayon" | "eraser">("crayon");
-  const [crayon, setCrayon] = useState<(typeof crayons)[number]>(crayons[5]);
+  const current = useRef<Line | null>(null);
+  const [tool, setTool] = useState<Tool>("pencil");
+  const [crayonChoice, setCrayon] = useState<(typeof crayons)[number]>(
+    crayons[5],
+  );
   const [size, setSize] = useState<Size>("M");
   const [counts, setCounts] = useState({ done: 0, undone: 0 });
   const [prompt, setPrompt] = useState(0);
+  // The keyboard's crayon, shown only while the keyboard is drawing.
   const [cursor, setCursor] = useState({
     x: PAGE.width / 2,
     y: PAGE.height / 2,
@@ -156,35 +255,63 @@ export function TryADoodle() {
     [],
   );
 
-  const contexts = useCallback(() => {
-    const main = canvas.current?.getContext("2d");
-    if (!main) return null;
-    if (!scratch.current) {
-      const surface = document.createElement("canvas");
-      surface.width = PAGE.width;
-      surface.height = PAGE.height;
-      scratch.current = surface.getContext("2d");
-    }
-    return scratch.current ? { main, scratch: scratch.current } : null;
+  const layers = useCallback((): Layers | null => {
+    // Read back on every pour, so kept in memory rather than on the GPU.
+    const options: CanvasRenderingContext2DSettings = {
+      willReadFrequently: true,
+    };
+    const lines = linesCanvas.current?.getContext("2d", options);
+    const paint = paintCanvas.current?.getContext("2d", options);
+    if (!lines || !paint) return null;
+    extra.current ??= { scratch: surface(), mask: surface() };
+    return { lines, paint, ...extra.current };
   }, []);
 
   const redraw = useCallback(() => {
-    const ready = contexts();
+    const ready = layers();
     if (!ready) return;
-    ready.main.clearRect(0, 0, PAGE.width, PAGE.height);
-    for (const stroke of strokes.current)
-      paint(ready.main, ready.scratch, stroke);
-  }, [contexts]);
+    ready.lines.clearRect(0, 0, PAGE.width, PAGE.height);
+    ready.paint.clearRect(0, 0, PAGE.width, PAGE.height);
+    for (const stroke of strokes.current) apply(ready, stroke);
+  }, [layers]);
 
   // A new prompt for every visit, chosen once the page is live.
   useEffect(() => {
     setPrompt(Math.floor(Math.random() * prompts.length));
   }, []);
 
-  function begin(point: { x: number; y: number }) {
+  function commit(stroke: Stroke) {
+    strokes.current.push(stroke);
+    undone.current = [];
+    sync();
+  }
+
+  function pourAt(point: Point) {
+    const ready = layers();
+    if (!ready) return;
+    const found = pour(
+      ready.lines.getImageData(0, 0, PAGE.width, PAGE.height).data,
+      ready.paint.getImageData(0, 0, PAGE.width, PAGE.height).data,
+      point,
+    );
+    if (!found) return;
+    const stroke: Stroke = {
+      kind: found.kind === "wax" ? "wax" : "fill",
+      colour: crayonChoice[1],
+      rects: found.rects,
+    };
+    apply(ready, stroke);
+    commit(stroke);
+  }
+
+  function begin(point: Point) {
+    if (tool === "paint") {
+      pourAt(point);
+      return;
+    }
     current.current = {
-      kind: tool,
-      colour: crayon[1],
+      kind: tool === "eraser" ? "eraser" : "crayon",
+      colour: crayonChoice[1],
       width: tool === "eraser" ? sizes[size] * 2 : sizes[size],
       seed: Math.floor(Math.random() * 2 ** 31),
       points: [point],
@@ -192,7 +319,7 @@ export function TryADoodle() {
     showWet();
   }
 
-  function extend(point: { x: number; y: number }) {
+  function extend(point: Point) {
     const stroke = current.current;
     if (!stroke) return;
     const last = stroke.points[stroke.points.length - 1];
@@ -201,21 +328,19 @@ export function TryADoodle() {
     showWet();
   }
 
-  // The stroke being drawn lives on its own layer until it is finished.
+  // The stroke being drawn lives on its own layer until it is finished; the
+  // eraser works on the page straight away.
   function showWet() {
     const stroke = current.current;
     const layer = wet.current?.getContext("2d");
-    const ready = contexts();
+    const ready = layers();
     if (!stroke || !layer || !ready) return;
     if (stroke.kind === "eraser") {
-      paint(ready.main, ready.scratch, {
-        ...stroke,
-        points: stroke.points.slice(-2),
-      });
+      apply(ready, { ...stroke, points: stroke.points.slice(-2) });
       return;
     }
     layer.clearRect(0, 0, PAGE.width, PAGE.height);
-    paint(layer, ready.scratch, stroke);
+    crayon(ready.scratch, stroke, layer);
   }
 
   function finish() {
@@ -223,14 +348,14 @@ export function TryADoodle() {
     if (!stroke) return;
     current.current = null;
     wet.current?.getContext("2d")?.clearRect(0, 0, PAGE.width, PAGE.height);
-    strokes.current.push(stroke);
-    undone.current = [];
+    commit(stroke);
     redraw();
-    sync();
   }
 
-  function pagePoint(event: PointerEvent) {
-    const box = event.currentTarget.getBoundingClientRect();
+  function pagePoint(
+    event: { clientX: number; clientY: number },
+    box: DOMRect,
+  ) {
     return {
       x: ((event.clientX - box.left) / box.width) * PAGE.width,
       y: ((event.clientY - box.top) / box.height) * PAGE.height,
@@ -239,8 +364,9 @@ export function TryADoodle() {
 
   function down(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
+    setCursor((value) => ({ ...value, down: false, shown: false }));
     event.currentTarget.setPointerCapture(event.pointerId);
-    begin(pagePoint(event));
+    begin(pagePoint(event, event.currentTarget.getBoundingClientRect()));
   }
 
   function move(event: PointerEvent<HTMLDivElement>) {
@@ -249,15 +375,12 @@ export function TryADoodle() {
       event.nativeEvent,
     ];
     const box = event.currentTarget.getBoundingClientRect();
-    for (const each of events)
-      extend({
-        x: ((each.clientX - box.left) / box.width) * PAGE.width,
-        y: ((each.clientY - box.top) / box.height) * PAGE.height,
-      });
+    for (const each of events) extend(pagePoint(each, box));
   }
 
-  // Drawing with the keyboard: arrows move the crayon, Space puts it down
-  // or lifts it (the game can be played entirely from the keyboard, too).
+  // Drawing with the keyboard: arrows move the crayon, Space puts it down or
+  // lifts it, or pours the paint (the game can be played entirely from the
+  // keyboard, too).
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     const step = event.shiftKey ? 32 : 8;
     const offset = {
@@ -274,10 +397,32 @@ export function TryADoodle() {
       if (cursor.down) extend({ x, y });
     } else if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
+      if (tool === "paint") {
+        pourAt({ x: cursor.x, y: cursor.y });
+        setCursor({ ...cursor, shown: true });
+        return;
+      }
       if (cursor.down) finish();
       else begin({ x: cursor.x, y: cursor.y });
       setCursor({ ...cursor, down: !cursor.down, shown: true });
     }
+  }
+
+  function focused(event: FocusEvent<HTMLDivElement>) {
+    // Only a keyboard arrival shows the keyboard's crayon.
+    let byKeyboard = false;
+    try {
+      byKeyboard = event.currentTarget.matches(":focus-visible");
+    } catch {
+      // A browser without :focus-visible shows it once a key is pressed.
+    }
+    if (byKeyboard) setCursor((value) => ({ ...value, shown: true }));
+  }
+
+  function pickTool(next: Tool) {
+    if (cursor.down) finish();
+    setCursor((value) => ({ ...value, down: false }));
+    setTool(next);
   }
 
   function undo() {
@@ -296,30 +441,20 @@ export function TryADoodle() {
 
   function clear() {
     if (!strokes.current.length) return;
-    strokes.current.push({
-      kind: "clear",
-      colour: "",
-      width: 0,
-      seed: 0,
-      points: [],
-    });
-    undone.current = [];
+    commit({ kind: "clear" });
     redraw();
-    sync();
   }
 
   function save() {
-    const drawing = canvas.current;
-    if (!drawing) return;
-    const page = document.createElement("canvas");
-    page.width = PAGE.width;
-    page.height = PAGE.height;
-    const context = page.getContext("2d");
-    if (!context) return;
-    context.fillStyle = "#fbf2df";
-    context.fillRect(0, 0, PAGE.width, PAGE.height);
-    context.drawImage(drawing, 0, 0);
-    page.toBlob((blob) => {
+    const drawing = linesCanvas.current;
+    const painting = paintCanvas.current;
+    if (!drawing || !painting) return;
+    const page = surface();
+    page.fillStyle = "#fbf2df";
+    page.fillRect(0, 0, PAGE.width, PAGE.height);
+    page.drawImage(painting, 0, 0);
+    page.drawImage(drawing, 0, 0);
+    page.canvas.toBlob((blob) => {
       if (!blob) return;
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -338,17 +473,19 @@ export function TryADoodle() {
       id="doodle"
       className="doodle-section"
       data-surface="wall"
+      style={room.style}
       aria-labelledby="doodle-heading"
     >
+      <RoomLife life={room.life} />
       <div className="doodle-section-inner">
         <p className="doodle-eyebrow">Try a doodle</p>
         <h2 id="doodle-heading" className="doodle-heading">
           Pick up a crayon.
         </h2>
         <p className="doodle-lede">
-          A little sketchpad with the game&rsquo;s sixteen crayons and three
-          sizes. It isn&rsquo;t the game: nothing here looks at your drawing,
-          and nothing leaves your device unless you save it.
+          A little sketchpad with the game&rsquo;s sixteen crayons, its three
+          sizes and its paint. It isn&rsquo;t the game: nothing here looks at
+          your drawing, and nothing leaves your device unless you save it.
         </p>
 
         <div className="sketch">
@@ -378,13 +515,24 @@ export function TryADoodle() {
               onPointerUp={finish}
               onPointerCancel={finish}
               onKeyDown={keys}
-              onFocus={() => setCursor((value) => ({ ...value, shown: true }))}
+              onFocus={focused}
               onBlur={() => {
                 if (cursor.down) finish();
                 setCursor((value) => ({ ...value, down: false, shown: false }));
               }}
             >
-              <canvas ref={canvas} width={PAGE.width} height={PAGE.height} />
+              <canvas
+                ref={paintCanvas}
+                width={PAGE.width}
+                height={PAGE.height}
+                aria-hidden="true"
+              />
+              <canvas
+                ref={linesCanvas}
+                width={PAGE.width}
+                height={PAGE.height}
+                aria-hidden="true"
+              />
               <canvas
                 ref={wet}
                 width={PAGE.width}
@@ -413,42 +561,31 @@ export function TryADoodle() {
             <p id={helpId} className="sketch-help">
               Draw with a mouse, pen or finger. With the keyboard: arrow keys
               move the crayon (Shift moves faster), Space puts it down or lifts
-              it.
+              it, or pours the paint.
             </p>
           </div>
 
           <div className="sketch-tools doodle-panel" data-kind="wood">
             <div className="sketch-group" role="group" aria-label="Tool">
-              <button
-                type="button"
-                className="sketch-tool"
-                aria-pressed={tool === "crayon"}
-                onClick={() => setTool("crayon")}
-              >
-                <img
-                  src={pencilArt}
-                  alt=""
-                  width="120"
-                  height="120"
-                  loading="lazy"
-                />
-                <span>Pencil</span>
-              </button>
-              <button
-                type="button"
-                className="sketch-tool"
-                aria-pressed={tool === "eraser"}
-                onClick={() => setTool("eraser")}
-              >
-                <img
-                  src={eraserArt}
-                  alt=""
-                  width="120"
-                  height="120"
-                  loading="lazy"
-                />
-                <span>Eraser</span>
-              </button>
+              {tools.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className="sketch-tool"
+                  aria-pressed={tool === entry.id}
+                  title={entry.tip}
+                  onClick={() => pickTool(entry.id)}
+                >
+                  <img
+                    src={entry.art}
+                    alt=""
+                    width="120"
+                    height="120"
+                    loading="lazy"
+                  />
+                  <span>{entry.name}</span>
+                </button>
+              ))}
             </div>
 
             <div
@@ -461,20 +598,21 @@ export function TryADoodle() {
                   key={entry[0]}
                   type="button"
                   role="radio"
-                  aria-checked={crayon[0] === entry[0]}
+                  aria-checked={crayonChoice[0] === entry[0]}
                   aria-label={entry[2]}
                   title={entry[2]}
                   className="sketch-swatch"
                   style={{ "--crayon": entry[1] } as CSSProperties}
                   onClick={() => {
                     setCrayon(entry);
-                    setTool("crayon");
+                    // A new colour puts the eraser down (tool_tray.gd).
+                    if (tool === "eraser") pickTool("pencil");
                   }}
                 />
               ))}
             </div>
             <p className="sketch-colour" aria-hidden="true">
-              {crayon[2]}
+              {crayonChoice[2]}
             </p>
 
             <div className="sketch-group" role="group" aria-label="Size">
@@ -485,7 +623,11 @@ export function TryADoodle() {
                   className="sketch-tool sketch-size"
                   aria-pressed={size === name}
                   aria-label={{ S: "Small", M: "Medium", L: "Large" }[name]}
-                  onClick={() => setSize(name)}
+                  onClick={() => {
+                    setSize(name);
+                    // A brush puts the paint down (tool_tray.gd).
+                    if (tool === "paint") pickTool("pencil");
+                  }}
                 >
                   <span
                     className="sketch-size-dot"
