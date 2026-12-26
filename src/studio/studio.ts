@@ -14,11 +14,8 @@ export const studio = {
   country: "South Africa",
   description:
     "Broken Robot Studios is an independent game studio in South Africa: one developer making warm, playful games with a lot of heart.",
-  /**
-   * Verified public profiles only. None are confirmed yet, so the site shows
-   * none: add them here once they exist and the footer picks them up.
-   */
-  socials: [] as SocialLink[],
+  /** Public studio community invite supplied by the owner. */
+  socials: [{ label: "Join our Discord", url: "https://discord.gg/Djedac2bMb" }] as SocialLink[],
   /** The studio's own favicon and share image, below the site root. */
   favicon: "favicon.png",
   logo: "studio/broken-robot-studios-logo.png",
