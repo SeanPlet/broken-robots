@@ -161,15 +161,15 @@ sketchpad paints with `sketch/fill.ts` (the game's paint bucket,
 `src/components/` holds what more than one game needs. Each is plain by
 itself and takes its look from the page's `--site-*` tokens:
 
-| Component                       | What it is                                                                                         |
-| ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `GameCard`                      | A game on the home page, entirely from its `meta.ts`                                               |
-| `StatusLight`, `PlatformBadges` | Release status as a light; badges that become links when a store page exists                       |
-| `LoopVideo`                     | A silent loop that loads near the screen, plays on it, and stops for reduced motion                |
-| `MediaGallery`                  | Screenshots and films with a keyboard-friendly larger view; an item can be labelled as concept art |
-| `Faq`, `SystemRequirements`     | A game's questions and what it runs on                                                             |
-| `Reveal`                        | Something that arrives as it scrolls into view                                                     |
-| `DiscordLink`                   | The one address of the community                                                                   |
+| Component                       | What it is                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GameCard`                      | A game on the home page, entirely from its `meta.ts`                                                                            |
+| `StatusLight`, `PlatformBadges` | Release status as a light; badges that become links when a store page exists                                                    |
+| `LoopVideo`                     | A silent loop that loads near the screen, plays on it, and stops for reduced motion                                             |
+| `MediaGallery`                  | Screenshots and films with a keyboard-friendly larger view; `shown` limits the grid, and an item can be labelled as concept art |
+| `Faq`, `SystemRequirements`     | A game's questions and what it runs on                                                                                          |
+| `Reveal`                        | Something that arrives as it scrolls into view                                                                                  |
+| `DiscordLink`                   | The one address of the community                                                                                                |
 
 ### Adding a game
 
@@ -214,8 +214,8 @@ Components ask `useMotion().still` before playing anything:
 - the typed speech bubbles appear complete;
 - the rooms' life (`room-life.tsx`: dust, sparks and glowing lights, after
   the game's `room_life.gd`) keeps its lights on but stops moving;
-- Go Fetch!'s dogs sit still, its ball is put away, and its road becomes a
-  list with a picture of each place.
+- Go Fetch!'s dogs sit still, its ball is put away, and its road waits for a
+  place to be chosen instead of setting off by itself.
 
 Pages use landmarks and a skip link, and every control can be used with the
 keyboard:

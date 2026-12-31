@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import { DiscordLink } from "../../../components/DiscordLink.tsx";
-import { StatusLight } from "../../../components/StatusLight.tsx";
+import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { useMotion } from "../../../platform/motion.tsx";
 import { Link } from "../../../platform/router.tsx";
 import { LiveDog, placeInYard, type Watch } from "../LiveDog.tsx";
@@ -59,17 +58,12 @@ export function Hero() {
         </h1>
         <div className="gf-hero-panel gf-panel">
           <p className="gf-hero-tagline">{game.tagline}</p>
-          <p>{game.summary}</p>
-          <div className="gf-actions">
-            <Link className="gf-button" data-kind="gold" to="#play">
-              See how it plays
-            </Link>
-            <DiscordLink className="gf-button">Join the Discord</DiscordLink>
-          </div>
-          <StatusLight lamp="amber">
-            {game.statusLabel} for Steam. Google Play and Huawei AppGallery are
-            planned.
-          </StatusLight>
+          <p>Throw the ball, then run after it with your dog.</p>
+          <h2 className="gf-hero-where">Coming to PC, phones and tablets</h2>
+          <PlatformBadges platforms={game.platforms} links={game.storeLinks} />
+          <p className="gf-hero-when">
+            There is no release date yet. <Link to="#get">What to expect</Link>
+          </p>
         </div>
       </div>
     </section>

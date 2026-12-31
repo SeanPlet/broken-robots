@@ -1,5 +1,4 @@
-import { Reveal } from "../../../components/Reveal.tsx";
-import { facts, metres } from "../data/facts.ts";
+import { facts } from "../data/facts.ts";
 import { Heading, Hill, Icon } from "../kit.tsx";
 import "./achievements.css";
 
@@ -25,7 +24,39 @@ const icons: Record<string, string> = {
   favourites: "icon-stroke",
 };
 
-/** Every achievement in the game, as its own list names them. */
+/** Shown straight away; the rest are one press away. */
+const favourites = [
+  "first-fetch",
+  "perfect-catch",
+  "all-breeds",
+  "best-friends",
+  "festival-champion",
+  "fetches-100",
+];
+const first = favourites.map((id) =>
+  facts.achievements.find((item) => item.id === id)!,
+);
+const rest = facts.achievements.filter((item) => !favourites.includes(item.id));
+
+function Badges({ items }: { items: typeof facts.achievements }) {
+  return (
+    <ul className="gf-badges">
+      {items.map((item) => (
+        <li key={item.id}>
+          <span className="gf-badge" aria-hidden="true">
+            <Icon name={icons[item.id]} size={40} />
+          </span>
+          <span>
+            <strong>{item.name}</strong>
+            {item.how}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The game's achievements, as its own list names them. */
 export function Achievements() {
   return (
     <section
@@ -41,25 +72,18 @@ export function Achievements() {
           title={`${facts.achievements.length} reasons to say “good dog”.`}
         >
           Personal bests, new dogs, full hearts, and one for simply never
-          stopping. The last stretch is Endless Fetch, up to{" "}
-          {metres(facts.endless)}.
+          stopping.
         </Heading>
-        <ul className="gf-badges">
-          {facts.achievements.map((item, index) => (
-            <Reveal as="li" key={item.id} delay={(index % 5) * 50}>
-              <span className="gf-badge" aria-hidden="true">
-                <Icon name={icons[item.id]} size={40} />
-              </span>
-              <span>
-                <strong>{item.name}</strong>
-                {item.how}
-              </span>
-            </Reveal>
-          ))}
-        </ul>
+        <Badges items={first} />
+        <details className="gf-badges-more">
+          <summary className="gf-button">
+            <span>See the other {rest.length}</span>
+          </summary>
+          <Badges items={rest} />
+        </details>
         <p className="gf-achievements-note">
-          All of these are in the game now, in its own list. Steam achievements
-          and Steam Cloud saves are planned for the Steam release.
+          All {facts.achievements.length} are in the game now. Steam
+          achievements and Steam Cloud saves are planned for the Steam release.
         </p>
       </div>
     </section>

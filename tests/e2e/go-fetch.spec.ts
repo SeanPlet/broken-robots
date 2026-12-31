@@ -28,7 +28,9 @@ test("tells the whole game, honestly", async ({ page }) => {
   ])
     await expect(page.locator(`#${id}`), id).toBeAttached();
   await expect(page.locator(".gf-steps > li")).toHaveCount(4);
-  await expect(page.locator(".gf-badges li")).toHaveCount(19);
+  await expect(page.locator(".gf-badges li:visible")).toHaveCount(6);
+  await page.getByText("See the other 13").click();
+  await expect(page.locator(".gf-badges li:visible")).toHaveCount(19);
   await expect(page.locator("#get")).toContainText(
     "There is no store page yet",
   );
@@ -42,6 +44,33 @@ test("tells the whole game, honestly", async ({ page }) => {
     /anzu|\biOS\b|App Store|brickhold|fourward|—/i,
   );
   expect(errors).toEqual([]);
+});
+
+test("says where to get it before anything else", async ({ page }) => {
+  await page.goto(path);
+  const stores = page.locator(".gf-hero .platform-badges > li");
+  await expect(stores).toHaveText([
+    /Steam.*In development/,
+    /Google Play.*Planned/,
+    /Huawei AppGallery.*Planned/,
+  ]);
+  // Seen without scrolling, and honest about there being no date.
+  for (const store of await stores.all())
+    await expect(store).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".gf-hero")).toContainText("no release date yet");
+  await expect(
+    page.locator(".gf-hero").getByRole("link", { name: /discord/i }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "What to expect" }).click();
+  await expect(page.locator("#get-heading")).toBeInViewport();
+});
+
+test("stays a page you can read in one sitting", async ({ page }) => {
+  await page.goto(path);
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  expect(height).toBeLessThan(isMobile(page) ? 14_000 : 11_500);
 });
 
 test("choosing a dog brings it into the yard, and names stick", async ({
@@ -79,48 +108,61 @@ test("the four kinds of care are tabs", async ({ page }) => {
   await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
 });
 
-test("the road changes as you scroll it, from the yard to the festival", async ({
+test("the road sets off by itself, and goes where it is told", async ({
   page,
 }) => {
   await page.goto(path);
-  const signs = page.locator(".gf-road-signs > li");
-  const distance = page.locator(".gf-road-distance");
-  await expect(signs).toHaveCount(8);
+  const road = page.locator("#road");
+  const places = road.getByRole("tab");
+  const sign = road.getByRole("tabpanel");
   const read = async () =>
-    Number((await distance.textContent())!.replace(/\D/g, ""));
-  const go = (index: number) =>
-    signs
-      .nth(index)
-      .evaluate((sign) =>
-        window.scrollTo(
-          0,
-          sign.getBoundingClientRect().top + window.scrollY - 200,
-        ),
-      );
-  await go(0);
-  await expect(signs.nth(0)).toHaveAttribute("data-on");
-  await expect.poll(read).toBeLessThan(40);
-  await go(4);
-  await expect(signs.nth(4)).toHaveAttribute("data-on");
-  await expect.poll(read).toBeGreaterThan(650);
-  await go(7);
-  await expect(signs.nth(7)).toHaveAttribute("data-on");
-  await expect.poll(read).toBeGreaterThan(2200);
+    Number(
+      (await road.locator(".gf-road-distance").textContent())!.replace(
+        /\D/g,
+        "",
+      ),
+    );
+  await expect(places).toHaveCount(8);
+  await expect(sign.getByRole("heading")).toHaveText("Backyard");
+  expect(await read()).toBe(0);
+  await road
+    .locator(".gf-road-view")
+    .evaluate((view) => view.scrollIntoView({ block: "center" }));
+  await expect(sign.getByRole("heading")).toHaveText("Dog Park", {
+    timeout: 9000,
+  });
+  expect(await read()).toBeGreaterThanOrEqual(40);
+  // Once a place is chosen it stays there.
+  await places.nth(7).click();
+  await expect(sign.getByRole("heading")).toHaveText("Great Fetch Festival");
+  expect(await read()).toBe(2200);
+  await page.keyboard.press("ArrowLeft");
+  await expect(places.nth(6)).toBeFocused();
+  await expect(sign.getByRole("heading")).toHaveText("Coast");
+  await page.waitForTimeout(5200);
+  await expect(sign.getByRole("heading")).toHaveText("Coast");
 });
 
-test("buying upgrades throws the ball further", async ({ page }) => {
+test("unlocking upgrades throws the ball further", async ({ page }) => {
   await page.goto(path);
   const board = page.locator("#upgrades");
   const status = board.getByRole("status");
   await expect(status).toContainText("115");
-  const last = board.getByRole("button", { name: "Super Launcher" });
-  await last.click();
-  await expect(last).toHaveAttribute("aria-pressed", "true");
+  for (const name of [
+    "Arc Control",
+    "Launcher Unlock",
+    "Spin and Roll",
+    "Super Launcher",
+  ])
+    await board
+      .getByRole("button", { name: new RegExp(`Unlock ${name}`) })
+      .click();
   await expect(status).toContainText("3,400");
-  // Pressing the newest one again puts it back.
-  await last.click();
-  await expect(last).toHaveAttribute("aria-pressed", "false");
-  await expect(status).toContainText("1,750");
+  // Only as far as the dog can run.
+  await expect(status).toContainText("That gets you to the Dog Park.");
+  await expect(
+    board.getByRole("button", { name: "All unlocked in Throw Power" }),
+  ).toBeVisible();
 });
 
 test("a dog changes its clothes", async ({ page }) => {
@@ -146,6 +188,11 @@ test("the film and the screenshots open, and the press kit is there", async ({
   await expect(dialog.locator("video")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(first).toBeFocused();
+  // The pictures that are not on the page are in the larger view.
+  await expect(page.locator(".gallery-item")).toHaveCount(5);
+  await page.getByRole("button", { name: "See 16 more pictures" }).click();
+  await expect(dialog).toContainText("6 of 21");
+  await page.keyboard.press("Escape");
   const href = await page
     .getByRole("link", { name: /Download the press kit/ })
     .getAttribute("href");
@@ -188,10 +235,13 @@ test("with reduced motion nothing moves and nothing is missing", async ({
   await expect(
     page.getByRole("button", { name: "Throw the ball" }),
   ).toHaveCount(0);
-  // The road is a list with a picture for each place.
-  await expect(page.locator(".gf-road-view")).toBeHidden();
-  for (const picture of await page.locator(".gf-road-still").all())
-    await expect(picture).toBeVisible();
+  // The road stays where it is until a place is chosen.
+  const road = page.locator("#road");
+  await road.locator(".gf-road-view").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(5200);
+  await expect(road.getByRole("tabpanel")).toContainText("Backyard");
+  await road.getByRole("tab", { name: "Woodland" }).click();
+  await expect(road.getByRole("tabpanel")).toContainText("Tall trees");
   // No clip plays.
   await page.locator("#play").scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);

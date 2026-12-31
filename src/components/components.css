@@ -156,6 +156,10 @@ a.platform-badge:hover {
   list-style: none;
 }
 
+.gallery-more {
+  margin-top: 2rem;
+}
+
 .gallery-item {
   position: relative;
   display: block;

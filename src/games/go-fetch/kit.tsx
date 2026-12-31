@@ -89,7 +89,6 @@ export function loop(name: string, width: 960 | 1280 = 960) {
       },
     ],
     poster: loops[`./media/loops/${name}-${width}.webp`],
-    small: loops[`./media/loops/${name}-640.webp`],
     width,
     height: (width * 9) / 16,
   };

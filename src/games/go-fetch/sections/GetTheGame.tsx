@@ -19,44 +19,20 @@ const questions: Question[] = [
     ),
   },
   {
-    question: "What will it cost?",
-    answer: (
-      <p>
-        The Steam price hasn&rsquo;t been decided. On Google Play and Huawei
-        AppGallery the plan is free to play.
-      </p>
-    ),
-  },
-  {
-    question: "Will there be ads?",
+    question: "What will it cost, and are there ads?",
     answer: (
       <>
-        <p>On Steam, no. No ads, and nothing to buy inside the game either.</p>
         <p>
-          On phones and tablets the plan is that a video only ever plays because
-          you asked for one, for a few extra biscuits for example. None of that
-          is running yet, and it still has to be tested on each store.
+          The Steam price hasn&rsquo;t been decided. That version has no ads,
+          and nothing to buy inside the game.
+        </p>
+        <p>
+          On phones and tablets the plan is free to play. A video would only
+          ever play because you asked for one, and one purchase would switch
+          them off for good. The rest of what is for sale would be looks, and
+          none of it makes a throw go further. None of that is running yet.
         </p>
       </>
-    ),
-  },
-  {
-    question: "What could be sold on phones?",
-    answer: (
-      <p>
-        Looks: that is the plan. Extra clothes and accessories, perhaps a
-        founder bundle, and one purchase that switches the optional ads off for
-        good. Nothing for sale will make a throw go further.
-      </p>
-    ),
-  },
-  {
-    question: "What happens if I don’t play for a while?",
-    answer: (
-      <p>
-        Your dog is delighted to see you. Hearts never go down, nothing runs out
-        and nobody gets sad.
-      </p>
     ),
   },
   {
@@ -67,6 +43,20 @@ const questions: Question[] = [
         for you, and you can take over at any moment. There is larger text and
         reduced motion too, and the controls can be changed.
       </p>
+    ),
+  },
+  {
+    question: "What will it run on?",
+    answer: (
+      <SystemRequirements
+        requirements={[
+          { part: "System", needs: "Windows 10 or 11, 64-bit" },
+          { part: "Graphics", needs: "OpenGL 3.3 or newer" },
+          { part: "Controls", needs: "Keyboard, mouse, controller or touch" },
+          { part: "Internet", needs: "Not needed to play" },
+        ]}
+        note="Memory and disk space will be listed once they have been measured on real computers. The same goes for phones and tablets."
+      />
     ),
   },
   {
@@ -111,28 +101,8 @@ export function GetTheGame() {
           </DiscordLink>
         </div>
 
-        <div className="gf-get-more">
-          <div>
-            <h3>Good questions</h3>
-            <Faq questions={questions} />
-          </div>
-          <div>
-            <h3>What it runs on</h3>
-            <SystemRequirements
-              requirements={[
-                { part: "System", needs: "Windows 10 or 11, 64-bit" },
-                { part: "Graphics", needs: "OpenGL 3.3 or newer" },
-                {
-                  part: "Controls",
-                  needs: "Keyboard, mouse, controller or touch",
-                },
-                { part: "Players", needs: "One, and a dog" },
-                { part: "Internet", needs: "Not needed to play" },
-              ]}
-              note="Memory and disk space will be listed once they have been measured on real computers. The same goes for phones and tablets."
-            />
-          </div>
-        </div>
+        <h3>Good questions</h3>
+        <Faq questions={questions} />
       </div>
     </section>
   );

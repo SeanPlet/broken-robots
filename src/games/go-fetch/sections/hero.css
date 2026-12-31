@@ -97,13 +97,30 @@
   text-wrap: balance;
 }
 
-.gf-hero-panel .status-light {
-  align-items: flex-start;
-  font-size: 0.95rem;
+.gf-hero-where {
+  margin-top: 0.35rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
 }
 
-.gf-hero-panel .status-light-lamps {
-  margin-top: 0.15em;
+/* Steam first and widest, the two mobile stores side by side under it. */
+.gf-hero-panel .platform-badges {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 0.6rem;
+}
+
+.gf-hero-panel .platform-badges > li:first-child {
+  grid-column: 1 / -1;
+}
+
+.gf-hero-panel .platform-badge {
+  gap: 0.6rem;
+  background: var(--gf-card);
+}
+
+.gf-hero-when {
+  font-size: 0.98rem;
 }
 
 @media (max-width: 60rem) {
@@ -114,7 +131,7 @@
 
   .gf-hero-window {
     position: relative;
-    height: min(66svh, 34rem);
+    height: min(52svh, 34rem);
     container-type: size;
   }
 
@@ -148,15 +165,38 @@
   }
 
   .gf-hero-panel {
+    gap: 0.6rem;
     padding-top: 2.25rem;
-  }
-
-  .gf-hero-panel .gf-button {
-    flex: 1 1 12rem;
   }
 
   .gf-ball {
     left: 78%;
     bottom: 22%;
+  }
+}
+
+/* On a phone the three stores are three short rows, seen without scrolling. */
+@media (max-width: 40rem) {
+  .gf-hero-panel .platform-badges {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .gf-hero-panel .platform-badge {
+    padding: 0.45rem 0.65rem;
+  }
+
+  .gf-hero-panel .platform-badge-words {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.25rem;
+  }
+
+  .gf-hero-panel .platform-badge-words .status-light {
+    gap: 0.4em;
+    font-size: 0.82rem;
   }
 }

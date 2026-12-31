@@ -20,16 +20,12 @@
 
 @media (min-width: 48rem) and (max-width: 64rem) {
   .gf-gallery .gallery li {
-    grid-column: span 4;
+    grid-column: span 6;
   }
 
   .gf-gallery .gallery li:first-child {
     grid-row: auto;
     grid-column: 1 / -1;
-  }
-
-  .gf-gallery .gallery li:nth-child(n + 20) {
-    grid-column: span 4;
   }
 }
 

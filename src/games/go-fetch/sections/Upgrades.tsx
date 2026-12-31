@@ -14,36 +14,38 @@ type Branch = (typeof branches)[number]["id"];
 const upgradesOf = (branch: Branch) =>
   facts.upgrades.filter((upgrade) => upgrade.branch === branch);
 
+const gear = [
+  "toy-tennis-ball",
+  "toy-bouncy-ball",
+  "toy-frisbee",
+  "gear-hand",
+  "gear-plastic-thrower",
+  "gear-spring-launcher",
+  "gear-festival-launcher",
+];
+
 /** The strip is drawn so that early throws can be told apart from late ones. */
 const along = (distance: number) => Math.sqrt(distance / facts.endless) * 100;
 
+const start: Record<Branch, number> = {
+  throw: 2,
+  running: 2,
+  agility: 1,
+  adventure: 1,
+};
+
 /**
- * The game's upgrade board, with the game's own names, prices and effects.
- * Buying along it shows what each one does to a throw.
+ * The game's upgrades, with their own names, prices and effects, bought one
+ * at a time in each branch. The strip shows what they do to a throw.
  */
 export function Upgrades() {
-  const [ranks, setRanks] = useState<Record<Branch, number>>({
-    throw: 2,
-    running: 2,
-    agility: 1,
-    adventure: 1,
-  });
-  const [picked, setPicked] = useState("throw-2");
-  const upgrade = facts.upgrades.find((entry) => entry.id === picked)!;
+  const [ranks, setRanks] = useState(start);
   const far = facts.throwMetres[ranks.throw];
   const stamina = facts.staminaMetres[ranks.running];
   // A throw only counts if the dog can run to the end of it.
   const reach = Math.min(far, stamina);
   const place =
     [...places].reverse().find((entry) => reach >= entry.from) ?? places[0];
-  const spent = branches.reduce(
-    (total, branch) =>
-      total +
-      upgradesOf(branch.id)
-        .slice(0, ranks[branch.id])
-        .reduce((sum, entry) => sum + entry.biscuits, 0),
-    0,
-  );
 
   return (
     <section
@@ -54,9 +56,9 @@ export function Upgrades() {
       <Hill />
       <div className="gf-inner">
         <Heading id="upgrades-heading" title="Every biscuit goes a long way.">
-          {facts.upgrades.length} upgrades in four branches, and a throw that
-          starts at {facts.throwMetres[0]} metres and ends past{" "}
-          {metres(facts.goal)}. Try a few.
+          {facts.upgrades.length} upgrades, and a throw that starts at{" "}
+          {metres(facts.throwMetres[0])} and ends past {metres(facts.goal)}. Try
+          a few.
         </Heading>
 
         <div className="gf-reach gf-panel">
@@ -93,79 +95,86 @@ export function Upgrades() {
               <Icon name="toy-tennis-ball" size={34} />
             </span>
           </div>
+
+          <ul className="gf-branches">
+            {branches.map((branch) => {
+              const upgrades = upgradesOf(branch.id);
+              const rank = ranks[branch.id];
+              const next = upgrades.at(rank);
+              const newest = next ?? upgrades[rank - 1];
+              return (
+                <li key={branch.id}>
+                  <h3>{branch.name}</h3>
+                  <span
+                    className="gf-pips"
+                    role="img"
+                    aria-label={`${rank} of ${upgrades.length} unlocked`}
+                  >
+                    {upgrades.map((entry, index) => (
+                      <i
+                        key={entry.id}
+                        data-owned={index < rank || undefined}
+                      />
+                    ))}
+                  </span>
+                  <div className="gf-next">
+                    <Icon
+                      key={newest.id}
+                      name={`upgrade-${newest.id}`}
+                      size={52}
+                    />
+                    <p>
+                      <strong>{newest.name}</strong>
+                      {newest.effect}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="gf-button"
+                    data-kind="gold"
+                    aria-disabled={!next}
+                    onClick={() => {
+                      if (next) setRanks({ ...ranks, [branch.id]: rank + 1 });
+                    }}
+                  >
+                    {next ? (
+                      <>
+                        Unlock
+                        <span className="visually-hidden">
+                          {" "}
+                          {next.name} for
+                        </span>
+                        <Icon name="icon-biscuit" size={26} />
+                        {next.biscuits}
+                        <span className="visually-hidden"> biscuits</span>
+                      </>
+                    ) : (
+                      <>
+                        All unlocked
+                        <span className="visually-hidden">
+                          {" "}
+                          in {branch.name}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
-        <div className="gf-board gf-panel">
-          {branches.map((branch) => (
-            <div key={branch.id} className="gf-branch">
-              <h3>
-                <Icon name={`upgrade-${branch.id}`} size={32} />
-                {branch.name}
-              </h3>
-              <ol>
-                {upgradesOf(branch.id).map((entry, index) => (
-                  <li key={entry.id}>
-                    <button
-                      type="button"
-                      className="gf-upgrade"
-                      data-owned={index < ranks[branch.id] || undefined}
-                      data-picked={entry.id === picked || undefined}
-                      aria-pressed={index < ranks[branch.id]}
-                      onClick={() => {
-                        const top = ranks[branch.id] === index + 1;
-                        setRanks({
-                          ...ranks,
-                          // Again on the newest one puts it back.
-                          [branch.id]:
-                            top && entry.id === picked ? index : index + 1,
-                        });
-                        setPicked(entry.id);
-                      }}
-                    >
-                      <Icon name={`upgrade-${entry.id}`} size={44} />
-                      <span>{entry.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ))}
-          <div className="gf-upgrade-detail" aria-live="polite">
-            <Icon name={`upgrade-${upgrade.id}`} size={56} />
-            <p>
-              <strong>{upgrade.name}</strong> {upgrade.effect}
-            </p>
-            <span className="gf-price gf-pill">
-              <Icon name="icon-biscuit" size={26} />
-              {upgrade.biscuits}
-            </span>
-          </div>
-          <p className="gf-board-note">
-            Everything on your board so far: {spent.toLocaleString("en-US")}{" "}
-            biscuits. They are only ever earned by playing.
+        <div className="gf-gear">
+          <span className="gf-gear-icons" aria-hidden="true">
+            {gear.map((icon) => (
+              <Icon key={icon} name={icon} size={48} />
+            ))}
+          </span>
+          <p>
+            Three toys and four ways to throw them, from your own hand to the
+            Festival Launcher.
           </p>
         </div>
-
-        <ul className="gf-gear">
-          {[
-            ["toy-tennis-ball", "Tennis Ball"],
-            ["toy-bouncy-ball", "Bouncy Ball"],
-            ["toy-frisbee", "Frisbee"],
-            ["gear-hand", "Hand"],
-            ["gear-plastic-thrower", "Plastic Thrower"],
-            ["gear-spring-launcher", "Spring Launcher"],
-            ["gear-festival-launcher", "Festival Launcher"],
-          ].map(([icon, name]) => (
-            <li key={icon}>
-              <Icon name={icon} size={64} />
-              {name}
-            </li>
-          ))}
-        </ul>
-        <p className="gf-gear-note">
-          Three toys and four ways to throw them. The Festival Launcher takes
-          the last upgrade on the board, and it shows.
-        </p>
       </div>
     </section>
   );

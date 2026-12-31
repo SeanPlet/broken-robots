@@ -7,27 +7,27 @@ const steps = [
   {
     clip: "throw",
     title: "Throw your favourite toy",
-    text: "Let go when the marker is in the green. The closer to the star, the further it flies.",
+    text: "Let go in the green. The closer to the star, the further it flies.",
     label:
       "The golden retriever waits while the marker crosses the green, then runs after a perfect throw.",
   },
   {
     clip: "chase",
     title: "Watch your dog chase it",
-    text: "Steer down the road, jump the bars, fly through the hoops, and pounce before the ball stops rolling.",
+    text: "Steer, jump the bars, fly through the hoops, and pounce before the ball stops.",
     label:
       "The golden retriever runs through the dog park, collecting biscuits.",
   },
   {
     clip: "upgrade",
     title: "Earn biscuits and unlock upgrades",
-    text: "Spend them on longer throws, quicker paws, or a magnet that brings the treats to you.",
+    text: "Longer throws, quicker paws, or a magnet that brings the treats to you.",
     label: "Biscuits are spent on longer throws and a higher top speed.",
   },
   {
     clip: "catch",
     title: "Beat your personal best and explore new environments",
-    text: "Every new best opens more of the road, and now and then a new dog is waiting there.",
+    text: "Every new best opens more of the road, and sometimes a new dog.",
     label:
       "The dog catches the ball at 115 metres and comes home with a well earned pile of biscuits.",
   },
@@ -39,14 +39,14 @@ export function HowToPlay() {
       <Hill />
       <div className="gf-inner">
         <Heading id="play-heading" title="One more throw, that’s all.">
-          The first runs are over in seconds. By the last one you have crossed
-          eight places, and it is still very easy to have another.
+          The first runs are over in seconds. It is always very easy to have
+          another.
         </Heading>
         <ol className="gf-steps">
           {steps.map((step, index) => {
             const clip = loop(step.clip);
             return (
-              <Reveal as="li" key={step.clip} delay={(index % 2) * 120}>
+              <Reveal as="li" key={step.clip} delay={index * 80}>
                 <div className="gf-frame">
                   <LoopVideo
                     sources={clip.sources}

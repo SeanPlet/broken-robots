@@ -1,35 +1,23 @@
 .gf-road {
   position: relative;
-  background: linear-gradient(#ffdce4, var(--gf-sky) 14rem);
+  padding-top: clamp(3.5rem, 6vw, 5rem);
+  background: var(--ground);
 }
 
-.gf-road-opening {
+.gf-road[data-ground="sky"] {
+  --ground: var(--gf-sky);
+}
+
+.gf-road > .gf-inner {
+  padding: 0 var(--site-gutter);
   max-width: calc(var(--site-max) + 2 * var(--site-gutter));
-  margin: 0 auto;
-  padding: clamp(4rem, 8vw, 6rem) var(--site-gutter) 3rem;
-}
-
-.gf-road-opening h2 {
-  max-width: 14ch;
-  font-size: clamp(2.5rem, 7vw, 5.25rem);
-}
-
-.gf-road-opening p {
-  max-width: 34rem;
-  margin-top: 1rem;
-  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
-}
-
-.gf-road-way {
-  position: relative;
 }
 
 .gf-road-view {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+  position: relative;
+  height: clamp(32rem, 50vw, min(88svh, 50rem));
+  margin-top: 2.25rem;
   overflow: hidden;
-  background: var(--gf-sky);
 }
 
 .gf-road-scene {
@@ -51,197 +39,156 @@
   object-fit: cover;
 }
 
-.gf-road-hud {
-  position: absolute;
-  right: 0;
-  bottom: clamp(1rem, 3vh, 2rem);
-  left: 0;
+/* The next section's hill rolls over the bottom of the view. */
+.gf-road-front {
+  position: relative;
   z-index: 2;
   display: flex;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 100%;
   max-width: calc(var(--site-max) + 2 * var(--site-gutter));
   margin: 0 auto;
-  padding: 0 var(--site-gutter);
+  padding: clamp(0.75rem, 2.5vw, 2rem) var(--site-gutter)
+    calc(clamp(1.75rem, 5vw, 4.5rem) + 0.75rem);
 }
 
-.gf-road-distance {
-  flex: none;
-  min-width: 9.5rem;
-  font-size: 1.35rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.gf-road-bar {
-  flex: 1;
-}
-
-.gf-road-track {
-  position: relative;
-  flex: 1;
-  height: 0.7rem;
-  margin: 0 0.4rem;
-  border-radius: 1rem;
-  background: linear-gradient(var(--gf-fill) 0 0) 0 0 / var(--along) 100%
-    no-repeat #e2d1b4;
-}
-
-.gf-road-track i {
-  position: absolute;
-  top: 50%;
-  width: 0.95rem;
-  height: 0.95rem;
-  border: 3px solid var(--gf-lip);
-  border-radius: 50%;
-  background: var(--gf-card);
-  translate: -50% -50%;
-}
-
-.gf-road-track i[data-reached] {
-  border-color: var(--gf-leaf);
-}
-
-.gf-road-track .gf-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--along);
-  translate: -50% -50%;
-}
-
-.gf-road-signs {
-  position: relative;
-  z-index: 3;
-  max-width: calc(var(--site-max) + 2 * var(--site-gutter));
-  /* The signs pass over the view, which stays behind them. */
-  margin: -100svh auto 0;
-  padding: 0 var(--site-gutter);
-  list-style: none;
-}
-
-.gf-road-signs > li {
-  display: flex;
-  align-items: flex-start;
-  min-height: 92svh;
-  pointer-events: none;
-}
-
-.gf-road-signs > li:nth-child(even) {
-  justify-content: flex-end;
-}
-
-/* The first one waits until the view has filled the screen. */
-.gf-road-signs > li:first-child {
-  padding-top: 24svh;
-}
-
-.gf-road-signs > li:last-child {
-  min-height: 100svh;
-}
-
-/* Each sign stands beside the road for its whole stretch of it. */
 .gf-road-sign {
-  position: sticky;
-  top: 24svh;
   width: min(21rem, 100%);
-  padding: 1.35rem 1.5rem 1.8rem;
-  pointer-events: auto;
-}
-
-.gf-road-still {
-  display: none;
-}
-
-.gf-road-from {
-  color: var(--gf-leaf);
-  font-weight: 850;
-  font-variant-numeric: tabular-nums;
+  padding: 1.1rem 1.4rem 1.5rem;
 }
 
 .gf-road-sign h3 {
-  margin: 0.1rem 0 0.5rem;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  margin-bottom: 0.4rem;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
 }
 
-.gf-road-end {
+.gf-road-hud {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  padding: 0.6rem 1rem 0.9rem;
+}
+
+.gf-road-distance {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  max-width: calc(var(--site-max) + 2 * var(--site-gutter));
-  margin: 0 auto;
-  padding: clamp(3rem, 7vw, 5rem) var(--site-gutter) clamp(6rem, 11vw, 9rem);
+  gap: 0.6rem;
+  min-width: 8.25rem;
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 
-.gf-road-end p {
-  max-width: 38rem;
+.gf-road-track {
+  --rail: 1.15rem;
+
+  position: relative;
 }
 
-.gf-road-end h3 {
-  margin-bottom: 0.5rem;
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
+.gf-road-track::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--rail) - 0.35rem);
+  right: 0;
+  left: 0;
+  height: 0.7rem;
+  border-radius: 1rem;
+  background: linear-gradient(var(--gf-fill) 0 0) 0 0 / var(--along, 0%) 100%
+    no-repeat #e2d1b4;
 }
 
+.gf-road-track > .gf-icon {
+  position: absolute;
+  top: var(--rail);
+  left: var(--along, 0%);
+  z-index: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.gf-road-places {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.gf-road-places button {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.35rem;
+  min-height: 3.6rem;
+  padding: calc(var(--rail) - 0.55rem) 0 0;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--gf-muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gf-road-places i {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 3px solid var(--gf-lip);
+  border-radius: 50%;
+  background: var(--gf-card);
+  transition: transform 260ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.gf-road-places button:hover i {
+  transform: scale(1.25);
+}
+
+.gf-road-places [data-reached] i {
+  border-color: var(--gf-leaf);
+}
+
+.gf-road-places [aria-selected="true"] {
+  color: var(--gf-ink);
+}
+
+.gf-road-places [aria-selected="true"] span {
+  text-decoration: underline 3px var(--gf-gold-lip);
+  text-underline-offset: 0.3em;
+}
+
+/* On a phone the sign has the place's name, so the bar needs only its stops. */
 @media (max-width: 60rem) {
-  /* On a phone they hang in the sky, so the dog and the road stay in view. */
-  .gf-road-signs > li,
-  .gf-road-signs > li:nth-child(even) {
-    justify-content: center;
-  }
-
-  .gf-road-signs > li:first-child {
-    padding-top: calc(var(--site-nav-height) + 0.75rem);
+  .gf-road-view {
+    height: min(38rem, 82svh);
   }
 
   .gf-road-sign {
-    top: calc(var(--site-nav-height) + 0.75rem);
     width: 100%;
     padding: 0.8rem 1.1rem 1.2rem;
   }
 
-  .gf-road-sign h3 {
-    margin-bottom: 0.2rem;
-  }
-
-  .gf-road-track i {
-    display: none;
+  .gf-road-hud {
+    grid-template-columns: 1fr;
+    padding: 0.5rem 1rem 0.6rem;
   }
 
   .gf-road-distance {
-    min-width: 0;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
   }
 
-  .gf-road-end {
-    flex-direction: column;
-    align-items: flex-start;
+  .gf-road-places button {
+    min-height: 2.75rem;
   }
-}
 
-/* With motion off, or without scripts that move: a picture for each place. */
-.gf-road[data-still] .gf-road-view {
-  display: none;
-}
-
-.gf-road[data-still] .gf-road-signs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 1.5rem;
-  margin-top: 0;
-}
-
-.gf-road[data-still] .gf-road-signs > li {
-  display: block;
-  min-height: 0;
-  padding: 0;
-}
-
-.gf-road[data-still] .gf-road-sign {
-  position: static;
-  width: 100%;
-  height: 100%;
-}
-
-.gf-road[data-still] .gf-road-still {
-  display: block;
-  width: 100%;
-  margin-bottom: 1rem;
-  border-radius: 1rem;
+  .gf-road-places span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

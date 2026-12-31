@@ -1,162 +1,174 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { LoopVideo } from "../../../components/LoopVideo.tsx";
 import { useMotion } from "../../../platform/motion.tsx";
-import { facts, metres, places } from "../data/facts.ts";
-import { Icon, loop } from "../kit.tsx";
+import { useInView } from "../../../platform/use-in-view.ts";
+import { metres, places } from "../data/facts.ts";
+import { Heading, Hill, Icon, loop } from "../kit.tsx";
 import "./road.css";
 
+/** How long the road stays in each place on its own way to the festival. */
+const stay = 4600;
+
 /**
- * The road from home to the festival, walked by scrolling: one long view that
- * changes with the place, the game's own distance bar, and a sign for each of
- * the eight places. The signs are an ordinary list, so nothing depends on the
- * scrolling. With motion off it is a list with a picture for each place.
+ * The road from home to the festival in one view, with the game's own
+ * distance bar under it. It sets off by itself when it comes on screen and
+ * stops at the festival; choosing a place on the bar takes over for good.
  */
 export function Road() {
   const { still } = useMotion();
-  const section = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLOListElement>(null);
+  const [view, inView] = useInView<HTMLDivElement>({ rootMargin: "-30% 0px" });
   const [at, setAt] = useState(0);
-  const [distance, setDistance] = useState(0);
+  const [alone, setAlone] = useState(true);
+  const counter = useRef<HTMLSpanElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
+  const moving = alone && inView && !still;
 
+  // Written straight to the page: it changes with every frame. How far along
+  // it is outlives a pause, so scrolling away and back carries on.
+  const through = useRef(0);
   useEffect(() => {
-    if (still) return;
-    let request = 0;
-    function update() {
-      request = 0;
-      const signs = list.current?.children;
-      if (!signs?.length) return;
-      // The place whose stretch of the road holds the middle of the screen,
-      // and how far through it that is.
-      const middle = window.innerHeight * 0.55;
-      let index = 0;
-      let through = 0;
-      for (let i = 0; i < signs.length; i++) {
-        const box = signs[i].getBoundingClientRect();
-        if (box.top > middle && i > 0) break;
-        index = i;
-        through = Math.max(0, Math.min(1, (middle - box.top) / box.height));
-      }
-      const place = places[index];
-      setAt(index);
-      setDistance(
-        Math.round((place.from + (place.to - place.from) * through) / 5) * 5,
+    const place = places[at];
+    function show() {
+      const distance = place.from + (place.to - place.from) * through.current;
+      if (counter.current)
+        counter.current.textContent = metres(Math.round(distance / 5) * 5);
+      // Equal steps between the places, as on the game's own bar.
+      track.current?.style.setProperty(
+        "--along",
+        `${((at + through.current) / places.length) * 100}%`,
       );
     }
-    const schedule = () => {
-      if (!request) request = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(request);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, [still]);
+    show();
+    if (!moving) return;
+    let last = performance.now();
+    let request = requestAnimationFrame(function frame(now) {
+      through.current += Math.min(100, now - last) / stay;
+      last = now;
+      if (through.current >= 1 && at < places.length - 1) {
+        through.current = 0;
+        setAt(at + 1);
+        return;
+      }
+      through.current = Math.min(1, through.current);
+      show();
+      if (through.current < 1) request = requestAnimationFrame(frame);
+    });
+    return () => cancelAnimationFrame(request);
+  }, [at, moving]);
 
-  // Equal steps between the places, as on the game's own bar.
-  const place = places[at];
-  const along =
-    ((at + (distance - place.from) / (place.to - place.from)) / places.length) *
-    100;
+  function choose(index: number) {
+    setAlone(false);
+    through.current = 0;
+    setAt(index);
+  }
+
+  function keys(event: KeyboardEvent) {
+    const last = places.length - 1;
+    const next = {
+      ArrowRight: Math.min(last, at + 1),
+      ArrowLeft: Math.max(0, at - 1),
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    choose(next);
+    tabs.current[next]?.focus();
+  }
 
   return (
     <section
       id="road"
       className="gf-road"
-      data-still={still || undefined}
+      data-ground="sky"
       aria-labelledby="road-heading"
     >
-      <header className="gf-road-opening">
-        <h2 id="road-heading">An adventure with every throw.</h2>
-        <p>
-          It is one road, and it always starts at your gate. How much of it you
-          see depends on how far you can throw.
-        </p>
-      </header>
-
-      <div className="gf-road-way" ref={section}>
-        <div className="gf-road-view" aria-hidden="true">
-          {places.map((entry, index) => {
-            const clip = loop(`road-${entry.id}`, 1280);
-            // Only the view on screen and its neighbours are ever loaded.
-            const near = Math.abs(index - at) <= 1;
-            return (
-              <div
-                key={entry.id}
-                className="gf-road-scene"
-                data-on={index === at || undefined}
-              >
-                {near && (
-                  <LoopVideo
-                    sources={clip.sources}
-                    poster={clip.poster}
-                    width={clip.width}
-                    height={clip.height}
-                    label=""
-                    playing={index === at}
-                  />
-                )}
-              </div>
-            );
-          })}
-          <div className="gf-road-hud">
-            <p className="gf-road-distance gf-pill">
-              <Icon name="icon-flag" size={28} />
-              <span>{metres(distance)}</span>
-            </p>
-            <div
-              className="gf-road-bar gf-pill"
-              style={{ "--along": `${along}%` } as CSSProperties}
-            >
-              <div className="gf-road-track">
-                {places.map((entry, index) => (
-                  <i
-                    key={entry.id}
-                    data-reached={index <= at || undefined}
-                    style={{ left: `${(index / places.length) * 100}%` }}
-                  />
-                ))}
-                <Icon name="icon-paw-gold" size={30} />
-              </div>
-              <Icon name="icon-crown" size={28} />
-            </div>
-          </div>
-        </div>
-
-        <ol className="gf-road-signs" ref={list}>
-          {places.map((entry, index) => (
-            <li key={entry.id} data-on={index === at || undefined}>
-              <div className="gf-road-sign gf-panel">
-                <img
-                  className="gf-road-still"
-                  src={loop(`road-${entry.id}`, 1280).small}
-                  width="640"
-                  height="360"
-                  alt={entry.label}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <p className="gf-road-from">
-                  {metres(entry.from)} to {metres(entry.to)}
-                </p>
-                <h3>{entry.name}</h3>
-                <p>{entry.about}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <Hill />
+      <div className="gf-inner">
+        <Heading id="road-heading" title="An adventure with every throw.">
+          One road, eight places, and it always starts at your gate. Past the
+          festival, Endless Fetch keeps going.
+        </Heading>
       </div>
 
-      <div className="gf-road-end">
-        <Icon name="menu-endless" size={72} />
-        <div>
-          <h3>And then the road keeps going.</h3>
-          <p>
-            Fetch from {metres(facts.goal)} and Endless Fetch opens: no finish
-            line, only how far the two of you can get.
-          </p>
+      <div className="gf-road-view" ref={view}>
+        {places.map((entry, index) => {
+          const clip = loop(`road-${entry.id}`, 1280);
+          // Only the view on screen and its neighbours are ever loaded.
+          return (
+            <div
+              key={entry.id}
+              className="gf-road-scene"
+              data-on={index === at || undefined}
+              aria-hidden={index !== at}
+            >
+              {Math.abs(index - at) <= 1 && (
+                <LoopVideo
+                  sources={clip.sources}
+                  poster={clip.poster}
+                  width={clip.width}
+                  height={clip.height}
+                  label={entry.label}
+                  playing={index === at}
+                />
+              )}
+            </div>
+          );
+        })}
+
+        <div className="gf-road-front">
+          {places.map((entry, index) => (
+            <div
+              key={entry.id}
+              className="gf-road-sign gf-panel"
+              role="tabpanel"
+              id={`${id}-${entry.id}`}
+              aria-labelledby={`${id}-${entry.id}-tab`}
+              hidden={index !== at}
+            >
+              <h3>{entry.name}</h3>
+              <p>{entry.about}</p>
+            </div>
+          ))}
+
+          <div className="gf-road-hud gf-panel">
+            <p className="gf-road-distance">
+              <Icon name="icon-flag" size={28} />
+              <span ref={counter}>{metres(0)}</span>
+            </p>
+            <div className="gf-road-track" ref={track}>
+              <Icon name="icon-paw-gold" size={34} />
+              <div
+                className="gf-road-places"
+                role="tablist"
+                aria-label="Places along the road"
+                onKeyDown={keys}
+                onFocus={() => setAlone(false)}
+              >
+                {places.map((entry, index) => (
+                  <button
+                    key={entry.id}
+                    ref={(element) => {
+                      tabs.current[index] = element;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`${id}-${entry.id}-tab`}
+                    aria-controls={`${id}-${entry.id}`}
+                    aria-selected={index === at}
+                    tabIndex={index === at ? 0 : -1}
+                    data-reached={index <= at || undefined}
+                    onClick={() => choose(index)}
+                  >
+                    <i />
+                    <span>{entry.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

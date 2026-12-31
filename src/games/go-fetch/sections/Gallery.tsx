@@ -15,6 +15,16 @@ const shot = (name: string, width: 800 | 1600) =>
 
 /** Screenshots recorded in the game (see docs/MEDIA.md). */
 const shots: [name: string, alt: string][] = [
+  // The first four are the ones on the page.
+  [
+    "festival",
+    "The Great Fetch Festival, with tents, bunting and cheering dogs.",
+  ],
+  [
+    "countryside",
+    "A lucky treat in the Countryside, with a windmill and sheep.",
+  ],
+  ["brush", "Brushing leaves out of the cocker spaniel’s coat."],
   [
     "home",
     "The home screen: the golden retriever in the yard, beside the Play button.",
@@ -27,22 +37,13 @@ const shots: [name: string, alt: string][] = [
   ["neighbourhood", "Running past pastel houses in the Neighbourhood."],
   ["riverside", "The cocker spaniel runs beside the river at 430 metres."],
   ["woodland", "The border collie in the shade of the Woodland."],
-  [
-    "countryside",
-    "A lucky treat in the Countryside, with a windmill and sheep.",
-  ],
   ["coast", "The husky reaches the boardwalk on the Coast."],
-  [
-    "festival",
-    "The Great Fetch Festival, with tents, bunting and cheering dogs.",
-  ],
   ["dogs", "Choosing between the six dogs."],
   [
     "care",
     "Time with the golden retriever: stroke, treats, bath, brush and tricks.",
   ],
   ["bath", "Bath time: pop all the bubbles."],
-  ["brush", "Brushing leaves out of the cocker spaniel’s coat."],
   ["upgrades", "The upgrade board and its four branches."],
   ["gear", "Fetch Gear: three toys and four throwers on a wooden shelf."],
   ["map", "The map of the road, from the backyard to the festival."],
@@ -80,6 +81,7 @@ export function Gallery() {
         </Heading>
         <MediaGallery
           label="Pictures from Go Fetch!"
+          shown={5}
           sizes="(max-width: 40rem) 92vw, (max-width: 64rem) 46vw, 24rem"
           frameClassName="gf-frame"
           buttonClassName="gf-button"

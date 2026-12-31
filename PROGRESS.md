@@ -17,7 +17,8 @@ before it is kept on `backup/site-2026-12-31`.
   answers, the community link. Old section links go on to it.
 - **Go Fetch! has a page**, `/go-fetch/`, in the game's own look, made from the
   running game: the dogs, care, the road, upgrades, looks, achievements,
-  gallery, press kit.
+  gallery, press kit. The hero says where to get it. The page was cut to about
+  half its first length at the owner's request: keep new sections short.
 - **Shared pieces** (`src/components/`), a privacy page, `games.json`, and
   release status shown as a traffic light, a "robot" in South Africa.
 - **Fixed for every page**: prerendered pages used to arrive hidden until a

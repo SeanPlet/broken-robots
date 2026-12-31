@@ -32,6 +32,7 @@ export interface GalleryItem {
  */
 export function MediaGallery({
   items,
+  shown = items.length,
   sizes,
   label,
   icons,
@@ -40,6 +41,8 @@ export function MediaGallery({
   buttonClassName = "site-button",
 }: {
   items: readonly GalleryItem[];
+  /** How many are in the grid. The larger view always has all of them. */
+  shown?: number;
   sizes: string;
   /** Names the larger view for assistive technology. */
   label: string;
@@ -83,7 +86,7 @@ export function MediaGallery({
   return (
     <>
       <ul className={`gallery ${className}`}>
-        {items.map((item, index) => (
+        {items.slice(0, shown).map((item, index) => (
           <li key={item.name}>
             <button
               type="button"
@@ -112,6 +115,18 @@ export function MediaGallery({
           </li>
         ))}
       </ul>
+      {shown < items.length && (
+        <button
+          type="button"
+          className={`gallery-more ${buttonClassName}`}
+          onClick={(event) => {
+            opener.current = event.currentTarget;
+            setOpen(shown);
+          }}
+        >
+          See {items.length - shown} more pictures
+        </button>
+      )}
 
       <dialog
         ref={dialog}

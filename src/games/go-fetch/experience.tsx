@@ -33,9 +33,9 @@ export default function GoFetch() {
       <HowToPlay />
       <Dogs />
       <BestFriend />
+      <Looks />
       <Road />
       <Upgrades />
-      <Looks />
       <Achievements />
       <Gallery />
       <GetTheGame />

@@ -163,11 +163,10 @@ async function loop(
     folder,
     `${String(from + fade).padStart(4, "0")}.jpg`,
   );
-  for (const size of [width, 640])
-    await sharp(first)
-      .resize({ width: size })
-      .webp({ quality: 78 })
-      .toFile(`${target}-${size}.webp`);
+  await sharp(first)
+    .resize({ width })
+    .webp({ quality: 78 })
+    .toFile(`${target}-${width}.webp`);
   await done(`${target}-${width}.webp`);
 }
 
