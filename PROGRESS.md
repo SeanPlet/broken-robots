@@ -7,7 +7,7 @@ Last updated: 31 December 2026.
 
 ## 31 December 2026: a home for more than one game
 
-Merged into `main` on 31 December 2026, not deployed yet. The site
+Merged into `main` and deployed on 31 December 2026. The site
 before it is kept on `backup/site-2026-12-31`.
 
 - **The studio has its own home page**: the studio's robot, a road sign and a
