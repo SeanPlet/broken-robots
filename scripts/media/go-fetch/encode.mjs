@@ -223,184 +223,92 @@ const raw = async (file) => {
 };
 
 /**
- * The smallest box holding every pixel that differs between two pictures, or
- * round `box` and those. `rows`, if given, counts them by row, for the part
- * of the picture `within` some box.
+ * A picture of a dog on nothing. The game saves the soft pixels round its edge
+ * already mixed with black, which would leave a thin dark line round it.
  */
-function difference(a, b, box, rows, within) {
-  let [left, top, right, bottom] = box ?? [a.width, a.height, 0, 0];
-  for (let y = 0; y < a.height; y++)
-    for (let x = 0; x < a.width; x++) {
-      const i = (y * a.width + x) * 4;
-      // Visible differences only: compare what each pixel adds.
-      const seen =
-        Math.abs(a.pixels[i + 3] - b.pixels[i + 3]) +
-        (a.pixels[i + 3]
-          ? Math.abs(a.pixels[i] - b.pixels[i]) +
-            Math.abs(a.pixels[i + 1] - b.pixels[i + 1]) +
-            Math.abs(a.pixels[i + 2] - b.pixels[i + 2])
-          : 0);
-      if (seen <= 24) continue;
-      if (rows && x >= within[0] && x < within[2]) rows[y]++;
-      if (x < left) left = x;
-      if (y < top) top = y;
-      if (x >= right) right = x + 1;
-      if (y >= bottom) bottom = y + 1;
-    }
-  return [left, top, right, bottom];
+async function cutOut(file) {
+  const { pixels, width, height } = await raw(file);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const alpha = pixels[i + 3];
+    if (alpha === 0 || alpha === 255) continue;
+    for (let c = i; c < i + 3; c++)
+      pixels[c] = Math.min(255, Math.round((pixels[c] * 255) / alpha));
+  }
+  return sharp(pixels, { raw: { width, height, channels: 4 } });
 }
 
-const grow = ([left, top, right, bottom], by) => [
-  left - by,
-  top - by,
-  right + by,
-  bottom + by,
-];
 const area = ([left, top, right, bottom]) => ({
   left,
   top,
   width: right - left,
   height: bottom - top,
 });
-const join2 = (a, b) => [
-  Math.min(a[0], b[0]),
-  Math.min(a[1], b[1]),
-  Math.max(a[2], b[2]),
-  Math.max(a[3], b[3]),
-];
-
 /**
- * A dog who can look about, wag and smile. The game posed it on nothing, with
- * only its head or only its tail moving, so one sheet holds the sitting dog,
- * its head in every direction, its tail through one wag, and its smiling eyes
- * for each direction. The page (LiveDog.tsx) puts them back together.
+ * A dog that sits in the yard by itself. The game recorded it on nothing (see
+ * _idle in website_capture.gd), in a loop that ends where it began. The loop is
+ * laid on the page's own picture of the yard and cut to the part the dog moves
+ * in, with room round it for the page (SittingDog.tsx) to fade the edges.
  */
-async function liveDog(breed, scale) {
-  const folder = join(work, breed);
-  const names = readdirSync(folder);
-  const looks = names.filter((name) => name.startsWith("look_")).sort();
-  const tails = names.filter((name) => name.startsWith("tail_")).sort();
-  const rows = new Set(looks.map((name) => name.split("_")[1])).size;
-  const cols = looks.length / rows;
-  const middle = looks[Math.floor(rows / 2) * cols + Math.floor(cols / 2)];
-  const base = await raw(join(folder, middle));
-
-  let head = null;
-  let whole = null;
-  const eyes = [];
-  for (const name of looks) {
-    const look = await raw(join(folder, name));
-    head = difference(base, look, head);
-    const happy = await raw(join(folder, name.replace("look_", "happy_")));
-    eyes.push(grow(difference(look, happy), 2));
-    whole = join2(whole ?? [1e4, 1e4, 0, 0], opaque(look));
+async function sittingDog(breed, scale) {
+  const folder = join(work, `idle_${breed}`);
+  // Where the recording was cut from the 1920 × 1080 picture.
+  const at = { x: 860, y: 80 };
+  // The last picture is the first again.
+  const names = readdirSync(folder).sort().slice(0, -1);
+  let reach = [1e4, 1e4, 0, 0];
+  let dog;
+  for (const name of names) {
+    const seen = opaque(await raw(join(folder, name)));
+    dog ??= seen;
+    reach = [
+      Math.min(reach[0], seen[0]),
+      Math.min(reach[1], seen[1]),
+      Math.max(reach[2], seen[2]),
+      Math.max(reach[3], seen[3]),
+    ];
   }
-  const still = await raw(join(folder, tails[0]));
-  let tail = null;
-  for (const name of tails.slice(1)) {
-    const wag = await raw(join(folder, name));
-    tail = difference(still, wag, tail);
-    whole = join2(whole, opaque(wag));
-  }
-  head = grow(head, 2);
-  tail = grow(tail, 2);
-  // Where the two boxes overlap (an ear beside a tail), the head has what is
-  // above a line and the tail what is below it: the line that cuts least.
-  let split = null;
-  if (head[2] > tail[0] && head[3] > tail[1]) {
-    const shared = [tail[0], tail[1], head[2], Math.min(head[3], tail[3])];
-    const ears = new Array(1080).fill(0);
-    const wags = new Array(1080).fill(0);
-    for (const name of looks)
-      difference(base, await raw(join(folder, name)), null, ears, shared);
-    for (const name of tails)
-      difference(still, await raw(join(folder, name)), null, wags, shared);
-    let least = Infinity;
-    for (let line = shared[1]; line <= shared[3]; line++) {
-      let cut = 0;
-      for (let y = shared[1]; y < shared[3]; y++)
-        cut += y < line ? wags[y] : ears[y];
-      if (cut < least) [least, split] = [cut, line];
-    }
-    console.log(
-      `  ${breed}: ear and tail part at ${split}, ${least} pixels cut`,
-    );
-  }
-  whole = grow(whole, 2);
-
-  // Everything goes on one sheet, in rows.
-  const sheet = { width: 2048, x: 0, y: 0, row: 0, parts: [] };
-  const place = async (file, box) => {
-    const from = area(box);
-    const width = Math.round(from.width * scale);
-    const height = Math.round(from.height * scale);
-    if (sheet.x + width > sheet.width) {
-      sheet.x = 0;
-      sheet.y += sheet.row + 2;
-      sheet.row = 0;
-    }
-    const spot = [sheet.x, sheet.y, width, height];
-    sheet.parts.push({
-      input: await sharp(file)
-        .extract(from)
-        .resize({ width, height, fit: "fill" })
-        .png()
-        .toBuffer(),
-      left: sheet.x,
-      top: sheet.y,
-    });
-    sheet.x += width + 2;
-    sheet.row = Math.max(sheet.row, height);
-    return spot;
+  const room = 48;
+  const even = (value) => 2 * Math.ceil(value / 2);
+  const loop = {
+    left: at.x + reach[0] - room,
+    top: at.y + reach[1] - room,
+    width: even(reach[2] - reach[0] + 2 * room),
+    height: even(reach[3] - reach[1] + 2 * room),
   };
-  // Boxes in the 1920 × 1080 picture, and spots on the sheet.
-  const manifest = {
-    picture: [1920, 1080],
-    whole: area(whole),
-    split,
-    cols,
-    rows,
-    base: await place(join(folder, middle), whole),
-    head: { box: area(head), spots: [] },
-    tail: { box: area(tail), spots: [] },
-    eyes: [],
-  };
-  for (const name of looks)
-    manifest.head.spots.push(await place(join(folder, name), head));
-  for (const name of tails)
-    manifest.tail.spots.push(await place(join(folder, name), tail));
-  for (const [index, name] of looks.entries())
-    manifest.eyes.push({
-      box: area(eyes[index]),
-      spot: await place(
-        join(folder, name.replace("look_", "happy_")),
-        eyes[index],
-      ),
-    });
-  const target = join(media, "dogs", `${slug(breed)}-sheet.webp`);
-  await sharp({
-    create: {
-      width: sheet.width,
-      height: sheet.y + sheet.row,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    },
-  })
-    .composite(sheet.parts)
-    .webp({ quality: 82, alphaQuality: 90, effort: 6 })
-    .toFile(target);
-  await done(target);
-
-  // The dog alone, for before the sheet has loaded.
-  const pose = join(media, "dogs", slug(breed));
-  for (const size of [320, 640])
-    await sharp(join(folder, middle))
-      .extract(area(whole))
-      .resize({ height: size })
+  const size = `${even(loop.width * scale)}:${even(loop.height * scale)}`;
+  const target = join(media, "dogs", slug(breed));
+  await encode(
+    [
+      ...["-loop", "1", "-framerate", String(FPS)],
+      ...["-t", String(names.length / FPS), "-i", join(work, "yard.png")],
+      ...["-framerate", String(FPS), "-t", String(names.length / FPS)],
+      ...["-i", join(folder, "%04d.png")],
+    ],
+    `[0:v]scale=1920:1080:flags=lanczos,format=gbrp[yard];` +
+      // Out of the black it was mixed with; see cutOut.
+      `[1:v]format=gbrap,unpremultiply=inplace=1[dog];` +
+      `[yard][dog]overlay=${at.x}:${at.y}:format=gbrp,` +
+      `crop=${loop.width}:${loop.height}:${loop.left}:${loop.top},` +
+      `scale=${size}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,` +
+      `setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[out]`,
+    target,
+    { av1: 32, h264: 22 },
+  );
+  // The dog alone, as the loop begins.
+  for (const height of [320, 640])
+    await (
+      await cutOut(join(folder, names[0]))
+    )
+      .extract(area(dog))
+      .resize({ height })
       .webp({ quality: 86, alphaQuality: 92 })
-      .toFile(`${pose}-${size}.webp`);
-  await done(`${pose}-640.webp`);
-  return manifest;
+      .toFile(`${target}-${height}.webp`);
+  await done(`${target}-640.webp`);
+  const box = area(dog);
+  return {
+    dog: { ...box, left: at.x + box.left, top: at.y + box.top },
+    loop,
+  };
 }
 
 function opaque({ pixels, width, height }) {
@@ -417,17 +325,24 @@ function opaque({ pixels, width, height }) {
 }
 
 if (want("dogs")) {
-  const manifests = await Promise.all(
-    BREEDS.map((breed) =>
-      liveDog(breed, breed === "golden_retriever" ? 1 : 0.8),
-    ),
+  const places = {};
+  await queue(
+    BREEDS.map((breed) => async () => {
+      places[slug(breed)] = await sittingDog(
+        breed,
+        // The golden retriever fills the first screen.
+        breed === "golden_retriever" ? 1 : 0.8,
+      );
+    }),
   );
   await writeFile(
-    join(data, "live-dogs.json"),
+    join(data, "sitting-dogs.json"),
     JSON.stringify(
       Object.fromEntries(
-        BREEDS.map((breed, index) => [slug(breed), manifests[index]]),
+        BREEDS.map((breed) => [slug(breed), places[slug(breed)]]),
       ),
+      null,
+      2,
     ) + "\n",
   );
 }
@@ -557,7 +472,9 @@ if (want("looks"))
     // One box for every dog, so they sit on the same line at the same size.
     const box = { left: 1040, top: 100, width: 660, height: 810 };
     for (const size of [280, 560])
-      await sharp(file)
+      await (
+        await cutOut(file)
+      )
         .extract(box)
         .resize({ width: size })
         .webp({ quality: 84, alphaQuality: 92 })
@@ -571,11 +488,13 @@ if (want("run")) {
   const height = Math.round((width * box.height) / box.width);
   const parts = await Promise.all(
     Array.from({ length: 12 }, async (_, index) => ({
-      input: await sharp(
-        join(
-          work,
-          `run_golden_retriever_${String(index).padStart(2, "0")}.png`,
-        ),
+      input: await (
+        await cutOut(
+          join(
+            work,
+            `run_golden_retriever_${String(index).padStart(2, "0")}.png`,
+          ),
+        )
       )
         .extract(box)
         .resize({ width, height, fit: "fill" })

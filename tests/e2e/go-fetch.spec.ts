@@ -97,7 +97,7 @@ test("choosing a dog brings it into the yard, and names stick", async ({
   await expect(about.getByRole("heading")).toHaveText("Husky");
   await expect(about).toContainText("2,000");
   await expect(name).toHaveValue("");
-  await expect(dogs.locator(".live-dog")).toBeVisible();
+  await expect(dogs.locator(".sitting-dog")).toBeVisible();
   await dogs.getByText("Golden Retriever", { exact: true }).first().click();
   await expect(name).toHaveValue("Biscuit");
   // The keyboard chooses too.
@@ -247,10 +247,35 @@ test("the film and the screenshots open, and the press kit is there", async ({
   );
 });
 
+test("the dogs sit and move by themselves, whatever the pointer does", async ({
+  page,
+}) => {
+  await page.goto(path);
+  for (const place of [".gf-hero", "#dogs"]) {
+    const dog = page.locator(`${place} .sitting-dog`);
+    await dog.scrollIntoViewIfNeeded();
+    // The loop has taken over from the picture, and goes on.
+    await expect(dog.locator(".sitting-dog-loop[data-playing]")).toBeVisible();
+    const time = () =>
+      dog
+        .locator("video")
+        .evaluate((video) => (video as HTMLVideoElement).currentTime);
+    const before = await time();
+    await expect.poll(time).not.toBe(before);
+    // Stroking it still sends up hearts.
+    await dog.click();
+    await expect(dog.locator(".sitting-dog-hearts img").first()).toBeAttached();
+  }
+});
+
 test("the ball can be thrown, and comes back", async ({ page }) => {
   await page.goto(path);
   const ball = page.getByRole("button", { name: "Throw the ball" });
   await expect(ball).toBeVisible();
+  // The dog moves once the page's script runs; before that nothing is thrown.
+  await expect(
+    page.locator(".gf-hero .sitting-dog-loop[data-playing]"),
+  ).toBeVisible();
   const lift = () =>
     ball.evaluate(
       (element) => new DOMMatrix(getComputedStyle(element).transform).f,
@@ -279,6 +304,8 @@ test("with reduced motion nothing moves and nothing is missing", async ({
   await expect(
     page.getByRole("button", { name: "Throw the ball" }),
   ).toHaveCount(0);
+  await expect(page.locator(".sitting-dog img")).toHaveCount(2);
+  await expect(page.locator(".sitting-dog-loop[data-playing]")).toHaveCount(0);
   // The road stays where it is until a place is chosen.
   const road = page.locator("#road");
   await road.locator(".gf-road-view").scrollIntoViewIfNeeded();
@@ -306,5 +333,6 @@ test("only nearby footage is downloaded", async ({ page }) => {
   });
   await page.goto(path);
   await page.waitForTimeout(1500);
-  expect([...clips]).toEqual([]);
+  // The dog in the hero, in one format, and none of the footage below.
+  expect([...clips].join()).toMatch(/^[^,]*\/golden-retriever[^,/]*$/);
 });

@@ -23,16 +23,20 @@ export function LoopVideo({
   height,
   eager = false,
   playing = true,
+  onPlaying,
 }: {
   sources: readonly VideoSource[];
-  poster: string;
-  label: string;
+  /** What it shows until it plays. */
+  poster?: string;
+  /** What happens in it. Without one it is only decoration. */
+  label?: string;
   className?: string;
   width: number;
   height: number;
   eager?: boolean;
   /** False holds it on its frame, e.g. while another picture is in front. */
   playing?: boolean;
+  onPlaying?: () => void;
 }) {
   const { still } = useMotion();
   const video = useRef<HTMLVideoElement>(null);
@@ -66,6 +70,8 @@ export function LoopVideo({
         width={width}
         height={height}
         aria-label={label}
+        aria-hidden={label ? undefined : true}
+        onPlaying={onPlaying}
         disablePictureInPicture
       >
         {(eager || wanted) &&

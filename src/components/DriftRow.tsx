@@ -71,7 +71,8 @@ export function DriftRow({
     };
     const frame = (now: number) => {
       request = requestAnimationFrame(frame);
-      const seconds = Math.min(0.05, (now - last) / 1000);
+      // A frame can be stamped a moment before `last` was read: never go back.
+      const seconds = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       if (
         now < wait ||

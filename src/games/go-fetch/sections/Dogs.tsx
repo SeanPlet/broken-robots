@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { dogs, metres, type DogId } from "../data/facts.ts";
 import { Heading, Hill, Icon } from "../kit.tsx";
-import { LiveDog, placeInYard } from "../LiveDog.tsx";
+import { SittingDog } from "../SittingDog.tsx";
 import "./dogs.css";
 
 const base = import.meta.env.BASE_URL;
@@ -81,11 +81,11 @@ export function Dogs() {
                 alt=""
                 loading="lazy"
               />
-              <LiveDog
+              <SittingDog
                 key={chosen}
                 id={chosen}
                 name={called}
-                style={placeInYard(chosen)}
+
                 sizes="24rem"
                 className="gf-dog-arrives"
               />

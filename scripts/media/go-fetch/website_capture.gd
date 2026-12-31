@@ -8,7 +8,7 @@ extends SceneTree
 ##   --path <copy> --script res://website_capture.gd -- --out=/abs/dir --job=screens \
 ##   --test-save=user://gf_scene_website_screens
 ##
-## Jobs: yard, dogs (--breed=corgi), looks, run, screens, road (--part=near|mid|far|end),
+## Jobs: yard, idle (--breed=corgi), looks, run, screens, road (--part=near|mid|far|end),
 ## clips (--part=play|catch|upgrade|bath|brush|treat|stroke|dress)
 var game:Node
 var out:=""
@@ -48,7 +48,7 @@ func _start() -> void:
 	game.test_mode=false
 	match job:
 		"yard": await _yard()
-		"dogs": await _dogs()
+		"idle": await _idle()
 		"looks": await _looks()
 		"run": await _run()
 		"screens": await _screens()
@@ -187,23 +187,51 @@ func _yard() -> void:
 	for part_ in game.dog.find_children("*","GeometryInstance3D",true,false): part_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	await _snap("yard",6)
 
-func _dogs() -> void:
-	var wide:=9 if breed=="golden_retriever" else 5
-	var rows:=3 if breed=="golden_retriever" else 1
-	DirAccess.make_dir_recursive_absolute(out.path_join(breed))
+## What each dog does while it sits: which way it glances first, and its habit.
+const IDLE:={"golden_retriever":[1.0,"tilt"],"corgi":[-1.0,"tilt"],"dachshund":[1.0,"yawn"],"cocker_spaniel":[-1.0,"tilt"],"border_collie":[1.0,"tilt"],"husky":[-1.0,"yawn"]}
+const IDLE_LENGTH:=8.7 # three of the game's breaths
+
+func _idle_look(t:float,side:float) -> Vector2:
+	if t>=1.3 and t<2.9: return Vector2(side*.9,-.15)
+	if t>=6.9 and t<7.8: return Vector2(-side*.65,.2)
+	return Vector2.ZERO
+
+## A dog sitting by itself, in a loop with no seam. It is the game's own sitting
+## dog; only what the game leaves to chance or lets run on for ever (the glances,
+## the habit, the blinks, the beat of tail and tongue) is given a time in it.
+func _idle() -> void:
+	DirAccess.make_dir_recursive_absolute(out.path_join("idle_"+breed))
 	var hero:HeroDog=await _sit(breed)
 	_bare()
-	if part=="tail": rows=0 # only the wag
-	for y in range(rows):
-		for x in range(wide):
-			var look:=Vector2(lerpf(.62,-.62,float(x)/(wide-1)),0.0 if rows==1 else lerpf(.26,-.26,float(y)/(rows-1)))
-			_pose(hero,look,0.0)
-			await _snap("%s/look_%d_%d"%[breed,y,x],2)
-			_pose(hero,look,0.0,true)
-			await _snap("%s/happy_%d_%d"%[breed,y,x],2)
-	for k in range(12):
-		_pose(hero,Vector2.ZERO,TAU*k/12.0)
-		await _snap("%s/tail_%02d"%[breed,k],2)
+	var side:float=IDLE[breed][0]
+	var count:=roundi(IDLE_LENGTH*30.0)
+	hero.gesture=""
+	hero.joy=0.0
+	# Twice round first: the springs in ears and neck then return to where they were.
+	for i in range(count*3+1):
+		var k:=i%count
+		var t:=k/30.0
+		hero.gesture_wait=99.0
+		if k==18: hero.start("ear",side)
+		elif k==129: hero.start(str(IDLE[breed][1]),side)
+		hero.clock=fposmod(t-1.0/30.0,IDLE_LENGTH)
+		hero.advance(1.0/30.0,{"attention":_idle_look(t,side)})
+		var turn:=TAU*t/IDLE_LENGTH
+		hero.pose[HeroDog.JAW]+=.035*(sin(turn*17.0)-sin(hero.clock*TAU/.52))
+		hero.pose[HeroDog.T_YAW]-=sin(hero.tail_sway)*hero.tail_width
+		hero.tail_sway=fposmod(turn*9.0-2.0*cos(turn),TAU)
+		hero.pose[HeroDog.T_YAW]+=sin(hero.tail_sway)*(.27-.10*cos(turn))
+		hero._write(hero.pose)
+		var blink:=hero.shut
+		for at:float in [1.3,2.95,6.85,7.05,8.0]: blink=maxf(blink,1.0-absf(t-at)/.085)
+		for id in ["eye_l","eye_r"]: hero.skeleton.set_bone_pose_scale(hero.bones[id],Vector3.ONE.lerp(hero._eye_shut(id),blink))
+		if i<count*2: continue
+		_draw(true)
+		await RenderingServer.frame_post_draw
+		# The last picture is the first again, to check the seam with.
+		_picture().get_region(Rect2i(860,80,1000,960)).save_png(out.path_join("idle_%s/%04d.png"%[breed,i-count*2]))
+		_draw(false)
+		if part=="test" and i>count*2+20: break
 
 func _looks() -> void:
 	_save(3000,6)

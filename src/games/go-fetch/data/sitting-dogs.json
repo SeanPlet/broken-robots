@@ -1,0 +1,86 @@
+{
+  "golden-retriever": {
+    "dog": {
+      "left": 1139,
+      "top": 226,
+      "width": 509,
+      "height": 649
+    },
+    "loop": {
+      "left": 1050,
+      "top": 171,
+      "width": 648,
+      "height": 752
+    }
+  },
+  "corgi": {
+    "dog": {
+      "left": 1140,
+      "top": 160,
+      "width": 453,
+      "height": 721
+    },
+    "loop": {
+      "left": 1083,
+      "top": 102,
+      "width": 560,
+      "height": 830
+    }
+  },
+  "dachshund": {
+    "dog": {
+      "left": 1058,
+      "top": 275,
+      "width": 588,
+      "height": 622
+    },
+    "loop": {
+      "left": 966,
+      "top": 223,
+      "width": 730,
+      "height": 722
+    }
+  },
+  "cocker-spaniel": {
+    "dog": {
+      "left": 1106,
+      "top": 217,
+      "width": 451,
+      "height": 654
+    },
+    "loop": {
+      "left": 1052,
+      "top": 167,
+      "width": 556,
+      "height": 752
+    }
+  },
+  "border-collie": {
+    "dog": {
+      "left": 1167,
+      "top": 178,
+      "width": 495,
+      "height": 690
+    },
+    "loop": {
+      "left": 1119,
+      "top": 122,
+      "width": 596,
+      "height": 794
+    }
+  },
+  "husky": {
+    "dog": {
+      "left": 1160,
+      "top": 190,
+      "width": 394,
+      "height": 681
+    },
+    "loop": {
+      "left": 1112,
+      "top": 136,
+      "width": 500,
+      "height": 784
+    }
+  }
+}

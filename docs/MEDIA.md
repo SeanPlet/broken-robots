@@ -200,9 +200,13 @@ copy, with isolated, made-up saves so that later places could be reached.
    `public/press/go-fetch-press-kit.zip`: logo, icon, key art, 20 screenshots,
    the film and a fact sheet.
 
-The yard and the dogs were recorded apart, against a plain colour, so the page
-can put any of the six dogs in the yard and let them blink, breathe and look
-round. They are the game's own models, light and poses.
+The yard and the dogs were recorded apart. Each dog sits by itself for 8.7
+seconds (`--job=idle --breed=`): it breathes, wags, blinks, looks about and does
+one of its habits, all with the game's own motion, and ends exactly where it
+began. The encoder lays that on the picture of the yard and cuts it to the part
+the dog moves in (`media/dogs/`). The page (`SittingDog.tsx`) plays it over the
+same picture. The dogs used to follow the pointer; the owner prefers them like
+this.
 
 There is no concept art or mock-up on the page, and it says so. If one is ever
 added, its `tag` in `MediaGallery` says so on the picture.

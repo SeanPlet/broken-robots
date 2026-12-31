@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { useMotion } from "../../../platform/motion.tsx";
 
-import { LiveDog, placeInYard, type Watch } from "../LiveDog.tsx";
+import { SittingDog } from "../SittingDog.tsx";
 import { goFetch as game } from "../meta.ts";
 import ball from "../assets/icons/toy-tennis-ball.webp";
 import logo from "../assets/brand/logo-960.webp";
@@ -14,10 +14,9 @@ const yard = `${base}games/go-fetch/yard`;
 
 /**
  * The game's home screen, brought to the web: the backyard and the dog who
- * is waiting in it. The dog watches the pointer, and the ball is for throwing.
+ * is waiting in it. The ball is for throwing.
  */
 export function Hero() {
-  const watch = useRef<Watch["current"]>(null);
   return (
     <section className="gf-hero" aria-labelledby="gf-title">
       <div className="gf-hero-window">
@@ -32,15 +31,14 @@ export function Hero() {
             alt=""
             fetchPriority="high"
           />
-          <LiveDog
+          <SittingDog
             id="golden-retriever"
             name="the golden retriever"
-            style={placeInYard("golden-retriever")}
+
             sizes="(max-width: 48rem) 60vw, 32vw"
-            watch={watch}
             eager
           />
-          <Ball watch={watch} />
+          <Ball />
         </div>
       </div>
 
@@ -68,7 +66,7 @@ export function Hero() {
 }
 
 /** A tennis ball to throw. It bounces about the yard and rolls back. */
-function Ball({ watch }: { watch: { current: Watch["current"] } }) {
+function Ball() {
   const { still } = useMotion();
   const button = useRef<HTMLButtonElement>(null);
   const flight = useRef<{ vx: number; vy: number } | null>(null);
@@ -83,25 +81,19 @@ function Ball({ watch }: { watch: { current: Watch["current"] } }) {
     let vx = 0;
     let vy = 0;
     let turn = 0;
-    let quiet = 0;
     let nextHop = last + 3500;
 
     const frame = (now: number) => {
       request = requestAnimationFrame(frame);
-      const seconds = Math.min(0.04, (now - last) / 1000);
+      const seconds = Math.max(0, Math.min(0.04, (now - last) / 1000));
       last = now;
       if (flight.current) {
         ({ vx, vy } = flight.current);
         flight.current = null;
-        quiet = 0;
       }
       const resting = y >= 0 && Math.abs(vy) < 40;
       if (resting && Math.abs(vx) < 8 && Math.abs(x) < 3) {
         // At home. A small hop now and then says it is there to be thrown.
-        if (watch.current) {
-          quiet += seconds;
-          if (quiet > 1) watch.current = null;
-        }
         if (now > nextHop) {
           vy = -230;
           nextHop = now + 5200;
@@ -133,19 +125,13 @@ function Ball({ watch }: { watch: { current: Watch["current"] } }) {
       }
       turn += (vx * seconds) / (size * 0.5);
       element.style.transform = `translate(${x}px, ${y}px) rotate(${turn}rad)`;
-      if (watch.current || Math.abs(vx) > 60 || y < -60)
-        watch.current = {
-          x: world.left + home + x + size / 2,
-          y: world.top + element.offsetTop + y + size / 2,
-        };
     };
     request = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(request);
-      watch.current = null;
       element.style.transform = "";
     };
-  }, [still, watch]);
+  }, [still]);
 
   if (still) return null;
   return (

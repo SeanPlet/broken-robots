@@ -100,7 +100,7 @@
   translate: 0 -50%;
 }
 
-.gf-dog-arrives {
+.gf-dog-arrives > img {
   animation: gf-dog-arrives 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
