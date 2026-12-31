@@ -64,6 +64,41 @@ test.describe("the studio's home page", () => {
     ).not.toHaveAttribute("data-lit");
   });
 
+  test("the name, the line and the signs line up in any window", async ({
+    page,
+  }) => {
+    for (const [width, height] of [
+      [1346, 579],
+      [1440, 900],
+      [1024, 768],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("./");
+      const box = async (selector: string) => {
+        const found = await page.locator(selector).boundingBox();
+        if (!found) throw new Error(`${selector} is not on the page`);
+        return { left: found.x, right: found.x + found.width };
+      };
+      const words = await box(".home-hero-words");
+      const centre = (words.left + words.right) / 2;
+      for (const part of [".home-hero-line", ".home-signs"]) {
+        const { left, right } = await box(part);
+        expect(Math.abs((left + right) / 2 - centre)).toBeLessThan(1);
+      }
+      // The rims of the signs reach 3 px further than the signs.
+      const signs = await box(".home-signs");
+      expect(Math.abs(signs.left - 3.2 - words.left)).toBeLessThan(1);
+      // The letters end where the block does, give or take the empty edge.
+      const [broken, robot] = [
+        await box(".home-word-broken"),
+        await box(".home-word-robot"),
+      ];
+      expect(Math.abs(broken.left - words.left)).toBeLessThan(6);
+      expect(Math.abs(robot.right - words.right)).toBeLessThan(6);
+    }
+  });
+
   test("the robot sits by itself, with a sign of the same size to each game", async ({
     page,
   }) => {

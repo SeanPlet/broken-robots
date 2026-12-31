@@ -35,11 +35,14 @@
 
 .home-hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  /* The words are as wide as the window's height lets them be. */
+  grid-template-columns:
+    minmax(0, 1fr)
+    min(55%, max(22rem, 121svh - 17.5rem));
   gap: clamp(1.5rem, 4vw, 4rem);
   align-items: end;
-  max-width: calc(88rem + 2 * var(--site-gutter));
-  min-height: min(calc(100svh - var(--site-nav-height) - 3.5rem), 50rem);
+  max-width: calc(var(--site-max) + 2 * var(--site-gutter));
+  min-height: min(calc(100svh - var(--site-nav-height) - 3.5rem), 47rem);
   margin: 0 auto;
   padding: 1.5rem var(--site-gutter) 0;
 }
@@ -52,7 +55,7 @@
 }
 
 .home-hero .home-robot {
-  width: min(94%, (100svh - 9.5rem) * 0.708, 35rem);
+  width: min(94%, (100svh - 7.25rem) * 0.708, 35rem);
   justify-self: center;
   /* It sits on the kerb, not behind it. */
   margin-bottom: -0.9rem;
@@ -153,7 +156,7 @@
 .home-robot-says {
   position: absolute;
   top: 17%;
-  left: 80%;
+  left: 77%;
   width: max-content;
   max-width: 10rem;
   padding: 0.7rem 1rem;
@@ -174,51 +177,60 @@
   }
 }
 
-/* In front of the light, on phones too, where it comes first. */
+/*
+ * In front of the light, on phones too, where it comes first. The name, the
+ * line and the signs share both edges and one centre: everything in here is
+ * sized by the block's width (cqi).
+ */
 .home-hero-words {
   position: relative;
   z-index: 2;
+  container-type: inline-size;
+  text-align: center;
 }
 
-/* On a low screen the name gives way, so the signs and the kerb still show. */
+/*
+ * The lettering as the logo sets it: the second word a little further in. The
+ * pictures have a thin empty edge, which hangs over, so that the letters
+ * themselves reach both edges.
+ */
 .home-hero h1 {
-  max-width: max(22rem, (81svh - 19.5rem) * 2.05);
   margin: 0;
 }
 
-/* The lettering as the logo sets it: the second word a little further in. */
 .home-word-broken {
-  width: 100%;
+  width: 100.5%;
+  max-width: none;
+  margin-left: -0.6%;
 }
 
 .home-word-robot {
-  width: 93.3%;
-  margin: -0.5% 0 0 7.4%;
+  width: 93.8%;
+  margin: -0.5% 0 0 6.8%;
 }
 
 .home-hero-line {
-  max-width: 34rem;
-  margin: 1.5rem 0 1.75rem 0.5rem;
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  margin: clamp(0.9rem, 2.4svh, 1.5rem) 0 clamp(1.1rem, 2.8svh, 1.75rem);
+  font-size: clamp(1.2rem, 4.7cqi, 2rem);
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.3;
   text-wrap: balance;
 }
 
-/* The signs stand on the kerb. */
+/* The signs stand on the kerb. Their rims reach the edges of the name. */
 .home-signs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
-  margin: 0 0 0 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: clamp(1rem, 4cqi, 1.75rem);
+  margin: 0 0.2rem;
   padding: 0;
   list-style: none;
 }
 
 .home-signs li {
   position: relative;
-  padding-bottom: clamp(2rem, 7svh, 4.5rem);
+  padding-bottom: clamp(1.5rem, 5.5svh, 4.5rem);
 }
 
 /* Its two posts. */
@@ -238,7 +250,7 @@
   justify-content: space-between;
   gap: 0.6rem;
   height: 100%;
-  padding: 1.15rem 1rem 1rem;
+  padding: 1.15rem 0.5rem 1rem;
   border-radius: 1.1rem;
   background: var(--home-sign);
   color: #fff;
@@ -247,7 +259,7 @@
     inset 0 0 0 0.45rem rgb(20 25 28 / 0.3),
     0 0 0 0.2rem var(--home-stone-dark),
     0 0.5rem 1rem rgb(0 0 0 / 0.35);
-  font-size: 1.05rem;
+  font-size: clamp(0.9rem, 2.9cqi, 1.1rem);
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -265,7 +277,7 @@
 .home-sign img {
   width: auto;
   max-width: 88%;
-  height: clamp(4rem, 12svh, 7rem);
+  height: clamp(4rem, 15cqi, 7rem);
   object-fit: contain;
 }
 
@@ -530,7 +542,11 @@
 /* --------------------------------------------------------------- tablets */
 
 /* Less room between the robot and its name. */
-@media (max-width: 78rem) {
+@media (max-width: 80rem) {
+  .home-hero .home-robot {
+    justify-self: start;
+  }
+
   .home-robot-says {
     max-width: 7.5rem;
     padding: 0.6rem 0.75rem;
@@ -550,25 +566,18 @@
 
   .home-hero-words {
     order: -1;
-    padding: 0;
-    text-align: center;
-  }
-
-  .home-hero h1 {
-    max-width: 30rem;
-    margin: 0 auto;
+    width: min(100%, 30rem);
+    justify-self: center;
   }
 
   .home-hero-line {
-    margin: 1rem auto 1.25rem;
+    margin: 1rem 0 1.25rem;
   }
 
   /* Hung up instead of standing, as the robot comes next. */
   .home-signs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.9rem;
-    max-width: 30rem;
-    margin: 0 auto;
   }
 
   .home-signs li {
@@ -586,6 +595,7 @@
 
   .home-hero .home-robot {
     width: min(72%, 19rem);
+    justify-self: center;
     margin-left: -4rem;
   }
 
