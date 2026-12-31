@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { GameMeta } from "../games/types.ts";
-import { stageLamps } from "../games/platforms.ts";
+import { statusLamps } from "../games/platforms.ts";
 import { href, Link } from "../platform/router.tsx";
 import { LoopVideo } from "./LoopVideo.tsx";
 import { PlatformBadges } from "./PlatformBadges.tsx";
@@ -16,8 +16,6 @@ const base = import.meta.env.BASE_URL;
  */
 export function GameCard({ game }: { game: GameMeta }) {
   const { card } = game;
-  const lamp =
-    game.status === "released" ? "green" : stageLamps[game.platforms[0].stage];
   return (
     <article
       className="game-card"
@@ -61,7 +59,9 @@ export function GameCard({ game }: { game: GameMeta }) {
           </h3>
         </div>
         <div className="game-card-words">
-          <StatusLight lamp={lamp}>{game.statusLabel}</StatusLight>
+          <StatusLight lamp={statusLamps[game.status]}>
+            {game.statusLabel}
+          </StatusLight>
           <p className="game-card-tagline">{game.tagline}</p>
           <p>{card.pitch}</p>
           <PlatformBadges platforms={game.platforms} links={game.storeLinks} />

@@ -76,10 +76,6 @@ export default function Privacy() {
           <p>{game.privacy}</p>
         </section>
       ))}
-      <p>
-        Each game will have its full policy here before it comes out, for every
-        store it comes out on.
-      </p>
 
       <h2>Asking about your information</h2>
       <p>

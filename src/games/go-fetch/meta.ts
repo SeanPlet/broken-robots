@@ -1,4 +1,5 @@
 import type { GameMeta } from "../types.ts";
+import { languages } from "./data/languages.ts";
 
 // Go Fetch!'s entry in the game registry. Facts here are checked against the
 // game project (see docs/MEDIA.md and data/facts.ts).
@@ -6,36 +7,21 @@ export const goFetch = {
   id: "go-fetch",
   name: "Go Fetch!",
   route: "go-fetch/",
-  status: "in-development",
-  statusLabel: "In development",
+  status: "released",
+  statusLabel: "Out now",
   visibility: "public",
   tagline: "Come for the fetch. Stay for your dog.",
   summary:
     "Throw the ball and run after it with your dog. Upgrade your throw to go further each time, from your backyard all the way to the Great Fetch Festival.",
   platforms: [
-    {
-      id: "steam",
-      stage: "in-development",
-      device: "Windows PC",
-      note: "The full game, with no ads.",
-    },
-    {
-      id: "google-play",
-      stage: "planned",
-      device: "Android phones and tablets",
-      note: "Planned as free to play.",
-    },
-    {
-      id: "huawei-appgallery",
-      stage: "planned",
-      device: "Huawei phones and tablets",
-      note: "Planned as free to play.",
-    },
+    { id: "steam", device: "Windows PC" },
+    { id: "google-play", device: "Android phones and tablets" },
+    { id: "huawei-appgallery", device: "Huawei phones and tablets" },
   ],
-  // No store page exists yet, so there is nothing to link to.
+  // One for each store page. Until its link is here, a store's badge is off.
   storeLinks: [],
   privacy:
-    "The version being made for Steam needs no account and makes no connection of its own. Your dogs, their names and your progress are saved on your computer. The phone versions are only planned; if they show optional videos or sell anything, exactly what that involves will be written here before they come out.",
+    "On Steam the game needs no account and makes no connection of its own. Your dogs, their names and your progress are saved on your computer. On phones and tablets, the videos you can choose to watch and the things you can buy are covered by the privacy policy on the game's store page.",
   thumbnail: "games/go-fetch/thumbnail.webp",
   card: {
     poster: "games/go-fetch/card-poster.webp",
@@ -69,7 +55,7 @@ export const goFetch = {
   seo: {
     title: "Go Fetch! | Come for the fetch. Stay for your dog.",
     description:
-      "A cosy game about playing fetch with your dog. Look after six different dogs and throw further every time. In development for Steam.",
+      "A cosy game about playing fetch with your dog. Look after six different dogs and throw further every time. For PC, phones and tablets.",
     image: {
       path: "games/go-fetch/share.jpg",
       width: 1200,
@@ -78,12 +64,10 @@ export const goFetch = {
       type: "image/jpeg",
     },
     genre: ["Casual", "Incremental", "Pet", "Cozy"],
-    // Where it is being made for today; phones are only planned.
-    gamePlatform: ["Windows PC"],
+    gamePlatform: ["Windows PC", "Android"],
     playMode: "SinglePlayer",
     applicationCategory: "Game",
-    // Other languages join once people who speak them have checked them.
-    inLanguage: ["en"],
+    inLanguage: languages.map((language) => language.code),
   },
   theme: {
     themeColor: "#fff3dc",

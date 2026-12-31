@@ -119,10 +119,6 @@
   background: var(--gf-card);
 }
 
-.gf-hero-when {
-  font-size: 0.98rem;
-}
-
 @media (max-width: 60rem) {
   .gf-hero {
     min-height: 0;

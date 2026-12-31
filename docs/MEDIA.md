@@ -54,10 +54,11 @@ It copies the game's art into `src/games/once-upon-a-doodle/assets/`, as WebP:
   shrinking one big picture blurs it. Neither is mirrored: as the game draws
   them, Dad looks right and his son looks left. The rig's `source/` paintings
   are not used.
-- **`flags/`**: the crayon flags of the game's language picker
+- **`src/components/flags/`**: the crayon flags of the game's language picker
   (`content/assets/ui/flag_*.png`), one for each language offered, and the
   red and green badges that Chinese and Arabic show instead, with one of
-  their letters on top (`ui/components/language_flag.gd`).
+  their letters on top (`ui/components/language_flag.gd`). Go Fetch!'s page
+  shows its languages with the same flags.
 - **`icons/`**, **`stickers/`**: the game's icons, and the eight stickers the
   site shows.
 

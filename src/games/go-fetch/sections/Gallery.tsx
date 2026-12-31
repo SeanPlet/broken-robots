@@ -76,7 +76,7 @@ export function Gallery() {
       <Hill flip />
       <div className="gf-inner">
         <Heading id="gallery-heading" title="Gameplay and screenshots">
-          Everything here was recorded in the current version of the game.
+          Everything here was recorded in the game.
         </Heading>
         <MediaGallery
           label="Pictures from Go Fetch!"

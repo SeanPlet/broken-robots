@@ -11,7 +11,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
@@ -51,7 +51,7 @@ async function webp(
     .toFile(file);
   sources.push([
     `content/assets/${source}`,
-    `src/games/once-upon-a-doodle/assets/${target}`,
+    relative(root, file).replaceAll("\\", "/"),
   ]);
 }
 
@@ -308,7 +308,9 @@ const languages = locale.languages
     };
   });
 for (const flag of new Set(languages.map((language) => language.flag)))
-  await webp(`ui/flag_${flag}.png`, `flags/${flag}.webp`, { quality: 90 });
+  await webp(`ui/flag_${flag}.png`, `../../../components/flags/${flag}.webp`, {
+    quality: 90,
+  });
 
 // Stickers from the game's sticker album (its own art, not Steam's).
 const stickers = [

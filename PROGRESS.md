@@ -13,27 +13,41 @@ before it is kept on `backup/site-2026-12-31`.
 - **The studio has its own home page**: the studio's robot, a card for each
   game with a loop of real play, the studio's story, community and contact.
 - **Once Upon a Doodle moved to `/once-upon-a-doodle/`**, otherwise as it was.
-  New: where it is going (Steam first, tablets being explored), questions and
-  answers, the community link. Old section links go on to it.
+  New: its stores in the hero, questions and answers, the community link. Old section links go on to it.
 - **Go Fetch! has a page**, `/go-fetch/`, in the game's own look, made from the
   running game: the dogs, care, the road, upgrades, looks, achievements,
   gallery, press kit. The hero says where to get it. The page was cut to about
   half its first length at the owner's request: keep new sections short.
   The words on it and on the home page are plain on purpose, also at the
   owner's request: say what a section is, no clever headings or closing lines.
-- **Shared pieces** (`src/components/`), a privacy page, `games.json`, and
-  release status shown as a traffic light, a "robot" in South Africa.
+- **Written as if both games are out**, at the owner's request: this site is
+  only deployed once they are. No dates, plans or "in development" anywhere.
+  Store badges show an icon and a name, switched off until they have a link.
+- **Shared pieces** (`src/components/`), a privacy page and `games.json`.
 - **Fixed for every page**: prerendered pages used to arrive hidden until a
   script revealed them, and were thrown away and shown empty for a moment to
   anyone who prefers reduced motion.
 
-| Decision                                                                                               | Why                                                                         |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| A studio page and a page per game                                                                      | There are two games now. This replaces the one-page decision of 18 December |
-| No price is shown                                                                                      | None is confirmed. The pages say one price, paid once, no ads               |
-| Google Play and Huawei AppGallery are "being explored" for Once Upon a Doodle, "planned" for Go Fetch! | They depend on testing. The light stays red until work starts               |
-| Steam achievements and Cloud saves are called planned                                                  | The game has achievements of its own today, and no Steam features yet       |
-| No visitor counting                                                                                    | No service has been chosen. One setting adds it (`docs/ARCHITECTURE.md`)    |
+| Decision                                                         | Why                                                                         |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| A studio page and a page per game                                | There are two games now. This replaces the one-page decision of 18 December |
+| No price is shown                                                | None is confirmed. The pages say one price, paid once, no ads               |
+| Both games are shown on Steam, Google Play and Huawei AppGallery | The owner's plan for launch. To be true before the site is deployed         |
+| Steam achievements and Cloud saves are not mentioned             | The game has achievements of its own. Say more once Steam's are in it       |
+| No visitor counting                                              | No service has been chosen. One setting adds it (`docs/ARCHITECTURE.md`)    |
+
+### Before this site is deployed
+
+The pages say all of this already, so check each one on the day:
+
+1. Both games are out in all three stores, and `storeLinks` in each `meta.ts`
+   has the links, which switches the badges on.
+2. Once Upon a Doodle runs on Android and Huawei tablets, with a finger and a
+   pen. It is not on phones.
+3. Go Fetch! on phones and tablets is free to play, videos are only shown to
+   somebody who chooses one, and one payment removes them.
+4. Each store page has a privacy policy, and what `/privacy/` says matches it.
+5. Go Fetch!'s seven translations are checked by people who speak them.
 
 The rest of this file is the record up to 18 December 2026. Where it says the
 site is one page, the above replaces it.
@@ -350,10 +364,9 @@ These need the owner.
    may be used for coverage of Once Upon a Doodle." Confirm that wording, or
    change it in `scripts/media/once-upon-a-doodle/press-kit.mjs` and run
    `npm run media:press-kit`.
-3. **Steam.** There is no App ID or store page yet, so the site shows none.
+3. **Steam.** There is no App ID or store page yet, so the badges are off.
    When there is one, add it to `storeLinks` in
-   `src/games/once-upon-a-doodle/meta.ts`, and update `status` and
-   `statusLabel` there.
+   `src/games/once-upon-a-doodle/meta.ts`.
 4. **Social profiles.** None are verified, so none are shown. Add real ones to
    `studio.socials` in `src/studio/studio.ts`.
 5. **Publishing.** Done: the branch was pushed, merged into `main` and

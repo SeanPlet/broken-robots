@@ -109,12 +109,6 @@ export function validateCatalog(catalog: readonly GameMeta[] = gameCatalog) {
       if (link.kind === "buy" && game.status !== "released")
         problems.push(`${game.id}: a game that is not out cannot be sold`);
     }
-    if (game.status !== "released")
-      for (const platform of game.platforms)
-        if (platform.stage === "out-now")
-          problems.push(
-            `${game.id}: ${platform.id} says it is out, but the game is not`,
-          );
   }
   if (!publicGames(catalog).length)
     problems.push("The site needs at least one public game.");

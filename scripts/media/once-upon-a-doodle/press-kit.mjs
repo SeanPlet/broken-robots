@@ -150,12 +150,11 @@ add(
 
 Developer      Broken Robot Studios, an independent studio of one developer
                in South Africa
-Status         In development. No release date or price announced.
-Platform       Steam, for Windows 10 and 11 (64-bit). Tablets (Google Play and
-               Huawei AppGallery) are being explored, not promised.
+Platforms      Steam, for Windows 10 and 11 (64-bit). Google Play and Huawei
+               AppGallery, for tablets.
 Business       One price, paid once. No ads, subscriptions, energy timers or
                purchases inside the game.
-Controls       Mouse and keyboard
+Controls       Mouse and keyboard on PC, a finger or a pen on a tablet
 Players        Single player
 Languages      ${wrap(`${languages.length}: ${languages.map((language) => language.english.replaceAll(" ", "\u00a0")).join(", ")}`, 15)}
 Online         No account, no internet connection, no ads
@@ -180,7 +179,7 @@ FEATURES
 - ${t.endings} endings to find
 - Crayons in 16 colours, three sizes, paint, an eraser and as much undo as
   you like
-- Recognises drawings on your own computer; nobody is ever told their
+- Recognises drawings on your own device; nobody is ever told their
   drawing is wrong
 - Every finished night stays on the shelf as a storybook to watch again, or
   to share as a picture or a little storybook file

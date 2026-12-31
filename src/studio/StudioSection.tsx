@@ -57,9 +57,8 @@ export function StudioSection({
           <div className="studio-community" id="community">
             <h2>Come and hang out</h2>
             <p>
-              The Discord is the best place to follow the games while
-              they&rsquo;re being made. You can see what&rsquo;s new, share your
-              drawings and dogs, and suggest things you&rsquo;d like to see.
+              Come and talk about the games, share your drawings and dogs, and
+              suggest things you&rsquo;d like to see next.
             </p>
             <div className="studio-contact-actions">
               <DiscordLink className="site-button site-button-primary" />

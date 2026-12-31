@@ -3,7 +3,8 @@
 .doodle-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 34rem);
+  /* The words keep clear of the child's face on a small laptop or a tablet. */
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 52vw - 10rem, 34rem);
   align-items: center;
   min-height: max(38rem, min(100svh, 56.25vw + 2rem));
   padding: calc(var(--site-nav-height) + 2rem) var(--site-gutter) 5rem;
@@ -95,33 +96,41 @@
 }
 
 .doodle-hero-actions {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
-  width: min(22rem, 100%);
+  width: 100%;
   margin-top: 0.5rem;
 }
 
 .doodle-hero-actions .doodle-button {
-  width: 100%;
+  flex: 1 1 auto;
+  white-space: nowrap;
 }
 
-.doodle-hero-status {
-  display: inline-flex;
-  align-items: center;
+.doodle-hero .doodle-hero-where {
+  margin-top: 0.25rem;
+  font-family: var(--doodle-text);
+  font-size: 1.1rem;
+  font-weight: 850;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.doodle-hero .platform-badges {
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  background: rgb(27 32 53 / 0.7);
-  font-weight: 800;
-  font-size: 0.95rem;
 }
 
-.doodle-hero-status-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--doodle-focus);
-  box-shadow: 0 0 10px var(--doodle-focus);
+.doodle-hero .platform-badge {
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem 0.5rem 0.65rem;
+  font-size: 0.97rem;
+  background: rgb(27 32 53 / 0.75);
+  text-align: left;
+}
+
+.doodle-hero .platform-badge > .brand-icon {
+  color: var(--doodle-honey);
 }
 
 /* Tall and narrow screens: the room on top, the title below it. */

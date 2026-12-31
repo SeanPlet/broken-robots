@@ -32,19 +32,19 @@ const lamps: {
     id: "red",
     art: lampRed,
     at: [312, 326, 134],
-    says: "Careful, that one’s cracked. Red means a game is only planned.",
+    says: "Careful, that one’s cracked.",
   },
   {
     id: "amber",
     art: lampAmber,
     at: [352, 420, 130],
-    says: "Amber means a game is still being made. Scroll down to see them.",
+    says: "Nearly! Try the green one.",
   },
   {
     id: "green",
     art: lampGreen,
     at: [384, 520, 126],
-    says: "Green means it’s out and you can play it. Not yet, sorry!",
+    says: "Green means go! The games are just below.",
   },
 ];
 

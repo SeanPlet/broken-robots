@@ -11,7 +11,7 @@ export function SystemRequirements({
   note,
 }: {
   requirements: readonly Requirement[];
-  note: ReactNode;
+  note?: ReactNode;
 }) {
   return (
     <div className="requirements">
@@ -23,7 +23,7 @@ export function SystemRequirements({
           </div>
         ))}
       </dl>
-      <p className="requirements-note">{note}</p>
+      {note && <p className="requirements-note">{note}</p>}
     </div>
   );
 }

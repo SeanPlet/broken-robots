@@ -167,18 +167,6 @@ export const places: readonly Place[] = [
   },
 ];
 
-/** docs and scripts/core/fetch_text.gd; the translations are still being checked. */
-export const languages = [
-  "English",
-  "German",
-  "Spanish",
-  "French",
-  "Brazilian Portuguese",
-  "Japanese",
-  "Korean",
-  "Simplified Chinese",
-] as const;
-
 /** As the game writes distances ("Fetch 1,000 metres"), kept on one line. */
 export const metres = (value: number) =>
   `${value.toLocaleString("en-US")}\u00a0m`;

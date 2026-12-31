@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PageNavLink } from "../../app/page-module.ts";
 import { GameCard } from "../../components/GameCard.tsx";
 import { Reveal } from "../../components/Reveal.tsx";
-import { StatusLight } from "../../components/StatusLight.tsx";
+
 import { publicGames } from "../../games/catalog.ts";
 import dogRunning from "../assets/art/dog-run-a.webp";
 import lampAmber from "../assets/art/lamp-yellow.webp";
@@ -34,20 +34,7 @@ function Games() {
   return (
     <section id="games" className="home-games" aria-labelledby="games-heading">
       <div className="home-inner">
-        <header className="home-games-heading">
-          <h2 id="games-heading">The games</h2>
-          <ul className="home-legend" aria-label="What the lights mean">
-            <li>
-              <StatusLight lamp="red">Planned or being explored</StatusLight>
-            </li>
-            <li>
-              <StatusLight lamp="amber">Being made</StatusLight>
-            </li>
-            <li>
-              <StatusLight lamp="green">Out now</StatusLight>
-            </li>
-          </ul>
-        </header>
+        <h2 id="games-heading">The games</h2>
         <div className="home-cards">
           {publicGames().map((game, index) => (
             <Reveal key={game.id} delay={index * 120}>
@@ -94,7 +81,7 @@ const beats = [
     lamp: "green",
     art: lampGreen,
     title: "They come out when they’re ready",
-    text: "You’ll only see a release date here once it’s certain, and nothing goes on sale before you can play it.",
+    text: "There’s no deadline to hit, so a game only comes out once it’s finished.",
   },
 ] as const;
 

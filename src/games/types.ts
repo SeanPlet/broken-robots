@@ -14,22 +14,11 @@ export type TransitionId = "storybook-page-turn" | "fetch" | "fade";
 
 export type PlatformId = "steam" | "google-play" | "huawei-appgallery";
 
-/**
- * How far a release on one platform has come. It decides which lamp of the
- * site's little traffic light is lit: red for "exploring" and "planned",
- * amber for "in-development" and "coming-soon", green only for "out-now".
- */
-export type PlatformStage =
-  "exploring" | "planned" | "in-development" | "coming-soon" | "out-now";
-
-/** One platform a game is meant for, and how sure that is today. */
-export interface PlatformPlan {
+/** One store a game is on. */
+export interface GamePlatform {
   id: PlatformId;
-  stage: PlatformStage;
   /** What it runs on there, e.g. "Windows PC" or "Android tablets". */
   device: string;
-  /** Said beside the badge where there is room for it. */
-  note?: string;
 }
 
 /** A moving picture and its still, below the site root. */
@@ -87,13 +76,13 @@ export interface GameMeta {
   /** Route below the site base, with a trailing slash, e.g. "once-upon-a-doodle/". */
   route: string;
   status: GameStatus;
-  /** Visible wording for the status, e.g. "In development". */
+  /** Visible wording for the status, e.g. "Out now". */
   statusLabel: string;
   visibility: GameVisibility;
   tagline: string;
   summary: string;
-  /** Where it is meant to be released, the main platform first. */
-  platforms: PlatformPlan[];
+  /** Where it is sold, the main store first. */
+  platforms: GamePlatform[];
   storeLinks: StoreLink[];
   /** What the game does with a player's information, for the privacy page. */
   privacy: string;

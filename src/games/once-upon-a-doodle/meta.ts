@@ -7,36 +7,21 @@ export const onceUponADoodle = {
   id: "once-upon-a-doodle",
   name: "Once Upon a Doodle",
   route: "once-upon-a-doodle/",
-  status: "in-development",
-  statusLabel: "In development",
+  status: "released",
+  statusLabel: "Out now",
   visibility: "public",
   tagline: "Every drawing tells a different story.",
   summary:
     "A dad reads his child a bedtime story, but the pictures are missing. Draw them yourself, and the book uses exactly what you drew.",
   platforms: [
-    {
-      id: "steam",
-      stage: "in-development",
-      device: "Windows PC",
-      note: "Where it comes out first. Draw with a mouse.",
-    },
-    {
-      id: "google-play",
-      stage: "exploring",
-      device: "Android tablets",
-      note: "Drawing with a finger or a pen has to feel right first.",
-    },
-    {
-      id: "huawei-appgallery",
-      stage: "exploring",
-      device: "Huawei tablets",
-      note: "The same question, on Huawei’s own tablets.",
-    },
+    { id: "steam", device: "Windows PC" },
+    { id: "google-play", device: "Android tablets" },
+    { id: "huawei-appgallery", device: "Huawei tablets" },
   ],
-  // The game has no Steam App ID yet, so there is no store page to link to.
+  // One for each store page. Until its link is here, a store's badge is off.
   storeLinks: [],
   privacy:
-    "The version being made for Steam needs no account and makes no connection of its own. Drawings and storybooks stay on your computer, and nothing is shared unless you save a file and send it to somebody yourself.",
+    "The game needs no account and makes no connection of its own. Drawings and storybooks stay on your own computer or tablet, and nothing is shared unless you save a file and send it to somebody yourself.",
   thumbnail: "games/once-upon-a-doodle/thumbnail.webp",
   card: {
     poster: "games/once-upon-a-doodle/card-poster.webp",
@@ -74,7 +59,7 @@ export const onceUponADoodle = {
   seo: {
     title: "Once Upon a Doodle | A bedtime story you draw yourself",
     description:
-      "A dad reads a bedtime story, but the pictures are missing. Draw them yourself and the book uses exactly what you drew. A cozy storytelling game in development for Steam.",
+      "A dad reads a bedtime story, but the pictures are missing. Draw them yourself and the book uses exactly what you drew. A cozy storytelling game for PC and tablets.",
     image: {
       path: "games/once-upon-a-doodle/share.jpg",
       width: 1200,
@@ -83,7 +68,7 @@ export const onceUponADoodle = {
       type: "image/jpeg",
     },
     genre: ["Casual", "Drawing", "Storytelling", "Cozy"],
-    gamePlatform: ["Windows PC"],
+    gamePlatform: ["Windows PC", "Android"],
     playMode: "SinglePlayer",
     applicationCategory: "Game",
     inLanguage: locale.languages.map((language) => language.code),

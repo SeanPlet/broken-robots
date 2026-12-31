@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { useMotion } from "../../../platform/motion.tsx";
-import { Link } from "../../../platform/router.tsx";
+
 import { LiveDog, placeInYard, type Watch } from "../LiveDog.tsx";
 import { goFetch as game } from "../meta.ts";
 import ball from "../assets/icons/toy-tennis-ball.webp";
@@ -59,12 +59,8 @@ export function Hero() {
         <div className="gf-hero-panel gf-panel">
           <p className="gf-hero-tagline">{game.tagline}</p>
           <p>Throw the ball and run after it with your dog.</p>
-          <h2 className="gf-hero-where">Coming to PC, phones and tablets</h2>
+          <h2 className="gf-hero-where">Get it for PC, phones and tablets</h2>
           <PlatformBadges platforms={game.platforms} links={game.storeLinks} />
-          <p className="gf-hero-when">
-            There&rsquo;s no release date yet.{" "}
-            <Link to="#get">See what&rsquo;s planned</Link>
-          </p>
         </div>
       </div>
     </section>

@@ -2,36 +2,26 @@ import { DiscordLink } from "../../../components/DiscordLink.tsx";
 import { Faq, type Question } from "../../../components/Faq.tsx";
 import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { SystemRequirements } from "../../../components/SystemRequirements.tsx";
-import { languages } from "../data/facts.ts";
+import { LanguageList } from "../../../components/LanguageList.tsx";
+import { languages } from "../data/languages.ts";
 import { goFetch as game } from "../meta.ts";
 import { Heading, Hill } from "../kit.tsx";
 import "./get-the-game.css";
 
 const questions: Question[] = [
   {
-    question: "When is it out?",
-    answer: (
-      <p>
-        There&rsquo;s no date yet. All eight areas are in the game, and
-        it&rsquo;s now being tested and polished. News will go up on the Discord
-        first.
-      </p>
-    ),
-  },
-  {
-    question: "What will it cost, and are there ads?",
+    question: "What does it cost, and are there ads?",
     answer: (
       <>
         <p>
-          The Steam price hasn&rsquo;t been decided yet. The Steam version
-          won&rsquo;t have ads or anything to buy inside the game.
+          On Steam you pay once. There are no ads, and nothing to buy inside the
+          game.
         </p>
         <p>
-          On phones and tablets the plan is to make it free to play. You&rsquo;d
-          only see a video ad if you chose to watch one, and you could pay once
-          to remove them. Anything else for sale would only change how things
-          look, so you couldn&rsquo;t pay to throw further. None of this is in
-          the game yet.
+          On phones and tablets it&rsquo;s free to play. You only see a video ad
+          if you choose to watch one, and you can pay once to remove them.
+          Anything else for sale only changes how things look, so you
+          can&rsquo;t pay to throw further.
         </p>
       </>
     ),
@@ -48,35 +38,25 @@ const questions: Question[] = [
     ),
   },
   {
-    question: "What will it run on?",
+    question: "What does it run on?",
     answer: (
       <SystemRequirements
         requirements={[
-          { part: "System", needs: "Windows 10 or 11, 64-bit" },
-          { part: "Graphics", needs: "OpenGL 3.3 or newer" },
+          {
+            part: "System",
+            needs:
+              "Windows 10 or 11 (64-bit), Android phones and tablets, or Huawei phones and tablets",
+          },
+          { part: "Graphics", needs: "OpenGL 3.3 or newer on PC" },
           { part: "Controls", needs: "Keyboard, mouse, controller or touch" },
           { part: "Internet", needs: "Not needed to play" },
         ]}
-        note="Memory and disk space will be added once they&rsquo;ve been measured on real computers. Phone and tablet requirements will follow."
       />
-    ),
-  },
-  {
-    question: "Which languages will it be in?",
-    answer: (
-      <p>
-        English first. {languages.slice(1, -1).join(", ")} and{" "}
-        {languages.at(-1)} are already translated, but still need to be checked
-        by people who speak them.
-      </p>
     ),
   },
 ];
 
-/**
- * Where the game is going, said honestly: Steam first and complete, phones
- * planned. Store links appear on the badges once they are in meta.ts.
- */
+/** The stores the game is on, its languages, and what people ask first. */
 export function GetTheGame() {
   return (
     <section
@@ -87,9 +67,9 @@ export function GetTheGame() {
     >
       <Hill flip />
       <div className="gf-inner">
-        <Heading id="get-heading" title="Where to get it">
-          Go Fetch! is still in development, so there&rsquo;s no store page yet.
-          A link will be added here as soon as there is one.
+        <Heading id="get-heading" title="Get the game">
+          Go Fetch! is on Steam for PC, and on Google Play and Huawei AppGallery
+          for phones and tablets.
         </Heading>
 
         <PlatformBadges
@@ -98,9 +78,12 @@ export function GetTheGame() {
           detailed
         />
         <div className="gf-actions gf-get-actions">
-          <DiscordLink className="gf-button">
-            Get updates on Discord
-          </DiscordLink>
+          <DiscordLink className="gf-button">Join the Discord</DiscordLink>
+        </div>
+
+        <div className="gf-languages gf-panel">
+          <h3>Play in {languages.length} languages</h3>
+          <LanguageList languages={languages} />
         </div>
 
         <h3>Questions</h3>

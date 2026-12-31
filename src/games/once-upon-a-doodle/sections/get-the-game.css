@@ -17,25 +17,12 @@
   margin-bottom: 1rem;
 }
 
-/* Room for what the email link says, so the card never changes size. */
-.get-note {
-  min-height: 1.6em;
-  margin: 0;
-  font-weight: 700;
-}
-
 .get-moon {
   position: absolute;
   top: -3rem;
   right: -1.5rem;
   width: 8rem;
   pointer-events: none;
-}
-
-.get-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 .get-facts {
@@ -67,52 +54,13 @@
   }
 }
 
-/* The languages, as the game's picker shows them: a crayon flag (or, for a
-   language that is not one country's, a badge with one of its letters, in
-   cream at 52% of the flag's height, as language_flag.gd letters it) and the
-   name written in that language. */
 .get-languages-count {
   margin: 0;
 }
 
-.get-languages-list {
-  display: grid;
+.get-languages .language-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem 1rem;
   margin: 0.55rem 0 0.15rem;
-  padding: 0;
-  list-style: none;
-}
-
-.get-languages-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  line-height: 1.25;
-}
-
-.get-flag {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.95rem;
-  height: 1.3rem;
-}
-
-.get-flag img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.get-flag span {
-  position: relative;
-  color: var(--doodle-cream);
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1;
 }
 
 /* Phones: the list takes the row's whole width, under its name. */
@@ -132,31 +80,19 @@
   color: var(--doodle-honey);
 }
 
-/* The platforms take the whole width, under the card and the facts. */
-.get-platforms {
-  grid-column: 1 / -1;
-}
-
-.get-platforms h3 {
+.get-card .platform-badges {
+  justify-self: stretch;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
   margin-bottom: 1rem;
-  font-size: 1.5rem;
 }
 
-.get-platforms .platform-badge {
+.get-card .platform-badge {
+  align-items: center;
+  padding: 0.7rem 1rem;
   background: rgb(38 49 73 / 0.75);
 }
 
-.get-platforms .platform-badge > .brand-icon {
+.get-card .platform-badge > .brand-icon {
   color: var(--doodle-honey);
-}
-
-@media (max-width: 30rem) {
-  .get-links {
-    justify-self: stretch;
-  }
-
-  .get-links .doodle-button {
-    width: 100%;
-    padding-inline: 0.5rem;
-  }
 }

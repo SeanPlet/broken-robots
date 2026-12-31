@@ -37,13 +37,18 @@ test.describe("the page", () => {
     await expect(page.locator("#contact")).toContainText(
       "hello@brokenrobotstudio.co.za",
     );
-    await expect(
-      page.getByRole("link", { name: /steam|wishlist|buy/i }),
-    ).toHaveCount(0);
-    await expect(page.locator("#get")).toContainText("no store page yet");
-    await expect(page.locator("body")).not.toContainText(
-      /brickhold|fourward|coming soon/i,
-    );
+    for (const place of [".doodle-hero", "#get"]) {
+      const stores = page.locator(`${place} .platform-badge`);
+      await expect(stores).toHaveText([
+        /^Steam/,
+        /^Google Play/,
+        /^Huawei AppGallery/,
+      ]);
+      // Switched off until each has an address to go to.
+      for (const store of await stores.all())
+        await expect(store).toBeDisabled();
+    }
+    await expect(page.locator("body")).not.toContainText(/brickhold|fourward/i);
     expect(errors).toEqual([]);
   });
 
@@ -51,7 +56,7 @@ test.describe("the page", () => {
     page,
   }) => {
     await page.goto(path);
-    const languages = page.locator(".get-languages-list li");
+    const languages = page.locator("#get .language-list li");
     await expect(languages).toHaveCount(18);
     await expect(page.locator(".get-languages-count")).toHaveText("18");
     await expect(languages.first()).toHaveText("English");
@@ -65,7 +70,7 @@ test.describe("the page", () => {
     await expect
       .poll(() =>
         page
-          .locator(".get-flag img")
+          .locator(".language-flag img")
           .evaluateAll(
             (flags) =>
               flags.filter((flag) => (flag as HTMLImageElement).naturalWidth)
@@ -377,23 +382,12 @@ test.describe("things to try", () => {
     await expect(third).toBeFocused();
   });
 
-  test("says what it will cost and where it might go, without promising", async ({
-    page,
-  }) => {
-    const get = page.locator("#get");
-    await expect(get.locator(".platform-badge")).toHaveCount(3);
-    await expect(get.locator(".platform-badge").first()).toContainText(
-      /Steam.*In development/s,
-    );
-    for (const store of ["Google Play", "Huawei AppGallery"])
-      await expect(
-        get.locator(".platform-badge", { hasText: store }),
-      ).toContainText("Being explored");
-    const cost = page.locator(".faq-item", { hasText: "What will it cost?" });
+  test("says what it costs", async ({ page }) => {
+    const cost = page.locator(".faq-item", { hasText: "What does it cost?" });
     await expect(cost).not.toHaveAttribute("open");
     await cost.locator("summary").click();
     await expect(cost).toContainText("One price, paid once");
-    // No price until it is decided, and nothing about Apple's platforms.
+    // No figure until it is decided, and nothing about Apple's platforms.
     await expect(page.locator("body")).not.toContainText(
       /R\s?\d+[.,]\d\d|\biOS\b|App Store|iPad|iPhone/,
     );
@@ -474,25 +468,17 @@ test.describe("writing to the studio", () => {
     await page.goto(path);
   });
 
-  test("both email buttons write to the studio, and copy the address when no email app opens", async ({
+  test("the email button writes to the studio, and copies the address when no email app opens", async ({
     page,
   }) => {
     const send = page.getByRole("link", { name: "Send an email" });
-    const ask = page.getByRole("link", { name: "Ask to hear when it’s out" });
     await expect(send).toHaveAttribute("href", `mailto:${address}`);
-    await expect(ask).toHaveAttribute(
-      "href",
-      new RegExp(`^mailto:${address.replace(/\./g, "\\.")}\\?subject=`),
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await send.click();
+    await expect(page.locator(".studio-contact-status")).toHaveText(
+      "No email app? Address copied.",
     );
-    for (const [link, note] of [
-      [send, page.locator(".studio-contact-status")],
-      [ask, page.locator(".get-note")],
-    ] as const) {
-      await page.evaluate(() => navigator.clipboard.writeText(""));
-      await link.click();
-      await expect(note).toHaveText("No email app? Address copied.");
-      expect(await clipboard(page)).toBe(address);
-    }
+    expect(await clipboard(page)).toBe(address);
     await expect(page.locator(".studio-contact-actions button")).toHaveText(
       "Copied",
     );

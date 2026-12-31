@@ -3,7 +3,7 @@ import { isMobile, watchErrors } from "./support/page.ts";
 
 const path = "/go-fetch/";
 
-test("tells the whole game, honestly", async ({ page }) => {
+test("tells the whole game, as one you can play", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(path);
   await expect(page).toHaveTitle(/^Go Fetch!/);
@@ -31,13 +31,6 @@ test("tells the whole game, honestly", async ({ page }) => {
   await expect(page.locator("#achievements").getByRole("listitem")).toHaveCount(
     19,
   );
-  await expect(page.locator("#get")).toContainText("no store page yet");
-  await expect(page.locator("#achievements")).toContainText(
-    "Steam achievements and Steam Cloud saves are planned",
-  );
-  await expect(
-    page.getByRole("link", { name: /steam|wishlist|buy|google play|huawei/i }),
-  ).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(
     /anzu|\biOS\b|App Store|brickhold|fourward|—/i,
   );
@@ -48,19 +41,39 @@ test("says where to get it before anything else", async ({ page }) => {
   await page.goto(path);
   const stores = page.locator(".gf-hero .platform-badges > li");
   await expect(stores).toHaveText([
-    /Steam.*In development/,
-    /Google Play.*Planned/,
-    /Huawei AppGallery.*Planned/,
+    "Steam",
+    "Google Play",
+    "Huawei AppGallery",
   ]);
-  // Seen without scrolling, and honest about there being no date.
-  for (const store of await stores.all())
+  // Seen without scrolling, and switched off until there is an address.
+  for (const store of await stores.all()) {
     await expect(store).toBeInViewport({ ratio: 1 });
-  await expect(page.locator(".gf-hero")).toContainText("no release date yet");
+    await expect(store.getByRole("link")).toBeDisabled();
+  }
   await expect(
     page.locator(".gf-hero").getByRole("link", { name: /discord/i }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "See what’s planned" }).click();
-  await expect(page.locator("#get-heading")).toBeInViewport();
+});
+
+test("shows its languages, each by its flag and in its own words", async ({
+  page,
+}) => {
+  await page.goto(path);
+  const languages = page.locator("#get .language-list li");
+  await expect(languages).toHaveCount(8);
+  await expect(languages.locator('[lang="ko"]')).toHaveText("한국어");
+  await languages.first().scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      languages
+        .locator("img")
+        .evaluateAll(
+          (flags) =>
+            flags.filter((flag) => (flag as HTMLImageElement).naturalWidth)
+              .length,
+        ),
+    )
+    .toBe(8);
 });
 
 test("stays a page you can read in one sitting", async ({ page }) => {

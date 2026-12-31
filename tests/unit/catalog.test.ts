@@ -8,7 +8,7 @@ import {
   resolvePage,
   validateCatalog,
 } from "../../src/games/catalog.ts";
-import { stageLamps, stageLabels } from "../../src/games/platforms.ts";
+import { statusLamps } from "../../src/games/platforms.ts";
 import { publicGameData } from "../../src/games/public-data.ts";
 import type { GameMeta } from "../../src/games/types.ts";
 
@@ -58,13 +58,12 @@ describe("the game catalogue", () => {
   });
 
   it("lights green only for what can be played now", () => {
-    for (const [stage, lamp] of Object.entries(stageLamps))
-      assert.equal(lamp === "green", stage === "out-now", stage);
-    assert.equal(stageLabels["out-now"], "Out now");
-    for (const entry of gameCatalog)
-      if (entry.status !== "released")
-        for (const platform of entry.platforms)
-          assert.notEqual(stageLamps[platform.stage], "green", entry.id);
+    for (const [status, lamp] of Object.entries(statusLamps))
+      assert.equal(
+        lamp === "green",
+        ["demo-available", "released"].includes(status),
+        status,
+      );
   });
 });
 
@@ -167,10 +166,11 @@ describe("validateCatalog", () => {
     );
   });
 
-  it("does not let a game be sold, or called out, before it is", () => {
+  it("does not let a game be sold before it is out", () => {
     finds(
       [
         game({
+          status: "in-development",
           storeLinks: [
             {
               store: "steam",
@@ -182,14 +182,6 @@ describe("validateCatalog", () => {
         }),
       ],
       "cannot be sold",
-    );
-    finds(
-      [
-        game({
-          platforms: [{ id: "steam", stage: "out-now", device: "Windows PC" }],
-        }),
-      ],
-      "but the game is not",
     );
   });
 

@@ -73,15 +73,15 @@ add(
 
 Developer      Broken Robot Studios, an independent studio of one developer
                in South Africa
-Status         In development. No release date or price announced.
-Platforms      Steam (Windows PC) is in development. Google Play and Huawei
-               AppGallery are planned.
-Business       On Steam: no ads and nothing to buy inside the game. On phones
-               and tablets the plan is to make it free to play, with optional
-               video ads and cosmetic purchases. None of this is in the game
-               yet.
+Platforms      Steam (Windows PC), Google Play and Huawei AppGallery (phones and
+               tablets)
+Business       On Steam you pay once: no ads and nothing to buy inside the
+               game. On phones and tablets it's free to play, with optional
+               video ads and cosmetic purchases.
 Controls       Keyboard, mouse, controller or touch
 Players        Single player
+Languages      8: English, German, Spanish, French, Portuguese (Brazil), Simplified
+               Chinese, Japanese and Korean
 Online         No account and no internet connection needed to play
 Website        https://brokenrobotstudio.co.za/go-fetch/
 Community      https://discord.gg/Djedac2bMb
@@ -99,7 +99,7 @@ Each dog has five hearts to fill, and learns a new trick with every heart.
 They won't get hungry or sad if you stop playing for a while, and you never
 lose any friendship.
 
-IN THE GAME TODAY
+IN THE GAME
 - ${facts.dogs.length} dogs: golden retriever, corgi, dachshund, cocker spaniel, border collie
   and husky
 - 8 places along one road of ${metres(facts.goal)}, then Endless Fetch up to ${metres(facts.endless)}
@@ -110,10 +110,6 @@ IN THE GAME TODAY
 - ${facts.achievements.length} achievements in the game's own list
 - Relaxed Fetch (steers, jumps and uses Zoomies for you), larger text, reduced
   motion and controls you can change
-
-PLANNED, NOT IN THE GAME YET
-- Steam achievements and Steam Cloud saves
-- The Google Play and Huawei AppGallery versions
 
 IN THIS KIT
 - Logo (PNG, transparent) and app icon

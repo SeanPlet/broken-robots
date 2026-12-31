@@ -55,11 +55,6 @@ html[data-game="go-fetch"] .gf-achievements :focus-visible {
   transform: rotateY(360deg);
 }
 
-.gf-achievements-note {
-  max-width: 46rem;
-  margin-top: 1.25rem;
-}
-
 @media (max-width: 40rem) {
   .gf-badges li {
     width: 10.5rem;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { Link } from "../../../platform/router.tsx";
 import { prefersSavedData, useMotion } from "../../../platform/motion.tsx";
 import { studio } from "../../../studio/studio.ts";
@@ -123,6 +124,8 @@ export function Hero() {
         </h1>
         <p className="doodle-hero-tagline">{game.tagline}</p>
         <p className="doodle-hero-summary">{game.summary}</p>
+        <h2 className="doodle-hero-where">Get it for PC and tablets</h2>
+        <PlatformBadges platforms={game.platforms} links={game.storeLinks} />
         <div className="doodle-hero-actions">
           <Link className="doodle-button" data-kind="leaf" to="#story">
             <Icon name="play" />
@@ -132,10 +135,6 @@ export function Hero() {
             Try a doodle
           </Link>
         </div>
-        <p className="doodle-hero-status">
-          <span className="doodle-hero-status-dot" aria-hidden="true" />
-          {game.statusLabel} for Steam
-        </p>
       </div>
     </section>
   );

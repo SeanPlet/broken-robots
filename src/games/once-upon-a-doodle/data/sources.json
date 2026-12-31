@@ -245,71 +245,71 @@
   ],
   [
     "content/assets/ui/flag_en.png",
-    "src/games/once-upon-a-doodle/assets/flags/en.webp"
+    "src/components/flags/en.webp"
   ],
   [
     "content/assets/ui/flag_badge_red.png",
-    "src/games/once-upon-a-doodle/assets/flags/badge_red.webp"
+    "src/components/flags/badge_red.webp"
   ],
   [
     "content/assets/ui/flag_es_es.png",
-    "src/games/once-upon-a-doodle/assets/flags/es_es.webp"
+    "src/components/flags/es_es.webp"
   ],
   [
     "content/assets/ui/flag_es_419.png",
-    "src/games/once-upon-a-doodle/assets/flags/es_419.webp"
+    "src/components/flags/es_419.webp"
   ],
   [
     "content/assets/ui/flag_pt_br.png",
-    "src/games/once-upon-a-doodle/assets/flags/pt_br.webp"
+    "src/components/flags/pt_br.webp"
   ],
   [
     "content/assets/ui/flag_de.png",
-    "src/games/once-upon-a-doodle/assets/flags/de.webp"
+    "src/components/flags/de.webp"
   ],
   [
     "content/assets/ui/flag_fr.png",
-    "src/games/once-upon-a-doodle/assets/flags/fr.webp"
+    "src/components/flags/fr.webp"
   ],
   [
     "content/assets/ui/flag_ja.png",
-    "src/games/once-upon-a-doodle/assets/flags/ja.webp"
+    "src/components/flags/ja.webp"
   ],
   [
     "content/assets/ui/flag_ko.png",
-    "src/games/once-upon-a-doodle/assets/flags/ko.webp"
+    "src/components/flags/ko.webp"
   ],
   [
     "content/assets/ui/flag_ru.png",
-    "src/games/once-upon-a-doodle/assets/flags/ru.webp"
+    "src/components/flags/ru.webp"
   ],
   [
     "content/assets/ui/flag_pl.png",
-    "src/games/once-upon-a-doodle/assets/flags/pl.webp"
+    "src/components/flags/pl.webp"
   ],
   [
     "content/assets/ui/flag_tr.png",
-    "src/games/once-upon-a-doodle/assets/flags/tr.webp"
+    "src/components/flags/tr.webp"
   ],
   [
     "content/assets/ui/flag_it.png",
-    "src/games/once-upon-a-doodle/assets/flags/it.webp"
+    "src/components/flags/it.webp"
   ],
   [
     "content/assets/ui/flag_uk.png",
-    "src/games/once-upon-a-doodle/assets/flags/uk.webp"
+    "src/components/flags/uk.webp"
   ],
   [
     "content/assets/ui/flag_th.png",
-    "src/games/once-upon-a-doodle/assets/flags/th.webp"
+    "src/components/flags/th.webp"
   ],
   [
     "content/assets/ui/flag_nl.png",
-    "src/games/once-upon-a-doodle/assets/flags/nl.webp"
+    "src/components/flags/nl.webp"
   ],
   [
     "content/assets/ui/flag_badge_green.png",
-    "src/games/once-upon-a-doodle/assets/flags/badge_green.webp"
+    "src/components/flags/badge_green.webp"
   ],
   [
     "content/assets/achievements/first_drawing.png",

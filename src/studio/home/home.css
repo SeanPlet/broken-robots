@@ -194,14 +194,6 @@
   color: #fff3e4;
 }
 
-.home-games-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1.25rem 3rem;
-}
-
 .home-games h2,
 .home-story h2 {
   font-family: var(--site-font-display);
@@ -209,18 +201,6 @@
   font-weight: 400;
   line-height: 1.05;
   text-wrap: balance;
-}
-
-.home-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.home-legend .status-light-lamps {
-  background: #17120f;
 }
 
 /* Two across; a third game starts a new row by itself. */

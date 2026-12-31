@@ -4,9 +4,7 @@ import { expectSectionAtTop, isMobile, watchErrors } from "./support/page.ts";
 const discord = "https://discord.gg/Djedac2bMb";
 
 test.describe("the studio's home page", () => {
-  test("shows the studio, both games and how far along they are", async ({
-    page,
-  }) => {
+  test("shows the studio and both games, out now", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/");
     await expect(page).toHaveTitle("Broken Robot Studios");
@@ -20,12 +18,10 @@ test.describe("the studio's home page", () => {
       await expect(
         card.getByRole("heading", { level: 3, name }),
       ).toBeAttached();
-      await expect(card.locator(".status-light").first()).toHaveText(
-        "In development",
-      );
+      await expect(card.locator(".status-light").first()).toHaveText("Out now");
       await expect(card.locator(".platform-badge")).toHaveCount(3);
-      // Badges only become links when there is a store page.
-      await expect(card.locator("a.platform-badge")).toHaveCount(0);
+      // Badges only open something once there is a store page.
+      await expect(card.locator("a.platform-badge[href]")).toHaveCount(0);
     }
     for (const id of ["games", "story", "community", "contact"])
       await expect(page.locator(`#${id}`), id).toBeAttached();
@@ -34,11 +30,25 @@ test.describe("the studio's home page", () => {
     expect(await page.locator(`a[href="${discord}"]`).count()).toBeGreaterThan(
       2,
     );
-    // Only what has been announced, and nothing that sounds like it is out.
+    // Only what has been announced.
     await expect(page.locator("body")).not.toContainText(
-      /brickhold|fourward|buy now|\biOS\b|App Store/i,
+      /brickhold|fourward|\biOS\b|App Store/i,
     );
     expect(errors).toEqual([]);
+  });
+
+  test("nothing on the site sounds unfinished", async ({ page }) => {
+    for (const path of [
+      "/",
+      "/once-upon-a-doodle/",
+      "/go-fetch/",
+      "/privacy/",
+    ]) {
+      await page.goto(path);
+      expect(await page.locator("body").textContent(), path).not.toMatch(
+        /in development|being made|being explored|\bplanned\b|coming (soon|to)|release date|store page yet|isn’t out|when it’s out/i,
+      );
+    }
   });
 
   test("the robot's lights can be pressed, and it answers", async ({
@@ -48,7 +58,7 @@ test.describe("the studio's home page", () => {
     const says = page.locator(".home-robot-says");
     await expect(says).toContainText("pressing my lights");
     await page.getByRole("button", { name: "Press the green light" }).click();
-    await expect(says).toContainText("Not yet, sorry!");
+    await expect(says).toContainText("Green means go!");
     await expect(
       page.locator('.home-robot-lamp[data-lamp="red"]'),
     ).not.toHaveAttribute("data-lit");

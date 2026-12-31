@@ -54,12 +54,6 @@ export function Achievements() {
           ))}
         </ul>
       </DriftRow>
-      <div className="gf-inner">
-        <p className="gf-achievements-note">
-          These are all in the game already. Steam achievements and Steam Cloud
-          saves are planned for the Steam release.
-        </p>
-      </div>
     </section>
   );
 }

@@ -37,12 +37,11 @@ export const nightLength = "8 to 15 minutes";
 export const drawingsPerNight = books[0].drawings;
 
 export const facts = {
-  status: "In development",
   /** export_presets.cfg; docs/production/07_STORE_READINESS.md. */
-  platform: "Windows 10 and 11 (64-bit)",
+  platform: "Windows 10 and 11 (64-bit), Android tablets and Huawei tablets",
   /** Store readiness: controllers are not supported, drawing needs a pointer. */
-  input: "Mouse and keyboard",
-  /** The owner's plan, December 2026. The price itself is not decided. */
+  input: "Mouse and keyboard on PC, a finger or a pen on a tablet",
+  /** The owner's plan, December 2026. */
   price: "One price, paid once",
   players: "Single player",
   /** Store readiness: "The game itself makes no network connection". */

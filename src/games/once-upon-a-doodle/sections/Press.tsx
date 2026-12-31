@@ -71,14 +71,10 @@ export function Press() {
             </dd>
           </div>
           <div>
-            <dt>Status</dt>
-            <dd>{facts.status}; no release date or price announced</dd>
-          </div>
-          <div>
             <dt>Platform</dt>
             <dd>
-              Steam, for {facts.platform}; tablets are being explored, not
-              promised
+              Steam (Windows 10 and 11, 64-bit), Google Play and Huawei
+              AppGallery (tablets)
             </dd>
           </div>
           <div>

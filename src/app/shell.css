@@ -291,7 +291,8 @@ html[data-motion-paused] .transition-layer * {
   display: none;
 }
 
-@media (max-width: 62rem) {
+/* Where the longest menu (Once Upon a Doodle's) stops fitting on one line. */
+@media (max-width: 72rem) {
   .studio-nav-toggle {
     display: inline-flex;
     align-items: center;

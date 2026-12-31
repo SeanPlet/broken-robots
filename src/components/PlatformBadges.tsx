@@ -1,20 +1,19 @@
-import { platformNames, stageLabels, stageLamps } from "../games/platforms.ts";
-import type { PlatformPlan, StoreLink } from "../games/types.ts";
+import { platformNames } from "../games/platforms.ts";
+import type { GamePlatform, StoreLink } from "../games/types.ts";
 import { BrandIcon } from "./icons.tsx";
-import { StatusLight } from "./StatusLight.tsx";
 
 /**
- * Where a game is meant to be released, and how far each release has come.
- * A badge turns into a link only when there is a real store page behind it.
+ * The stores a game is on. A badge opens the game's page in that store; until
+ * its address is in the game's meta.ts, the badge is there but switched off.
  */
 export function PlatformBadges({
   platforms,
   links = [],
   detailed = false,
 }: {
-  platforms: readonly PlatformPlan[];
+  platforms: readonly GamePlatform[];
   links?: readonly StoreLink[];
-  /** Also says what it runs on, and the note about each release. */
+  /** Also says what it runs on. */
   detailed?: boolean;
 }) {
   return (
@@ -26,15 +25,7 @@ export function PlatformBadges({
             <BrandIcon name={platform.id} />
             <span className="platform-badge-words">
               <strong>{platformNames[platform.id]}</strong>
-              {detailed && (
-                <span className="platform-badge-device">{platform.device}</span>
-              )}
-              <StatusLight lamp={stageLamps[platform.stage]}>
-                {stageLabels[platform.stage]}
-              </StatusLight>
-              {detailed && platform.note && (
-                <span className="platform-badge-note">{platform.note}</span>
-              )}
+              {detailed && <span>{platform.device}</span>}
             </span>
           </>
         );
@@ -50,7 +41,9 @@ export function PlatformBadges({
                 {content}
               </a>
             ) : (
-              <span className="platform-badge">{content}</span>
+              <a className="platform-badge" role="link" aria-disabled="true">
+                {content}
+              </a>
             )}
           </li>
         );

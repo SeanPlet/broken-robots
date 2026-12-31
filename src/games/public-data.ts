@@ -27,7 +27,7 @@ export function publicGameData(site: URL | undefined) {
       platforms: game.platforms.map((platform) => ({
         id: platform.id,
         name: platformNames[platform.id],
-        stage: platform.stage,
+
         device: platform.device,
       })),
       storeLinks: game.storeLinks,

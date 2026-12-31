@@ -85,7 +85,7 @@ describe("Once Upon a Doodle facts", () => {
       assert.ok(language.name && language.english, language.code);
       statSync(
         new URL(
-          `../../src/games/once-upon-a-doodle/assets/flags/${language.flag}.webp`,
+          `../../src/components/flags/${language.flag}.webp`,
           import.meta.url,
         ),
       );

@@ -15,37 +15,24 @@ const questions: Question[] = [
     ),
   },
   {
-    question: "What will it cost?",
+    question: "What does it cost?",
     answer: (
       <p>
         {facts.price}. No ads, no subscription, no energy that runs out, and
-        nothing you have to buy later to finish a story. The price itself
-        hasn&rsquo;t been announced yet.
+        nothing you have to buy later to finish a story.
       </p>
     ),
   },
   {
-    question: "When is it out?",
-    answer: (
-      <p>
-        There is no date yet. It comes to Steam first, and the Discord will hear
-        about it before anywhere else.
-      </p>
-    ),
-  },
-  {
-    question: "Will it come to tablets or phones?",
+    question: "Can I play it on a tablet or a phone?",
     answer: (
       <>
         <p>
-          Tablets, hopefully. Android tablets through Google Play and
-          Huawei&rsquo;s through AppGallery are both being looked into, and they
-          will only happen if drawing with a finger or a pen feels as good as it
-          should.
+          On a tablet, yes. Get it from Google Play for an Android tablet or
+          from AppGallery for a Huawei one, and draw with your finger or a pen.
         </p>
         <p>
-          Phones are harder. The page you draw on would be very small, and the
-          drawing is the whole point.
+          It isn&rsquo;t on phones. The page you draw on would be very small.
         </p>
       </>
     ),
@@ -54,8 +41,8 @@ const questions: Question[] = [
     question: "Where do my drawings go?",
     answer: (
       <p>
-        Nowhere. The game recognises them on your own computer, needs no
-        account, and never goes online. {facts.sharing}
+        Nowhere. The game recognises them on your own computer or tablet, needs
+        no account, and never goes online. {facts.sharing}
       </p>
     ),
   },
@@ -70,13 +57,12 @@ const questions: Question[] = [
           { part: "Languages", needs: `${languages.length}` },
           { part: "Internet", needs: "Not needed" },
         ]}
-        note="Memory, graphics and disk space will be listed once they have been measured on real computers."
       />
     ),
   },
 ];
 
-/** What people ask before they buy a game, answered as things stand today. */
+/** What people ask before they buy a game, answered. */
 export function Questions() {
   return (
     <section

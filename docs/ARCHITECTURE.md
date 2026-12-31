@@ -108,9 +108,8 @@ It is plain data that Node can read (no React, no asset imports), shaped by
 - tagline and summary;
 - its card on the home page: a loop, one line, its colours, and somebody from
   the game who looks over the top;
-- each store it is heading for, how far along it is there (`exploring`,
-  `planned`, `in-development`, `coming-soon`, `out-now`) and on what device;
-- verified store links;
+- each store it is on, and for what device;
+- verified store links: until a store has one, its badge is shown switched off;
 - thumbnail, logo, favicon, first-screen fonts, press kit;
 - what it does with information, for the privacy page;
 - SEO and share image;
@@ -120,14 +119,12 @@ It is plain data that Node can read (no React, no asset imports), shaped by
 
 - ids and routes must be unique, well formed and not one of the studio's;
 - store links must use https;
-- a game that is not released cannot have a "buy" link or a platform that is
-  "out now";
+- a game that is not released cannot have a "buy" link;
 - there must be at least one public game.
 
-`src/games/platforms.ts` holds the words for each stage, and its light. In
-South Africa a traffic light is called a robot, so the site shows a game's
-state as one: red for planned or being explored, amber for being made, green
-only for something you can play now.
+`src/games/platforms.ts` holds the stores' names and the light of each status.
+In South Africa a traffic light is called a robot, so the site shows a game's
+status as one: green only for something you can play now.
 
 ### 2. Its experience
 
@@ -161,16 +158,18 @@ sketchpad paints with `sketch/fill.ts` (the game's paint bucket,
 `src/components/` holds what more than one game needs. Each is plain by
 itself and takes its look from the page's `--site-*` tokens:
 
-| Component                       | What it is                                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `GameCard`                      | A game on the home page, entirely from its `meta.ts`                                                                            |
-| `StatusLight`, `PlatformBadges` | Release status as a light; badges that become links when a store page exists                                                    |
-| `LoopVideo`                     | A silent loop that loads near the screen, plays on it, and stops for reduced motion                                             |
-| `MediaGallery`                  | Screenshots and films with a keyboard-friendly larger view; `shown` limits the grid, and an item can be labelled as concept art |
-| `DriftRow`                      | A row wider than the screen that drifts by itself, and can be swiped, dragged or moved with the arrow keys                      |
-| `Faq`, `SystemRequirements`     | A game's questions and what it runs on                                                                                          |
-| `Reveal`                        | Something that arrives as it scrolls into view                                                                                  |
-| `DiscordLink`                   | The one address of the community                                                                                                |
+| Component                   | What it is                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GameCard`                  | A game on the home page, entirely from its `meta.ts`                                                                            |
+| `StatusLight`               | A game's status as a light                                                                                                      |
+| `PlatformBadges`            | The stores a game is on: links once `storeLinks` has them, switched off until then                                              |
+| `LanguageList`              | A game's languages, each by its crayon flag (`flags/`) and in its own words                                                     |
+| `LoopVideo`                 | A silent loop that loads near the screen, plays on it, and stops for reduced motion                                             |
+| `MediaGallery`              | Screenshots and films with a keyboard-friendly larger view; `shown` limits the grid, and an item can be labelled as concept art |
+| `DriftRow`                  | A row wider than the screen that drifts by itself, and can be swiped, dragged or moved with the arrow keys                      |
+| `Faq`, `SystemRequirements` | A game's questions and what it runs on                                                                                          |
+| `Reveal`                    | Something that arrives as it scrolls into view                                                                                  |
+| `DiscordLink`               | The one address of the community                                                                                                |
 
 ### Adding a game
 
@@ -188,7 +187,8 @@ itself and takes its look from the page's `--site-*` tokens:
 4. Put files that need stable addresses (share card, logo, favicon, the card's
    loop) in `public/games/<id>/`. Everything else is imported, so it is
    fingerprinted and cached.
-5. Add store links only once they exist.
+5. Write the page as it should read on the day the game comes out, and add its
+   store links then. Nothing is deployed before that.
 6. Set `visibility: "public"`. The home page's card, the games menu, the
    footer, the privacy page, the sitemap, `games.json` and the structured data
    all pick it up.
