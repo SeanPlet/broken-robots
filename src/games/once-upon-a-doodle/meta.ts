@@ -53,7 +53,7 @@ export const onceUponADoodle = {
     label:
       "A green dragon is drawn in the storybook. It appears in the cave and breathes fire at the knight.",
     pitch:
-      "Dad reads the bedtime story, but the pictures are missing. Draw them, and the book uses exactly what you drew, even if it is a banana.",
+      "A dad is reading a bedtime story, but the pictures are missing. You draw them, and the book uses exactly what you drew, even if it’s a banana.",
     action: "Open the storybook",
     cutout: {
       src: "games/once-upon-a-doodle/cutout.webp",

@@ -167,6 +167,7 @@ itself and takes its look from the page's `--site-*` tokens:
 | `StatusLight`, `PlatformBadges` | Release status as a light; badges that become links when a store page exists                                                    |
 | `LoopVideo`                     | A silent loop that loads near the screen, plays on it, and stops for reduced motion                                             |
 | `MediaGallery`                  | Screenshots and films with a keyboard-friendly larger view; `shown` limits the grid, and an item can be labelled as concept art |
+| `DriftRow`                      | A row wider than the screen that drifts by itself, and can be swiped, dragged or moved with the arrow keys                      |
 | `Faq`, `SystemRequirements`     | A game's questions and what it runs on                                                                                          |
 | `Reveal`                        | Something that arrives as it scrolls into view                                                                                  |
 | `DiscordLink`                   | The one address of the community                                                                                                |
@@ -215,7 +216,8 @@ Components ask `useMotion().still` before playing anything:
 - the rooms' life (`room-life.tsx`: dust, sparks and glowing lights, after
   the game's `room_life.gd`) keeps its lights on but stops moving;
 - Go Fetch!'s dogs sit still, its ball is put away, and its road waits for a
-  place to be chosen instead of setting off by itself.
+  place to be chosen instead of setting off by itself. Its
+  achievements stay put, in a row to scroll.
 
 Pages use landmarks and a skip link, and every control can be used with the
 keyboard:

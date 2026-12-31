@@ -27,11 +27,11 @@ const pack = [
 
 const groups = [
   ["shop-hats", facts.looks.hats, "hats"],
-  ["shop-neck", facts.looks.neck, "things for the neck"],
+  ["shop-neck", facts.looks.neck, "neck accessories"],
   ["shop-outfits", facts.looks.outfits, "outfits"],
   ["icon-collar", facts.looks.collars, "collars"],
   ["icon-ball", facts.looks.balls, "ball colours"],
-  ["icon-home", facts.looks.home, "things for the yard"],
+  ["icon-home", facts.looks.home, "yard decorations"],
 ] as const;
 
 /** The pack, dressed up. Pressing a dog changes its clothes. */
@@ -46,9 +46,9 @@ export function Looks() {
     >
       <Hill flip />
       <div className="gf-inner">
-        <Heading id="looks-heading" title="Make it yours.">
-          A straw hat for the sun, a cape for no reason at all. Pick a dog to
-          change their clothes.
+        <Heading id="looks-heading" title="Make it yours">
+          Dress your dogs up in hats, capes, jumpers and scarves. Pick a dog to
+          see another outfit.
         </Heading>
         <ul className="gf-pack">
           {pack.map(([breed, first, other], index) => {
@@ -92,10 +92,10 @@ export function Looks() {
             ))}
           </ul>
           <p>
-            <Icon name="icon-tag" size={30} /> Looks cost gold tags, and gold
-            tags come from playing: finish an area, win a heart, catch the toy.
-            The yard can have a paddling pool, garden lights, or a golden statue
-            of a very good dog.
+            <Icon name="icon-tag" size={30} /> You buy these with gold tags,
+            which you earn by completing the goals in each area, filling hearts
+            and catching the toy. You can decorate the yard as well, with a
+            paddling pool, garden lights or a golden dog statue.
           </p>
         </div>
       </div>

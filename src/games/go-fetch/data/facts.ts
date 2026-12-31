@@ -32,7 +32,7 @@ const natures: Record<DogId, Omit<Dog, "id" | "name" | "metres">> = {
   "golden-retriever": {
     nature: "Affectionate and cheerful",
     about:
-      "Yours from the very first throw. Leans in for every pat and wags at nothing in particular.",
+      "Your first dog. Loves being patted and wags at pretty much everything.",
     treat: "cheese",
     spot: "Tummy",
     suggestion: "Sunny",
@@ -40,23 +40,21 @@ const natures: Record<DogId, Omit<Dog, "id" | "name" | "metres">> = {
   corgi: {
     nature: "Playful and cheeky",
     about:
-      "Short legs, enormous ears, big opinions. Spins on the spot when there is something to be excited about.",
+      "A small dog with very big ears. Spins on the spot when they get excited.",
     treat: "chicken",
     spot: "Back",
     suggestion: "Crumpet",
   },
   dachshund: {
     nature: "Curious, with a mind of their own",
-    about:
-      "Follows a good smell wherever it goes. Will come back when the smell runs out.",
+    about: "Will follow an interesting smell just about anywhere.",
     treat: "apple",
     spot: "Ears",
     suggestion: "Biltong",
   },
   "cocker-spaniel": {
     nature: "Gentle and expressive",
-    about:
-      "Tilts their head as if you had just said something very interesting. You had.",
+    about: "Tilts their head when you talk, as if they’re really listening.",
     treat: "carrot",
     spot: "Ears",
     suggestion: "Rusty",
@@ -64,7 +62,7 @@ const natures: Record<DogId, Omit<Dog, "id" | "name" | "metres">> = {
   "border-collie": {
     nature: "Alert and keen",
     about:
-      "Watches the ball. Watches you. Watches the ball again. Has been ready for some time.",
+      "Never takes their eyes off the ball, and is always ready for the next throw.",
     treat: "apple",
     spot: "Head",
     suggestion: "Domino",
@@ -72,7 +70,7 @@ const natures: Record<DogId, Omit<Dog, "id" | "name" | "metres">> = {
   husky: {
     nature: "Dramatic and talkative",
     about:
-      "Has a lot to say about everything, then yawns. Waits a long way down the road, and is worth it.",
+      "Has something to say about everything. You’ll need a very long throw to unlock this one.",
     treat: "chicken",
     spot: "Back",
     suggestion: "Koda",
@@ -103,7 +101,7 @@ export const places: readonly Place[] = [
     name: "Backyard",
     from: 0,
     to: 40,
-    about: "Your own gate, your own grass. The first throws land right here.",
+    about: "Your first few throws land here, just outside your house.",
     label: "A golden retriever runs out of the backyard gate after the ball.",
   },
   {
@@ -111,7 +109,7 @@ export const places: readonly Place[] = [
     name: "Dog Park",
     from: 40,
     to: 150,
-    about: "Bars to jump, hoops to fly through, and benches for the humans.",
+    about: "There are bars to jump over and hoops to run through.",
     label:
       "A golden retriever chases the ball through the dog park towards a striped bar.",
   },
@@ -120,7 +118,8 @@ export const places: readonly Place[] = [
     name: "Neighbourhood",
     from: 150,
     to: 350,
-    about: "Pastel houses, white fences, and a lime hoop for a free sprint.",
+    about:
+      "Run past colourful houses and white fences. Go through a lime hoop for a free sprint.",
     label: "A golden retriever runs past pastel houses and picket fences.",
   },
   {
@@ -128,8 +127,7 @@ export const places: readonly Place[] = [
     name: "Riverside",
     from: 350,
     to: 650,
-    about:
-      "Willows, a wooden bridge, and somebody else's picnic. Keep running.",
+    about: "Follow the river past willow trees, picnics and a wooden bridge.",
     label: "A cocker spaniel runs beside the river and its wooden bridge.",
   },
   {
@@ -137,7 +135,8 @@ export const places: readonly Place[] = [
     name: "Woodland",
     from: 650,
     to: 1000,
-    about: "Tall trees, toadstools and little bird houses. Cool in the shade.",
+    about:
+      "A shady path through tall trees, with toadstools and bird houses along the way.",
     label: "A border collie runs through the shade of tall trees.",
   },
   {
@@ -145,7 +144,7 @@ export const places: readonly Place[] = [
     name: "Countryside",
     from: 1000,
     to: 1500,
-    about: "Windmills, red barns, sunflowers. The sheep are not impressed.",
+    about: "Open farmland with windmills, red barns, sunflowers and sheep.",
     label: "A border collie runs past a windmill, red barns and sheep.",
   },
   {
@@ -153,7 +152,8 @@ export const places: readonly Place[] = [
     name: "Coast",
     from: 1500,
     to: 2200,
-    about: "Boards underfoot, sea on one side, beach huts on the other.",
+    about:
+      "Run along the boardwalk with the sea on one side and beach huts on the other.",
     label: "A husky runs along the boardwalk beside the sea and beach huts.",
   },
   {
@@ -161,7 +161,8 @@ export const places: readonly Place[] = [
     name: "Great Fetch Festival",
     from: 2200,
     to: 3000,
-    about: "Bunting, a big wheel, and a crowd of dogs who came to cheer.",
+    about:
+      "The big finish, with bunting, a Ferris wheel and a crowd of dogs cheering you on.",
     label: "A husky runs under festival bunting while other dogs cheer.",
   },
 ];

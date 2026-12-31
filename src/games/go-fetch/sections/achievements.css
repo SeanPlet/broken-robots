@@ -1,42 +1,53 @@
 html[data-game="go-fetch"] .gf-achievements :focus-visible {
   outline-color: var(--gf-gold);
+  outline-offset: -4px;
 }
 
-.gf-achievements {
-  padding-bottom: clamp(6rem, 11vw, 9rem);
+.gf-section.gf-achievements {
+  padding-inline: 0;
+  padding-bottom: clamp(5.5rem, 10vw, 8rem);
+}
+
+.gf-achievements > .gf-inner {
+  max-width: calc(var(--site-max) + 2 * var(--site-gutter));
+  padding: 0 var(--site-gutter);
+}
+
+/* From one side of the screen to the other. */
+.gf-badges-row {
+  margin-top: 1.75rem;
 }
 
 .gf-badges {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: 1.25rem 1.75rem;
-  margin-top: 2.25rem;
-  padding: 0;
+  display: flex;
+  margin: 0;
+  padding: 0.75rem 0 1rem;
   list-style: none;
 }
 
 .gf-badges li {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+  width: 13rem;
+  padding: 0 0.9rem;
   line-height: 1.35;
+  text-align: center;
 }
 
 .gf-badges strong {
   display: block;
+  margin-bottom: 0.15rem;
   font-size: 1.12rem;
 }
 
 .gf-badge {
   display: grid;
-  flex: none;
   place-content: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  border: 4px solid var(--gf-gold-lip);
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 0 auto 1rem;
+  border: 5px solid var(--gf-gold-lip);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, #fff6cf, var(--gf-gold) 62%);
-  box-shadow: 0 5px 0 rgb(0 0 0 / 0.22);
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.22);
   transition: transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
@@ -44,30 +55,19 @@ html[data-game="go-fetch"] .gf-achievements :focus-visible {
   transform: rotateY(360deg);
 }
 
-.gf-badges-more {
-  margin-top: 2rem;
-}
-
-.gf-badges-more > summary {
-  list-style: none;
-}
-
-.gf-badges-more > summary::-webkit-details-marker {
-  display: none;
-}
-
 .gf-achievements-note {
   max-width: 46rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 @media (max-width: 40rem) {
-  .gf-badges {
-    gap: 1rem;
+  .gf-badges li {
+    width: 10.5rem;
+    padding: 0 0.6rem;
   }
 
   .gf-badge {
-    width: 3.6rem;
-    height: 3.6rem;
+    width: 5.5rem;
+    height: 5.5rem;
   }
 }

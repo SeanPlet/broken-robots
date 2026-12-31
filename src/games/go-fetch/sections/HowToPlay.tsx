@@ -7,27 +7,27 @@ const steps = [
   {
     clip: "throw",
     title: "Throw your favourite toy",
-    text: "Let go in the green. The closer to the star, the further it flies.",
+    text: "Stop the marker in the green. The closer you are to the star, the further it goes.",
     label:
       "The golden retriever waits while the marker crosses the green, then runs after a perfect throw.",
   },
   {
     clip: "chase",
     title: "Watch your dog chase it",
-    text: "Steer, jump the bars, fly through the hoops, and pounce before the ball stops.",
+    text: "Steer your dog down the road, jump over the bars, and pounce before the ball stops rolling.",
     label:
       "The golden retriever runs through the dog park, collecting biscuits.",
   },
   {
     clip: "upgrade",
     title: "Earn biscuits and unlock upgrades",
-    text: "Longer throws, quicker paws, or a magnet that brings the treats to you.",
+    text: "Spend them on longer throws, a faster dog, or a magnet that pulls in treats.",
     label: "Biscuits are spent on longer throws and a higher top speed.",
   },
   {
     clip: "catch",
     title: "Beat your personal best and explore new environments",
-    text: "Every new best opens more of the road, and sometimes a new dog.",
+    text: "Get further than last time to reach new places and unlock new dogs.",
     label:
       "The dog catches the ball at 115 metres and comes home with a well earned pile of biscuits.",
   },
@@ -38,9 +38,9 @@ export function HowToPlay() {
     <section id="play" className="gf-section" aria-labelledby="play-heading">
       <Hill />
       <div className="gf-inner">
-        <Heading id="play-heading" title="One more throw, that’s all.">
-          The first runs are over in seconds. It is always very easy to have
-          another.
+        <Heading id="play-heading" title="How to play">
+          Early runs only take a few seconds. Upgrade your throw and your dog,
+          and you&rsquo;ll get further each time.
         </Heading>
         <ol className="gf-steps">
           {steps.map((step, index) => {

@@ -1,3 +1,4 @@
+import { DriftRow } from "../../../components/DriftRow.tsx";
 import { facts } from "../data/facts.ts";
 import { Heading, Hill, Icon } from "../kit.tsx";
 import "./achievements.css";
@@ -24,38 +25,6 @@ const icons: Record<string, string> = {
   favourites: "icon-stroke",
 };
 
-/** Shown straight away; the rest are one press away. */
-const favourites = [
-  "first-fetch",
-  "perfect-catch",
-  "all-breeds",
-  "best-friends",
-  "festival-champion",
-  "fetches-100",
-];
-const first = favourites.map((id) =>
-  facts.achievements.find((item) => item.id === id)!,
-);
-const rest = facts.achievements.filter((item) => !favourites.includes(item.id));
-
-function Badges({ items }: { items: typeof facts.achievements }) {
-  return (
-    <ul className="gf-badges">
-      {items.map((item) => (
-        <li key={item.id}>
-          <span className="gf-badge" aria-hidden="true">
-            <Icon name={icons[item.id]} size={40} />
-          </span>
-          <span>
-            <strong>{item.name}</strong>
-            {item.how}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** The game's achievements, as its own list names them. */
 export function Achievements() {
   return (
@@ -67,23 +36,28 @@ export function Achievements() {
     >
       <Hill />
       <div className="gf-inner">
-        <Heading
-          id="achievements-heading"
-          title={`${facts.achievements.length} reasons to say “good dog”.`}
-        >
-          Personal bests, new dogs, full hearts, and one for simply never
-          stopping.
+        <Heading id="achievements-heading" title="Achievements">
+          There are {facts.achievements.length} to earn, for things like
+          reaching new areas, unlocking every dog and filling all five hearts.
         </Heading>
-        <Badges items={first} />
-        <details className="gf-badges-more">
-          <summary className="gf-button">
-            <span>See the other {rest.length}</span>
-          </summary>
-          <Badges items={rest} />
-        </details>
+      </div>
+      <DriftRow label="All the achievements" className="gf-badges-row">
+        <ul className="gf-badges">
+          {facts.achievements.map((item) => (
+            <li key={item.id}>
+              <span className="gf-badge" aria-hidden="true">
+                <Icon name={icons[item.id]} size={56} />
+              </span>
+              <strong>{item.name}</strong>
+              {item.how}
+            </li>
+          ))}
+        </ul>
+      </DriftRow>
+      <div className="gf-inner">
         <p className="gf-achievements-note">
-          All {facts.achievements.length} are in the game now. Steam
-          achievements and Steam Cloud saves are planned for the Steam release.
+          These are all in the game already. Steam achievements and Steam Cloud
+          saves are planned for the Steam release.
         </p>
       </div>
     </section>

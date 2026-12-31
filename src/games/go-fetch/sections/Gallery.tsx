@@ -75,9 +75,8 @@ export function Gallery() {
     >
       <Hill flip />
       <div className="gf-inner">
-        <Heading id="gallery-heading" title="Straight from the game.">
-          Nothing here is a mock-up. Every picture, and the film, was recorded
-          in the game as it is today.
+        <Heading id="gallery-heading" title="Gameplay and screenshots">
+          Everything here was recorded in the current version of the game.
         </Heading>
         <MediaGallery
           label="Pictures from Go Fetch!"

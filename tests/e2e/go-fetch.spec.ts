@@ -28,12 +28,10 @@ test("tells the whole game, honestly", async ({ page }) => {
   ])
     await expect(page.locator(`#${id}`), id).toBeAttached();
   await expect(page.locator(".gf-steps > li")).toHaveCount(4);
-  await expect(page.locator(".gf-badges li:visible")).toHaveCount(6);
-  await page.getByText("See the other 13").click();
-  await expect(page.locator(".gf-badges li:visible")).toHaveCount(19);
-  await expect(page.locator("#get")).toContainText(
-    "There is no store page yet",
+  await expect(page.locator("#achievements").getByRole("listitem")).toHaveCount(
+    19,
   );
+  await expect(page.locator("#get")).toContainText("no store page yet");
   await expect(page.locator("#achievements")).toContainText(
     "Steam achievements and Steam Cloud saves are planned",
   );
@@ -61,7 +59,7 @@ test("says where to get it before anything else", async ({ page }) => {
   await expect(
     page.locator(".gf-hero").getByRole("link", { name: /discord/i }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "What to expect" }).click();
+  await page.getByRole("link", { name: "See what’s planned" }).click();
   await expect(page.locator("#get-heading")).toBeInViewport();
 });
 
@@ -159,10 +157,43 @@ test("unlocking upgrades throws the ball further", async ({ page }) => {
       .click();
   await expect(status).toContainText("3,400");
   // Only as far as the dog can run.
-  await expect(status).toContainText("That gets you to the Dog Park.");
+  await expect(status).toContainText("which gets you to the Dog Park.");
   await expect(
     board.getByRole("button", { name: "All unlocked in Throw Power" }),
   ).toBeVisible();
+});
+
+test("the achievements drift past, and can be moved by hand", async ({
+  page,
+}) => {
+  await page.goto(path);
+  const row = page.getByRole("group", { name: "All the achievements" });
+  const left = () => row.evaluate((element) => element.scrollLeft);
+  await row.scrollIntoViewIfNeeded();
+  const start = await left();
+  await expect.poll(left).toBeGreaterThan(start + 20);
+  // Starts again without a seam: never further than one list along.
+  await row.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  const list = await row
+    .locator("ul")
+    .first()
+    .evaluate((element) => element.clientWidth);
+  if (isMobile(page)) return;
+  // It waits for the pointer, and can be dragged.
+  await row.hover();
+  await page.waitForTimeout(100);
+  const held = await left();
+  await page.waitForTimeout(500);
+  expect(await left()).toBe(held);
+  const box = (await row.boundingBox())!;
+  await page.mouse.move(box.x + 700, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 500, box.y + 60, { steps: 8 });
+  await page.mouse.up();
+  const moved = (await left()) - held;
+  expect(((moved % list) + list) % list).toBeCloseTo(200, -1);
 });
 
 test("a dog changes its clothes", async ({ page }) => {
@@ -241,7 +272,7 @@ test("with reduced motion nothing moves and nothing is missing", async ({
   await page.waitForTimeout(5200);
   await expect(road.getByRole("tabpanel")).toContainText("Backyard");
   await road.getByRole("tab", { name: "Woodland" }).click();
-  await expect(road.getByRole("tabpanel")).toContainText("Tall trees");
+  await expect(road.getByRole("tabpanel")).toContainText("tall trees");
   // No clip plays.
   await page.locator("#play").scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);

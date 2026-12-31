@@ -58,11 +58,12 @@ export function Hero() {
         </h1>
         <div className="gf-hero-panel gf-panel">
           <p className="gf-hero-tagline">{game.tagline}</p>
-          <p>Throw the ball, then run after it with your dog.</p>
+          <p>Throw the ball and run after it with your dog.</p>
           <h2 className="gf-hero-where">Coming to PC, phones and tablets</h2>
           <PlatformBadges platforms={game.platforms} links={game.storeLinks} />
           <p className="gf-hero-when">
-            There is no release date yet. <Link to="#get">What to expect</Link>
+            There&rsquo;s no release date yet.{" "}
+            <Link to="#get">See what&rsquo;s planned</Link>
           </p>
         </div>
       </div>
@@ -123,8 +124,8 @@ function Ball({ watch }: { watch: { current: Watch["current"] } }) {
       if (y === 0 && vy === 0) {
         // On the ground it slows, then rolls home.
         vx *= 1 - Math.min(1, seconds * 1.6);
-        if (Math.abs(vx) < 70) vx += (Math.sign(-x) * 150 - vx) * seconds * 3;
-        if (Math.abs(x) < 6 && Math.abs(vx) < 160) x = vx = 0;
+        if (Math.abs(vx) < 160) vx += (Math.sign(-x) * 230 - vx) * seconds * 4;
+        if (Math.abs(x) < 6 && Math.abs(vx) < 240) x = vx = 0;
       }
       const home = element.offsetLeft;
       const left = Math.max(0, -world.left) - home;

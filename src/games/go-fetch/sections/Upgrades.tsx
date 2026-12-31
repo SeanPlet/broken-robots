@@ -55,19 +55,19 @@ export function Upgrades() {
     >
       <Hill />
       <div className="gf-inner">
-        <Heading id="upgrades-heading" title="Every biscuit goes a long way.">
-          {facts.upgrades.length} upgrades, and a throw that starts at{" "}
-          {metres(facts.throwMetres[0])} and ends past {metres(facts.goal)}. Try
-          a few.
+        <Heading id="upgrades-heading" title="Upgrade your adventure">
+          Spend your biscuits on {facts.upgrades.length} different upgrades.
+          Your first throw goes {metres(facts.throwMetres[0])}, and by the end
+          you can throw more than {metres(facts.goal)}. Try a few here.
         </Heading>
 
         <div className="gf-reach gf-panel">
           <p className="gf-reach-words" role="status">
-            Longest throw <strong>{metres(far)}</strong>, and enough stamina for{" "}
-            <strong>{metres(stamina)}</strong>.{" "}
+            You can throw <strong>{metres(far)}</strong> and your dog can run{" "}
+            <strong>{metres(stamina)}</strong>,{" "}
             {reach >= facts.goal
-              ? "That is past the festival."
-              : `That gets you to the ${place.name}.`}
+              ? "which gets you past the festival."
+              : `which gets you to the ${place.name}.`}
           </p>
           <div
             className="gf-reach-strip"
@@ -170,10 +170,7 @@ export function Upgrades() {
               <Icon key={icon} name={icon} size={48} />
             ))}
           </span>
-          <p>
-            Three toys and four ways to throw them, from your own hand to the
-            Festival Launcher.
-          </p>
+          <p>There are three toys to throw and three launchers to unlock.</p>
         </div>
       </div>
     </section>

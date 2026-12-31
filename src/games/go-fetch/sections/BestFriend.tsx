@@ -8,28 +8,28 @@ const care = [
     clip: "stroke",
     icon: "icon-stroke",
     name: "Stroke",
-    text: "Find the spot. Every dog has a favourite one, and they will let you know when you get it right.",
+    text: "Every dog has a favourite spot. They’ll let you know when you find it.",
     label: "A husky closes its eyes while being stroked where the ring glows.",
   },
   {
     clip: "treat",
     icon: "icon-chicken",
     name: "Treats",
-    text: "Cheese, chicken, apple or carrot. Let go when the ring turns green and it lands right on target.",
+    text: "Pick cheese, chicken, apple or carrot, and throw it when the ring turns green.",
     label: "A corgi waits for a piece of cheese to be tossed.",
   },
   {
     clip: "bath",
     icon: "icon-bath",
     name: "Bath",
-    text: "Pop all the bubbles. Some of them have hearts in. Nobody enjoys the towel part, so there isn’t one.",
+    text: "Pop all the bubbles to get your dog clean. Some of them have hearts inside.",
     label: "A golden retriever sits in a wooden tub full of bubbles.",
   },
   {
     clip: "brush",
     icon: "icon-brush",
     name: "Brush",
-    text: "Get the leaves out after a run through the woods. There are always more leaves than you think.",
+    text: "Brush out all the leaves stuck in your dog’s coat.",
     label: "Leaves are brushed out of a cocker spaniel’s coat.",
   },
 ] as const;
@@ -70,9 +70,10 @@ export function BestFriend() {
       <Hill flip />
       <div className="gf-inner gf-friend-inner">
         <div className="gf-friend-words">
-          <Heading id="care-heading" title="Your new best friend.">
-            Between throws, just be with your dog. Friendship only ever grows
-            here: nobody gets hungry, and nobody is sad while you are away.
+          <Heading id="care-heading" title="Your new best friend">
+            Take a break between throws and spend some time with your dog. They
+            won&rsquo;t get hungry or sad if you stop playing for a while, and
+            you never lose any friendship.
           </Heading>
           <ul
             className="gf-hearts"
@@ -85,8 +86,8 @@ export function BestFriend() {
             ))}
           </ul>
           <p>
-            Five hearts to fill with each dog, and a new trick to learn with
-            every one.
+            Each dog has five hearts to fill, and learns a new trick with every
+            heart.
           </p>
           <ul className="gf-tricks">
             {tricks.map(([icon, name]) => (

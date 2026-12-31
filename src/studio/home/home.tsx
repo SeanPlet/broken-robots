@@ -35,7 +35,7 @@ function Games() {
     <section id="games" className="home-games" aria-labelledby="games-heading">
       <div className="home-inner">
         <header className="home-games-heading">
-          <h2 id="games-heading">Waiting at the lights</h2>
+          <h2 id="games-heading">The games</h2>
           <ul className="home-legend" aria-label="What the lights mean">
             <li>
               <StatusLight lamp="red">Planned or being explored</StatusLight>
@@ -44,7 +44,7 @@ function Games() {
               <StatusLight lamp="amber">Being made</StatusLight>
             </li>
             <li>
-              <StatusLight lamp="green">Out now, go and play</StatusLight>
+              <StatusLight lamp="green">Out now</StatusLight>
             </li>
           </ul>
         </header>
@@ -81,20 +81,20 @@ const beats = [
   {
     lamp: "red",
     art: lampRed,
-    title: "By day, a full-time career.",
-    text: "Broken Robot Studios is one developer in South Africa with a day job. While that light is red, the games wait.",
+    title: "The day job comes first",
+    text: "Broken Robot Studios is one developer in South Africa who also has a full-time career, so the games have to wait until work is done.",
   },
   {
     lamp: "amber",
     art: lampAmber,
-    title: "After hours, the studio opens.",
-    text: "One person, and whatever hours are left. It is slower than a big team. It also means there is nobody to talk a silly idea out of a game, which is how a banana came to be a sword.",
+    title: "The games get made after hours",
+    text: "It takes longer than it would with a big team, but there’s plenty of room for silly ideas. That’s how a knight ended up with a banana for a sword.",
   },
   {
     lamp: "green",
     art: lampGreen,
-    title: "When a game is ready, it goes.",
-    text: "Not before. There are no release dates here until a game has earned one, and nothing is for sale until you can really play it.",
+    title: "They come out when they’re ready",
+    text: "You’ll only see a release date here once it’s certain, and nothing goes on sale before you can play it.",
   },
 ] as const;
 
@@ -104,10 +104,11 @@ function Story() {
     <section id="story" className="home-story" aria-labelledby="story-heading">
       <div className="home-inner home-story-inner">
         <header className="home-story-heading">
-          <h2 id="story-heading">One developer, three lights</h2>
+          <h2 id="story-heading">The story behind the studio</h2>
           <p>
-            In {studio.country}, a traffic light is called a robot. That is the
-            robot in the name, and yes, it is a little broken.
+            In {studio.country}, a traffic light is called a robot. That&rsquo;s
+            where the name comes from, and why there&rsquo;s a broken one in the
+            logo.
           </p>
         </header>
         <ol className="home-lights">

@@ -18,10 +18,10 @@ export function Press() {
       <Hill />
       <div className="gf-inner gf-press-inner">
         <div>
-          <h2 id="press-heading">For press and creators.</h2>
+          <h2 id="press-heading">Press kit</h2>
           <p>
-            Logo, key art, {pressKit.screenshots} screenshots, half a minute of
-            footage and a fact sheet, all from the game itself.
+            Download the logo, key art, {pressKit.screenshots} screenshots, a
+            short gameplay video and a fact sheet.
           </p>
         </div>
         <div className="gf-actions">

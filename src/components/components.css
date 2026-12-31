@@ -141,6 +141,31 @@ a.platform-badge:hover {
   font-size: 1rem;
 }
 
+/* -------------------------------------------------------------- drift row */
+
+.drift-row-scroll {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.drift-row-scroll[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.drift-row-scroll > * {
+  flex: none;
+}
+
+/* Nothing moves by itself, so the bar says there is more. */
+.drift-row-scroll[data-still] {
+  scrollbar-width: thin;
+}
+
 /* --------------------------------------------------------------- gallery */
 
 .loop-video video {

@@ -77,8 +77,9 @@ Status         In development. No release date or price announced.
 Platforms      Steam (Windows PC) is in development. Google Play and Huawei
                AppGallery are planned.
 Business       On Steam: no ads and nothing to buy inside the game. On phones
-               and tablets the plan is free to play, with optional videos and
-               cosmetic purchases. None of that is running yet.
+               and tablets the plan is to make it free to play, with optional
+               video ads and cosmetic purchases. None of this is in the game
+               yet.
 Controls       Keyboard, mouse, controller or touch
 Players        Single player
 Online         No account and no internet connection needed to play
@@ -90,12 +91,13 @@ IN ONE LINE
 Come for the fetch. Stay for your dog.
 
 ABOUT
-Throw the ball, then run after it with your dog. Every throw goes a little
-further, from your own backyard all the way to the Great Fetch Festival.
-Collect biscuits on the way and spend them on longer throws, quicker paws and
-better gear. In between, look after your dog: strokes, treats, baths and
-brushing fill up five hearts, and every heart is a new trick. Friendship only
-ever grows. Nobody gets hungry or sad while you are away.
+Throw the ball and run after it with your dog. Upgrade your throw to go
+further each time, from your backyard all the way to the Great Fetch Festival.
+Collect biscuits along the way and spend them on longer throws, a faster dog
+and better gear. Between throws you can stroke, feed, bath and brush your dog.
+Each dog has five hearts to fill, and learns a new trick with every heart.
+They won't get hungry or sad if you stop playing for a while, and you never
+lose any friendship.
 
 IN THE GAME TODAY
 - ${facts.dogs.length} dogs: golden retriever, corgi, dachshund, cocker spaniel, border collie

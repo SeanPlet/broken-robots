@@ -19,6 +19,8 @@ before it is kept on `backup/site-2026-12-31`.
   running game: the dogs, care, the road, upgrades, looks, achievements,
   gallery, press kit. The hero says where to get it. The page was cut to about
   half its first length at the owner's request: keep new sections short.
+  The words on it and on the home page are plain on purpose, also at the
+  owner's request: say what a section is, no clever headings or closing lines.
 - **Shared pieces** (`src/components/`), a privacy page, `games.json`, and
   release status shown as a traffic light, a "robot" in South Africa.
 - **Fixed for every page**: prerendered pages used to arrive hidden until a

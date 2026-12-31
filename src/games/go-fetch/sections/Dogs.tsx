@@ -27,9 +27,9 @@ export function Dogs() {
     >
       <Hill />
       <div className="gf-inner">
-        <Heading id="dogs-heading" title="Meet your dogs.">
-          One is yours from the start. The other five come home when you run far
-          enough to find them, and they all share your upgrades.
+        <Heading id="dogs-heading" title="Meet your dogs">
+          You start with the golden retriever and unlock the other five by
+          fetching further. Your upgrades work for all of them.
         </Heading>
 
         <div className="gf-dogs-screen">
@@ -134,11 +134,11 @@ export function Dogs() {
                 <span>
                   {dog.metres === 0 ? (
                     <>
-                      With you <strong>from the first throw</strong>
+                      Yours <strong>from the start</strong>
                     </>
                   ) : (
                     <>
-                      Comes home after a fetch of{" "}
+                      Unlock with a fetch of{" "}
                       <strong>{metres(dog.metres)}</strong>
                     </>
                   )}
@@ -148,8 +148,8 @@ export function Dogs() {
           </div>
         </div>
         <p className="gf-dogs-hint">
-          Type a name on the tag. In the game each dog keeps theirs. (Go on,
-          click the dog.)
+          You can name every dog in the game. Try one out on the tag, and give
+          the dog a click too.
         </p>
       </div>
     </section>

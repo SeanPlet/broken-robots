@@ -87,9 +87,10 @@ export function Road() {
     >
       <Hill />
       <div className="gf-inner">
-        <Heading id="road-heading" title="An adventure with every throw.">
-          One road, eight places, and it always starts at your gate. Past the
-          festival, Endless Fetch keeps going.
+        <Heading id="road-heading" title="An adventure with every throw">
+          Every run starts in your backyard. Throw far enough and you&rsquo;ll
+          see all eight areas, right up to the Great Fetch Festival. After that
+          you can keep going in Endless Fetch.
         </Heading>
       </div>
 

@@ -32,19 +32,19 @@ const lamps: {
     id: "red",
     art: lampRed,
     at: [312, 326, 134],
-    says: "Careful, that one is cracked. It still means stop. Mostly.",
+    says: "Careful, that one’s cracked. Red means a game is only planned.",
   },
   {
     id: "amber",
     art: lampAmber,
     at: [352, 420, 130],
-    says: "Amber means still being made. The games are just below, come and see.",
+    says: "Amber means a game is still being made. Scroll down to see them.",
   },
   {
     id: "green",
     art: lampGreen,
     at: [384, 520, 126],
-    says: "Not yet! Green is for the day you can play.",
+    says: "Green means it’s out and you can play it. Not yet, sorry!",
   },
 ];
 
@@ -53,7 +53,7 @@ export function Robot() {
   const [pressed, setPressed] = useState<Lamp | null>(null);
   const says =
     lamps.find((lamp) => lamp.id === pressed)?.says ??
-    "Hello! You can press my lights.";
+    "Hi! Try pressing my lights.";
   return (
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-hero-inner">
@@ -123,8 +123,7 @@ export function Robot() {
             <span className="visually-hidden">{studio.name}</span>
           </h1>
           <p className="home-hero-line">
-            Playful games, made after hours by one developer in {studio.country}
-            .
+            Playful games made after hours by one developer in {studio.country}.
           </p>
           <div className="home-actions">
             <Link className="site-button site-button-primary" to="#games">

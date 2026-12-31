@@ -11,13 +11,13 @@ export const goFetch = {
   visibility: "public",
   tagline: "Come for the fetch. Stay for your dog.",
   summary:
-    "Throw the ball, then run after it with your dog. Every throw goes a little further, from your own backyard all the way to the Great Fetch Festival.",
+    "Throw the ball and run after it with your dog. Upgrade your throw to go further each time, from your backyard all the way to the Great Fetch Festival.",
   platforms: [
     {
       id: "steam",
       stage: "in-development",
       device: "Windows PC",
-      note: "The complete game, with no ads at all.",
+      note: "The full game, with no ads.",
     },
     {
       id: "google-play",
@@ -52,7 +52,7 @@ export const goFetch = {
     label:
       "Dogs chasing a tennis ball down the road, past pastel houses, a riverside, a beach and a festival with bunting.",
     pitch:
-      "You throw, you both run. Collect biscuits on the way, spend them on longer throws, and see how far down the road the two of you can get.",
+      "Throw a ball and run after it with your dog. Collect biscuits along the way, then spend them on upgrades so you can go further next time.",
     action: "Meet the dogs",
     cutout: { src: "games/go-fetch/cutout.webp", width: 300, height: 480 },
     colors: {
@@ -69,7 +69,7 @@ export const goFetch = {
   seo: {
     title: "Go Fetch! | Come for the fetch. Stay for your dog.",
     description:
-      "Throw the ball, run after it with your dog, and go further every time. A cosy fetch game with six dogs to unlock and look after. In development for Steam.",
+      "A cosy game about playing fetch with your dog. Look after six different dogs and throw further every time. In development for Steam.",
     image: {
       path: "games/go-fetch/share.jpg",
       width: 1200,

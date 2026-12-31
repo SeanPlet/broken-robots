@@ -46,9 +46,9 @@ test.describe("the studio's home page", () => {
   }) => {
     await page.goto("/");
     const says = page.locator(".home-robot-says");
-    await expect(says).toContainText("press my lights");
+    await expect(says).toContainText("pressing my lights");
     await page.getByRole("button", { name: "Press the green light" }).click();
-    await expect(says).toContainText("Not yet!");
+    await expect(says).toContainText("Not yet, sorry!");
     await expect(
       page.locator('.home-robot-lamp[data-lamp="red"]'),
     ).not.toHaveAttribute("data-lit");
@@ -79,7 +79,7 @@ test.describe("the studio's home page", () => {
     const html = await (await request.get("/")).text();
     expect(html).toContain('data-path=""');
     expect(html).toContain('<html lang="en-ZA" data-game="studio"');
-    expect(html).toContain("One developer, three lights");
+    expect(html).toContain("The story behind the studio");
     const data = await (await request.get("/games.json")).json();
     expect(data.games.map((game: { id: string }) => game.id)).toEqual([
       "once-upon-a-doodle",
@@ -111,7 +111,7 @@ test.describe("old addresses", () => {
     await page.goto("/#story");
     await expect(page).toHaveURL("/#story");
     await expect(
-      page.getByRole("heading", { name: "One developer, three lights" }),
+      page.getByRole("heading", { name: "The story behind the studio" }),
     ).toBeInViewport();
     await expectSectionAtTop(page, "story");
   });
