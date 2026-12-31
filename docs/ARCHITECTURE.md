@@ -103,7 +103,7 @@ It is plain data that Node can read (no React, no asset imports), shaped by
 `GameMeta` in `src/games/types.ts`. It holds:
 
 - id, name and route;
-- status and its wording;
+- status and its wording, which the lines about stores on its page follow;
 - visibility (`public` or `hidden`);
 - tagline and summary;
 - its card on the home page: a loop, one line, its colours, and somebody from

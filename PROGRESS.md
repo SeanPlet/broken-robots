@@ -24,9 +24,12 @@ before it is kept on `backup/site-2026-12-31`.
   half its first length at the owner's request: keep new sections short.
   The words on it and on the home page are plain on purpose, also at the
   owner's request: say what a section is, no clever headings or closing lines.
-- **Written as if both games are out**, at the owner's request: this site is
-  only deployed once they are. No dates, plans or "in development" anywhere.
-  Store badges show an icon and a name, switched off until they have a link.
+- **Both games are at the yellow light**, "In development", at the owner's
+  request, since the site is live before they are out. `status` and
+  `statusLabel` in each `meta.ts` set it, and the wording about stores on each
+  game's page follows ("Coming to" or "Get it for"). Everything else is written
+  as it will be on the day. Store badges show an icon and a name, switched off
+  until they have a link.
 - **Shared pieces** (`src/components/`), a privacy page and `games.json`.
 - **Fixed for every page**: prerendered pages used to arrive hidden until a
   script revealed them, and were thrown away and shown empty for a moment to
@@ -36,13 +39,13 @@ before it is kept on `backup/site-2026-12-31`.
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | A studio page and a page per game                                | There are two games now. This replaces the one-page decision of 18 December |
 | No price is shown                                                | None is confirmed. The pages say one price, paid once, no ads               |
-| Both games are shown on Steam, Google Play and Huawei AppGallery | The owner's plan for launch. To be true before the site is deployed         |
+| Both games are shown on Steam, Google Play and Huawei AppGallery | The owner's plan for launch. To be true before a game is set to "released"  |
 | Steam achievements and Cloud saves are not mentioned             | The game has achievements of its own. Say more once Steam's are in it       |
 | No visitor counting                                              | No service has been chosen. One setting adds it (`docs/ARCHITECTURE.md`)    |
 
-### Before this site is deployed
+### Before a game is set to "released"
 
-The pages say all of this already, so check each one on the day:
+The pages say most of this already, so check each one on the day:
 
 1. Both games are out in all three stores, and `storeLinks` in each `meta.ts`
    has the links, which switches the badges on.

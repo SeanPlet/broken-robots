@@ -3,6 +3,7 @@ import { Faq, type Question } from "../../../components/Faq.tsx";
 import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { SystemRequirements } from "../../../components/SystemRequirements.tsx";
 import { LanguageList } from "../../../components/LanguageList.tsx";
+import { isOut } from "../../platforms.ts";
 import { languages } from "../data/languages.ts";
 import { goFetch as game } from "../meta.ts";
 import { Heading, Hill } from "../kit.tsx";
@@ -68,8 +69,9 @@ export function GetTheGame() {
       <Hill flip />
       <div className="gf-inner">
         <Heading id="get-heading" title="Get the game">
-          Go Fetch! is on Steam for PC, and on Google Play and Huawei AppGallery
-          for phones and tablets.
+          {isOut(game)
+            ? "Go Fetch! is on Steam for PC, and on Google Play and Huawei AppGallery for phones and tablets."
+            : "Go Fetch! is coming to Steam for PC, and to Google Play and Huawei AppGallery for phones and tablets."}
         </Heading>
 
         <PlatformBadges

@@ -3,6 +3,7 @@ import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { Link } from "../../../platform/router.tsx";
 import { prefersSavedData, useMotion } from "../../../platform/motion.tsx";
 import { studio } from "../../../studio/studio.ts";
+import { isOut } from "../../platforms.ts";
 import { onceUponADoodle as game } from "../meta.ts";
 import logo from "../assets/ui/logo.webp";
 import logoSmall from "../assets/ui/logo-600.webp";
@@ -124,7 +125,9 @@ export function Hero() {
         </h1>
         <p className="doodle-hero-tagline">{game.tagline}</p>
         <p className="doodle-hero-summary">{game.summary}</p>
-        <h2 className="doodle-hero-where">Get it for PC and tablets</h2>
+        <h2 className="doodle-hero-where">
+          {isOut(game) ? "Get it for" : "Coming to"} PC and tablets
+        </h2>
         <PlatformBadges platforms={game.platforms} links={game.storeLinks} />
         <div className="doodle-hero-actions">
           <Link className="doodle-button" data-kind="leaf" to="#story">

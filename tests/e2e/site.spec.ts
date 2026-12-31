@@ -18,7 +18,9 @@ test.describe("the studio's home page", () => {
       await expect(
         card.getByRole("heading", { level: 3, name }),
       ).toBeAttached();
-      await expect(card.locator(".status-light").first()).toHaveText("Out now");
+      const light = card.locator(".status-light").first();
+      await expect(light).toHaveText("In development");
+      await expect(light).toHaveAttribute("data-lamp", "amber");
       await expect(card.locator(".platform-badge")).toHaveCount(3);
       // Badges only open something once there is a store page.
       await expect(card.locator("a.platform-badge[href]")).toHaveCount(0);
@@ -37,7 +39,9 @@ test.describe("the studio's home page", () => {
     expect(errors).toEqual([]);
   });
 
-  test("nothing on the site sounds unfinished", async ({ page }) => {
+  test("says no more about waiting than the yellow light and where it comes to", async ({
+    page,
+  }) => {
     for (const path of [
       "/",
       "/once-upon-a-doodle/",
@@ -46,7 +50,7 @@ test.describe("the studio's home page", () => {
     ]) {
       await page.goto(path);
       expect(await page.locator("body").textContent(), path).not.toMatch(
-        /in development|being made|being explored|\bplanned\b|coming (soon|to)|release date|store page yet|isn’t out|when it’s out/i,
+        /being made|being explored|\bplanned\b|coming soon|release date|store page yet|isn’t out|when it’s out/i,
       );
     }
   });
@@ -62,6 +66,20 @@ test.describe("the studio's home page", () => {
     await expect(
       page.locator('.home-robot-lamp[data-lamp="red"]'),
     ).not.toHaveAttribute("data-lit");
+  });
+
+  test("no page says a game can be had before it is out", async ({ page }) => {
+    for (const path of ["go-fetch/", "once-upon-a-doodle/"]) {
+      await page.goto(`./${path}`);
+      const main = page.locator("main");
+      await expect(
+        main.getByRole("heading", { level: 2, name: /^Coming to PC/ }),
+      ).toBeVisible();
+      await expect(page.locator("#get")).toContainText("is coming to Steam");
+      await expect(page.locator("body")).not.toContainText(
+        /out now|get it for|is on steam/i,
+      );
+    }
   });
 
   test("the name, the line and the signs line up in any window", async ({

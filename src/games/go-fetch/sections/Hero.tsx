@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { useMotion } from "../../../platform/motion.tsx";
+import { isOut } from "../../platforms.ts";
 
 import { SittingDog } from "../SittingDog.tsx";
 import { goFetch as game } from "../meta.ts";
@@ -57,7 +58,9 @@ export function Hero() {
         <div className="gf-hero-panel gf-panel">
           <p className="gf-hero-tagline">{game.tagline}</p>
           <p>Throw the ball and run after it with your dog.</p>
-          <h2 className="gf-hero-where">Get it for PC, phones and tablets</h2>
+          <h2 className="gf-hero-where">
+            {isOut(game) ? "Get it for" : "Coming to"} PC, phones and tablets
+          </h2>
           <PlatformBadges platforms={game.platforms} links={game.storeLinks} />
         </div>
       </div>

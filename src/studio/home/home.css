@@ -504,6 +504,12 @@
   transition: filter 420ms ease;
 }
 
+/* Its picture has a wider empty edge than the other two, more so above left. */
+.home-lights > [data-lamp="green"] .home-lamp img {
+  width: clamp(5.36rem, 11.95vw, 9rem);
+  translate: 4.8% 6.3%;
+}
+
 .home-lights > [data-lit] .home-lamp img {
   filter: none;
 }

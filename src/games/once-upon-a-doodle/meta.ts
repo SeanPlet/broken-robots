@@ -7,8 +7,9 @@ export const onceUponADoodle = {
   id: "once-upon-a-doodle",
   name: "Once Upon a Doodle",
   route: "once-upon-a-doodle/",
-  status: "released",
-  statusLabel: "Out now",
+  // On launch day: "released" and "Out now". The wording on its page follows.
+  status: "in-development",
+  statusLabel: "In development",
   visibility: "public",
   tagline: "Every drawing tells a different story.",
   summary:

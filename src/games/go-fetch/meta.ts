@@ -7,8 +7,9 @@ export const goFetch = {
   id: "go-fetch",
   name: "Go Fetch!",
   route: "go-fetch/",
-  status: "released",
-  statusLabel: "Out now",
+  // On launch day: "released" and "Out now". The wording on its page follows.
+  status: "in-development",
+  statusLabel: "In development",
   visibility: "public",
   tagline: "Come for the fetch. Stay for your dog.",
   summary:

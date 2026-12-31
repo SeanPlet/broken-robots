@@ -1,6 +1,7 @@
 import { DiscordLink } from "../../../components/DiscordLink.tsx";
 import { LanguageList } from "../../../components/LanguageList.tsx";
 import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
+import { isOut } from "../../platforms.ts";
 import { onceUponADoodle as game } from "../meta.ts";
 import { facts, languages, nightLength } from "../data/facts.ts";
 import moon from "../assets/ui/moon.webp";
@@ -35,8 +36,9 @@ export function GetTheGame() {
             Get the game
           </h2>
           <p className="doodle-lede">
-            {game.name} is on Steam for PC, and on Google Play and Huawei
-            AppGallery for tablets.
+            {isOut(game)
+              ? `${game.name} is on Steam for PC, and on Google Play and Huawei AppGallery for tablets.`
+              : `${game.name} is coming to Steam for PC, and to Google Play and Huawei AppGallery for tablets.`}
           </p>
           <PlatformBadges
             platforms={game.platforms}

@@ -21,3 +21,8 @@ export const statusLamps: Record<GameStatus, Lamp> = {
   "demo-available": "green",
   released: "green",
 };
+
+/** Whether a game can be had yet: its page says "get it" or "coming to". */
+export function isOut({ status }: { status: GameStatus }) {
+  return status === "released";
+}
