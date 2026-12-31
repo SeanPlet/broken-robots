@@ -219,9 +219,10 @@ added, its `tag` in `MediaGallery` says so on the picture.
 - the studio logo as PNG, plus 240, 480 and 960 px WebP copies;
 - a 560 px WebP copy of each game's logo, for the home page;
 - with `--art=<studio art folder>`, the home page's robot, lamps and lettering,
-  and the studio share card, from the studio's approved colour art. The dog in
-  that art is left out: it belongs to Go Fetch!, and the studio's logo is the
-  robot alone.
+  the browser tab's icon and the studio share card, from the studio's approved
+  colour art. The script repaints it: teal robot, steel joints, white name
+  (`paints` holds the colours). The tan and brown original, and the dog in it,
+  belong to Go Fetch!'s opening.
 
 ## What is left out, and why
 

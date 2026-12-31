@@ -39,8 +39,8 @@ export const studio = {
   discord,
   /** Public profiles the owner has confirmed. Never add a guessed one. */
   socials: [{ label: "Discord", url: discord }] as SocialLink[],
-  /** The peach the studio's robot is painted on (browser chrome, light). */
-  themeColor: "#fddfc0",
+  /** The street the studio's robot sits in (browser chrome, dark). */
+  themeColor: "#20282d",
   /** The studio's own favicon and share image, below the site root. */
   favicon: "favicon.png",
   logo: "studio/broken-robot-studios-logo.png",

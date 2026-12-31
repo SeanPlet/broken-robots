@@ -40,7 +40,7 @@ const studioImage: SocialImage = {
 export function headFor(page: Page): PageHead {
   const theStudio = {
     themeColor: studio.themeColor,
-    colorScheme: "light",
+    colorScheme: "dark",
     favicon: studio.favicon,
     image: studioImage,
     index: true,

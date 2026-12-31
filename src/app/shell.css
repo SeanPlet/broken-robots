@@ -1,7 +1,8 @@
 /*
  * The studio shell: base styles, the shared navigation, studio section,
  * footer, loading and error states, and the studio's own look (its home page,
- * privacy and 404): the peach, cocoa and traffic-light colours of its logo.
+ * privacy and 404): its teal robot, white name and traffic lights, on a street
+ * at night.
  * Every rule reads --site-* tokens; a game's
  * theme overrides them under html[data-game="<id>"], so the same chrome
  * wears each game's world. Fonts download only on pages that use them.
@@ -10,29 +11,29 @@
 @import "@fontsource/bungee/latin-400.css";
 
 :root {
-  --site-bg: #fddfc0;
-  --site-ink: #45210f;
-  --site-muted: #6b4231;
-  --site-accent: #ffb52e;
-  --site-accent-ink: #3b1c12;
-  --site-surface: #fff1e0;
-  --site-surface-ink: #45210f;
-  --site-line: rgb(74 35 24 / 0.28);
-  --site-focus: #1d5fb8;
-  --site-focus-ink: #ffffff;
+  --site-bg: #20282d;
+  --site-ink: #f1f5f3;
+  --site-muted: #b7c4c6;
+  --site-accent: #7ed3cc;
+  --site-accent-ink: #14191c;
+  --site-surface: #2b363c;
+  --site-surface-ink: #f1f5f3;
+  --site-line: rgb(241 245 243 / 0.3);
+  --site-focus: #ffd36b;
+  --site-focus-ink: #14191c;
   --site-font-body: "DM Sans Variable", "Segoe UI", system-ui, sans-serif;
   --site-font-display: "Bungee", "DM Sans Variable", system-ui, sans-serif;
   --site-display-weight: 400;
-  --site-nav-bg: rgb(253 223 192 / 0.95);
-  --site-nav-solid: #fddfc0;
-  --site-nav-ink: #45210f;
-  /* The logo is a white drawing: light pages turn it dark. */
-  --site-logo-filter: brightness(0) opacity(0.78);
+  --site-nav-bg: rgb(32 40 45 / 0.95);
+  --site-nav-solid: #20282d;
+  --site-nav-ink: #f1f5f3;
+  /* The logo is a white drawing: a game with a light page turns it dark. */
+  --site-logo-filter: none;
   --site-max: 76rem;
   --site-gutter: clamp(1rem, 4vw, 2.5rem);
   --site-nav-height: 4.25rem;
   --site-radius: 0.75rem;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 *,

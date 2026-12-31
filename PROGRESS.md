@@ -13,7 +13,9 @@ before it is kept on `backup/site-2026-12-31`.
 - **The studio has its own home page**: the studio's robot, a road sign and a
   card for each game, the studio's story, community and contact. It belongs to
   the studio: at the owner's request no game gets more of it than another, so
-  the robot is alone in the hero, as in the logo.
+  the robot is alone in the hero, as in the logo, and it wears its own colours:
+  a teal robot and a white name on a street at night, not the tan and peach of
+  Go Fetch!'s opening. Both road signs are the same teal.
 - **Once Upon a Doodle moved to `/once-upon-a-doodle/`**, otherwise as it was.
   New: its stores in the hero, questions and answers, the community link. Old section links go on to it.
 - **Go Fetch! has a page**, `/go-fetch/`, in the game's own look, made from the

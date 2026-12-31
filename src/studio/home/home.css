@@ -1,9 +1,18 @@
 /*
- * The studio's front door: a street corner in the logo's colours. The robot
+ * The studio's front door: a street corner at night. The teal robot
  * sits on the kerb beside a sign to each game, the games are on the road, and
  * a crossing leads over to the studio's story. It belongs to the studio, so no
  * game gets more of it than another.
  */
+:root {
+  --home-dark: #14191c;
+  --home-road: #4c5a61;
+  --home-sign: #17525a;
+  --home-stone: #93a0a4;
+  --home-stone-dark: #5b696f;
+  --home-paint: #e9eeec;
+}
+
 @property --home-glow {
   syntax: "<color>";
   inherits: true;
@@ -21,7 +30,7 @@
   position: relative;
   padding-top: var(--site-nav-height);
   overflow: hidden;
-  background: radial-gradient(60rem 34rem at 28% 42%, #fff0df, transparent 72%);
+  background: radial-gradient(60rem 34rem at 28% 42%, #303c43, transparent 72%);
 }
 
 .home-hero-inner {
@@ -67,15 +76,15 @@
 }
 
 .home-robot[data-lamp="red"] {
-  --home-glow: rgb(255 104 74 / 0.34);
+  --home-glow: rgb(255 96 70 / 0.36);
 }
 
 .home-robot[data-lamp="amber"] {
-  --home-glow: rgb(255 196 56 / 0.5);
+  --home-glow: rgb(255 190 60 / 0.36);
 }
 
 .home-robot[data-lamp="green"] {
-  --home-glow: rgb(150 232 110 / 0.36);
+  --home-glow: rgb(112 235 86 / 0.34);
 }
 
 .home-robot > img,
@@ -149,8 +158,9 @@
   max-width: 10rem;
   padding: 0.7rem 1rem;
   border-radius: 1.1rem 1.1rem 1.1rem 0.2rem;
-  background: #fffaf3;
-  box-shadow: 0 0.5rem 1.25rem rgb(74 35 24 / 0.16);
+  background: #fff;
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.3);
+  color: var(--home-dark);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.35;
@@ -216,7 +226,7 @@
   content: "";
   position: absolute;
   inset: 2rem 22% 0;
-  border: solid #7d5234;
+  border: solid var(--home-stone-dark);
   border-width: 0 0.8rem;
 }
 
@@ -230,11 +240,13 @@
   height: 100%;
   padding: 1.15rem 1rem 1rem;
   border-radius: 1.1rem;
+  background: var(--home-sign);
+  color: #fff;
   box-shadow:
-    inset 0 0 0 0.3rem #fffaf3,
-    inset 0 0 0 0.45rem rgb(74 35 24 / 0.35),
-    0 0 0 0.2rem #7d5234,
-    0 0.5rem 1rem rgb(74 35 24 / 0.22);
+    inset 0 0 0 0.3rem #fff,
+    inset 0 0 0 0.45rem rgb(20 25 28 / 0.3),
+    0 0 0 0.2rem var(--home-stone-dark),
+    0 0.5rem 1rem rgb(0 0 0 / 0.35);
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.25;
@@ -263,8 +275,12 @@
   height: 1.75rem;
   background:
     linear-gradient(rgb(255 255 255 / 0.35) 0 0.4rem, transparent 0.4rem),
-    repeating-linear-gradient(90deg, #dcb58a 0 8.9rem, #a97b52 8.9rem 9rem);
-  border-bottom: 0.35rem solid #a97b52;
+    repeating-linear-gradient(
+      90deg,
+      var(--home-stone) 0 8.9rem,
+      var(--home-stone-dark) 8.9rem 9rem
+    );
+  border-bottom: 0.35rem solid var(--home-stone-dark);
 }
 
 /* ----------------------------------------------------------------- games */
@@ -273,8 +289,8 @@
   padding: clamp(3rem, 6vw, 5rem) var(--site-gutter) clamp(3rem, 6vw, 4.5rem);
   background:
     linear-gradient(#f0b93f 0 0) 0 1.1rem / 100% 0.35rem no-repeat,
-    #3a3235;
-  color: #fff3e4;
+    var(--home-road);
+  color: var(--home-paint);
 }
 
 .home-games h2,
@@ -307,16 +323,16 @@
   overflow: hidden;
   background:
     linear-gradient(
-      #3a3235 0 1.5rem,
+      var(--home-road) 0 1.5rem,
       transparent 1.5rem calc(100% - 2.5rem),
-      #3a3235 calc(100% - 2.5rem)
+      var(--home-road) calc(100% - 2.5rem)
     ),
     repeating-linear-gradient(
       90deg,
-      #f3e9dd 0 clamp(2.5rem, 5vw, 4.5rem),
-      #3a3235 0 clamp(4.5rem, 9vw, 8rem)
+      var(--home-paint) 0 clamp(2.5rem, 5vw, 4.5rem),
+      var(--home-road) 0 clamp(4.5rem, 9vw, 8rem)
     );
-  border-bottom: 0.35rem solid #a97b52;
+  border-bottom: 0.35rem solid var(--home-stone-dark);
 }
 
 /*
@@ -337,7 +353,8 @@
   --wide: 1;
   left: 56%;
   background-size: 800% 200%;
-  filter: drop-shadow(0 0 1.5px #f3e9dd) drop-shadow(0 0 1px #f3e9dd)
+  filter: drop-shadow(0 0 1.5px var(--home-paint))
+    drop-shadow(0 0 1px var(--home-paint))
     drop-shadow(0 0.4rem 0.3rem rgb(0 0 0 / 0.4));
   animation: home-steps-8 900ms steps(8) infinite;
 }
@@ -442,8 +459,8 @@
   height: 100%;
   min-height: clamp(8rem, 19vw, 13rem);
   place-content: center;
-  border-right: 0.5rem solid #b98e63;
-  background: #e8c69a;
+  border-right: 0.5rem solid #2f727a;
+  background: #6fc2bf;
 }
 
 .home-lights > li:first-child .home-lamp {
@@ -451,7 +468,7 @@
 }
 
 .home-lights > li:last-child .home-lamp {
-  border-bottom: 0.5rem solid #b98e63;
+  border-bottom: 0.5rem solid #2f727a;
   border-radius: 0 0 1.6rem 1.6rem;
 }
 
@@ -463,7 +480,7 @@
   width: clamp(4.9rem, 10.6vw, 8rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #35292a;
+  background: var(--home-dark);
   box-shadow: inset 0 0.6rem 1rem rgb(0 0 0 / 0.5);
   translate: -50% -50%;
 }

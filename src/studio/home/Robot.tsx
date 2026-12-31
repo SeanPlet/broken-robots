@@ -157,14 +157,7 @@ function Signs() {
     <ul className="home-signs">
       {publicGames().map((game) => (
         <li key={game.id}>
-          <Link
-            className="home-sign"
-            to={href(game.route)}
-            style={{
-              background: game.card.colors.surface,
-              color: game.card.colors.ink,
-            }}
-          >
+          <Link className="home-sign" to={href(game.route)}>
             <img
               src={import.meta.env.BASE_URL + game.card.logo.src}
               alt={game.name}
