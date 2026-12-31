@@ -59,7 +59,16 @@ export function resolvePage(
  */
 export const movedSections = {
   route: onceUponADoodle.route,
-  sections: ["books", "doodle", "gallery", "press", "get"],
+  sections: [
+    "books",
+    "how",
+    "drawings",
+    "doodle",
+    "endings",
+    "gallery",
+    "get",
+    "press",
+  ],
 } as const;
 
 /** Where an old home page section lives now, or null if it never moved. */

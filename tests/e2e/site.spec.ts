@@ -91,7 +91,16 @@ test.describe("the studio's home page", () => {
 
 test.describe("old addresses", () => {
   // The home page used to be Once Upon a Doodle's own page.
-  for (const id of ["books", "doodle", "gallery", "press", "get"])
+  for (const id of [
+    "books",
+    "how",
+    "drawings",
+    "doodle",
+    "endings",
+    "gallery",
+    "get",
+    "press",
+  ])
     test(`/#${id} goes on to Once Upon a Doodle`, async ({ page }) => {
       await page.goto(`/#${id}`);
       await expect(page).toHaveURL(`/once-upon-a-doodle/#${id}`);
