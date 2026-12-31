@@ -94,8 +94,12 @@ export interface GameMeta {
     label: string;
     /** One or two sentences, said to someone who has never heard of it. */
     pitch: string;
+    /** What you do in it, in a few words, for the sign at the top. */
+    sign: string;
     /** What the link into the game's page says. */
     action: string;
+    /** The logo at the size it has here. */
+    logo: { src: string; width: number; height: number };
     /** Somebody from the game, looking over the top of the card. */
     cutout: { src: string; width: number; height: number };
     colors: { surface: string; ink: string; accent: string; accentInk: string };

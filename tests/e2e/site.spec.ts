@@ -64,6 +64,42 @@ test.describe("the studio's home page", () => {
     ).not.toHaveAttribute("data-lit");
   });
 
+  test("the robot sits by itself, with a sign of the same size to each game", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const hero = page.locator(".home-hero");
+    await expect(hero.getByRole("img", { name: /retriever|dog/i })).toHaveCount(
+      0,
+    );
+    const signs = hero.locator(".home-sign");
+    await expect(signs).toHaveCount(2);
+    const [doodle, fetch] = await signs.evaluateAll((all) =>
+      all.map((sign) => (sign as HTMLElement).offsetWidth),
+    );
+    expect(Math.abs(doodle - fetch)).toBeLessThan(2);
+    for (const picture of await signs.locator("img").all())
+      await expect(picture).toBeInViewport();
+    await signs.filter({ hasText: "Draw a bedtime story" }).click();
+    await expect(page).toHaveURL("/once-upon-a-doodle/");
+    await expect(page.locator(".transition-layer")).toHaveCount(0);
+  });
+
+  test("the robot's lights take turns until one is pressed", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const lit = page.locator(".home-robot-lamp[data-lit]");
+    await expect(lit).toHaveCount(1);
+    await expect(lit).toHaveAttribute("data-lamp", "green");
+    await expect(lit).toHaveAttribute("data-lamp", "amber", {
+      timeout: 8_000,
+    });
+    // With motion off they are simply all on.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(lit).toHaveCount(3);
+  });
+
   test("a card leads into its game, with that game's own way in", async ({
     page,
   }) => {

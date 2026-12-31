@@ -1,17 +1,18 @@
 /*
  * The studio's front door: a street corner in the logo's colours. The robot
- * and its dog sit on the kerb, the games are on the road, and a crossing
- * leads over to the studio's story.
+ * sits on the kerb beside a sign to each game, the games are on the road, and
+ * a crossing leads over to the studio's story. It belongs to the studio, so no
+ * game gets more of it than another.
  */
+@property --home-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 .home-inner {
   max-width: var(--site-max);
   margin: 0 auto;
-}
-
-.home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -37,11 +38,44 @@
 .home-robot {
   position: relative;
   z-index: 1;
-  width: min(100%, (100svh - 10rem) * 1.09);
-  justify-self: end;
-  aspect-ratio: 784 / 720;
-  /* They sit on the kerb, not behind it. */
+  width: 100%;
+  aspect-ratio: 510 / 720;
+}
+
+.home-hero .home-robot {
+  width: min(94%, (100svh - 9.5rem) * 0.708, 35rem);
+  justify-self: center;
+  /* It sits on the kerb, not behind it. */
   margin-bottom: -0.9rem;
+  --home-glow: transparent;
+  transition: --home-glow 700ms ease;
+}
+
+/* Whichever lamp is on lights up the corner. */
+.home-hero .home-robot::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 41%;
+  left: 60%;
+  width: 210%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--home-glow), transparent);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.home-robot[data-lamp="red"] {
+  --home-glow: rgb(255 104 74 / 0.34);
+}
+
+.home-robot[data-lamp="amber"] {
+  --home-glow: rgb(255 196 56 / 0.5);
+}
+
+.home-robot[data-lamp="green"] {
+  --home-glow: rgb(150 232 110 / 0.36);
 }
 
 .home-robot > img,
@@ -107,23 +141,12 @@
   }
 }
 
-.home-robot-dog {
-  transform-origin: 50% 100%;
-  animation: home-pant 1.3s ease-in-out infinite;
-}
-
-@keyframes home-pant {
-  50% {
-    transform: scaleY(1.014);
-  }
-}
-
 .home-robot-says {
   position: absolute;
-  top: 8%;
-  left: 69%;
+  top: 17%;
+  left: 80%;
   width: max-content;
-  max-width: min(16rem, 42%);
+  max-width: 10rem;
   padding: 0.7rem 1rem;
   border-radius: 1.1rem 1.1rem 1.1rem 0.2rem;
   background: #fffaf3;
@@ -141,12 +164,15 @@
   }
 }
 
+/* In front of the light, on phones too, where it comes first. */
 .home-hero-words {
-  align-self: center;
-  padding-bottom: 3rem;
+  position: relative;
+  z-index: 2;
 }
 
+/* On a low screen the name gives way, so the signs and the kerb still show. */
 .home-hero h1 {
+  max-width: max(22rem, (81svh - 19.5rem) * 2.05);
   margin: 0;
 }
 
@@ -170,8 +196,65 @@
   text-wrap: balance;
 }
 
-.home-hero .home-actions {
-  margin-left: 0.5rem;
+/* The signs stand on the kerb. */
+.home-signs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin: 0 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.home-signs li {
+  position: relative;
+  padding-bottom: clamp(2rem, 7svh, 4.5rem);
+}
+
+/* Its two posts. */
+.home-signs li::before {
+  content: "";
+  position: absolute;
+  inset: 2rem 22% 0;
+  border: solid #7d5234;
+  border-width: 0 0.8rem;
+}
+
+.home-sign {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 1.15rem 1rem 1rem;
+  border-radius: 1.1rem;
+  box-shadow:
+    inset 0 0 0 0.3rem #fffaf3,
+    inset 0 0 0 0.45rem rgb(74 35 24 / 0.35),
+    0 0 0 0.2rem #7d5234,
+    0 0.5rem 1rem rgb(74 35 24 / 0.22);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  transform-origin: 50% 100%;
+  transition: transform 220ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.home-sign:hover,
+.home-sign:focus-visible {
+  transform: translateY(-0.3rem) rotate(-1.2deg);
+}
+
+.home-sign img {
+  width: auto;
+  max-width: 88%;
+  height: clamp(4rem, 12svh, 7rem);
+  object-fit: contain;
 }
 
 /* Kerbstones, then the road. */
@@ -236,44 +319,82 @@
   border-bottom: 0.35rem solid #a97b52;
 }
 
-.home-crossing-dog {
+/*
+ * The two who cross: sprites with their steps side by side. The pencil is cut
+ * out of paper, or its dark legs would be lost on the road.
+ */
+.home-crossing span {
   position: absolute;
-  bottom: 1.5rem;
-  left: 58%;
-  width: clamp(9rem, 17vw, 14.5rem);
-  height: auto;
-  filter: drop-shadow(0 0.6rem 0.35rem rgb(0 0 0 / 0.35));
+  bottom: 1.75rem;
+  width: calc(var(--tall) * var(--wide));
+  height: var(--tall);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0.4rem 0.3rem rgb(0 0 0 / 0.4));
+}
+
+.home-crossing .home-crossing-pencil {
+  --tall: clamp(6.5rem, 12vw, 10rem);
+  --wide: 1;
+  left: 56%;
+  background-size: 800% 200%;
+  filter: drop-shadow(0 0 1.5px #f3e9dd) drop-shadow(0 0 1px #f3e9dd)
+    drop-shadow(0 0.4rem 0.3rem rgb(0 0 0 / 0.4));
+  animation: home-steps-8 900ms steps(8) infinite;
+}
+
+.home-crossing .home-crossing-dog {
+  --tall: clamp(4.5rem, 8.5vw, 7rem);
+  --wide: 1.328;
+  left: 26%;
+  background-size: 1200% 100%;
+  animation: home-steps-12 560ms steps(12) infinite;
+}
+
+@keyframes home-steps-8 {
+  to {
+    background-position-x: calc(var(--tall) * var(--wide) * -8);
+  }
+}
+
+@keyframes home-steps-12 {
+  to {
+    background-position-x: calc(var(--tall) * var(--wide) * -12);
+  }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion-paused]) .home-crossing-pencil {
+      animation:
+        home-steps-8 900ms steps(8) infinite,
+        home-cross-pencil linear both;
+      animation-timeline: auto, view();
+    }
+
     html:not([data-motion-paused]) .home-crossing-dog {
-      animation: home-cross linear both;
-      animation-timeline: view();
+      animation:
+        home-steps-12 560ms steps(12) infinite,
+        home-cross-dog linear both;
+      animation-timeline: auto, view();
     }
   }
 }
 
-/* Runs the way it faces, to the left, bounding as it goes. */
-@keyframes home-cross {
-  0% {
-    left: 100%;
-    transform: none;
+@keyframes home-cross-pencil {
+  from {
+    left: 30%;
   }
-  12%,
-  37%,
-  62%,
-  87% {
-    transform: translateY(-14%) rotate(3deg);
+  to {
+    left: 82%;
   }
-  25%,
-  50%,
-  75% {
-    transform: translateY(0) rotate(-2deg);
+}
+
+@keyframes home-cross-dog {
+  from {
+    left: -12%;
   }
-  100% {
-    left: -18%;
-    transform: none;
+  to {
+    left: 64%;
   }
 }
 
@@ -378,23 +499,26 @@
 
 /* --------------------------------------------------------------- contact */
 
+/* Looks over the edge of the footer, as somebody does over each card. */
 .home-contact-art {
   position: absolute;
-  top: 0;
   right: 0;
-  display: flex;
-  gap: 1rem;
-  opacity: 0.8;
+  bottom: calc(-1 * clamp(4rem, 9vw, 7rem));
+  width: 13rem;
+  height: 14rem;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.home-contact-art img {
-  width: 2.1rem;
-  transform: rotate(38deg);
-}
+/* --------------------------------------------------------------- tablets */
 
-.home-contact-art img:nth-child(2) {
-  margin-top: 1.1rem;
+/* Less room between the robot and its name. */
+@media (max-width: 78rem) {
+  .home-robot-says {
+    max-width: 7.5rem;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.95rem;
+  }
 }
 
 /* ---------------------------------------------------------------- phones */
@@ -422,22 +546,41 @@
     margin: 1rem auto 1.25rem;
   }
 
-  .home-hero .home-actions {
-    justify-content: center;
-    margin: 0;
+  /* Hung up instead of standing, as the robot comes next. */
+  .home-signs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    max-width: 30rem;
+    margin: 0 auto;
   }
 
-  .home-robot {
-    width: min(100%, 27rem);
-    justify-self: center;
+  .home-signs li {
+    padding: 0;
+  }
+
+  .home-signs li::before {
+    content: none;
+  }
+
+  .home-sign {
+    padding-inline: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .home-hero .home-robot {
+    width: min(72%, 19rem);
+    margin-left: -4rem;
   }
 
   .home-robot-says {
-    top: 4%;
-    right: 0;
-    left: auto;
-    max-width: 38%;
+    left: 79%;
+    max-width: 7.75rem;
+    padding: 0.6rem 0.8rem;
     font-size: 0.95rem;
+  }
+
+  .home-contact-art {
+    display: none;
   }
 
   .home-story-inner {

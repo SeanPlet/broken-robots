@@ -10,8 +10,10 @@ Last updated: 31 December 2026.
 Branch `feat/studio-hub-and-go-fetch`, not merged or deployed yet. The site
 before it is kept on `backup/site-2026-12-31`.
 
-- **The studio has its own home page**: the studio's robot, a card for each
-  game with a loop of real play, the studio's story, community and contact.
+- **The studio has its own home page**: the studio's robot, a road sign and a
+  card for each game, the studio's story, community and contact. It belongs to
+  the studio: at the owner's request no game gets more of it than another, so
+  the robot is alone in the hero, as in the logo.
 - **Once Upon a Doodle moved to `/once-upon-a-doodle/`**, otherwise as it was.
   New: its stores in the hero, questions and answers, the community link. Old section links go on to it.
 - **Go Fetch! has a page**, `/go-fetch/`, in the game's own look, made from the

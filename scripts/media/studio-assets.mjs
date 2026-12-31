@@ -1,10 +1,11 @@
 // The studio's own public files, made from its logo and favicon in
 // src/studio/assets: the site favicon, a PNG logo for press and structured
-// data, and the share card used by studio pages.
+// data, the share card used by studio pages, and small copies of the games'
+// logos for the home page.
 //
 //   node scripts/media/studio-assets.mjs [--art=<studio art folder>]
 //
-// The home page's robot, dog and lettering come from the studio's approved
+// The home page's robot and lettering come from the studio's approved
 // colour art, which lives with the games (assets/branding/studio). Given that
 // folder, the script copies its pieces for the web and draws the share card
 // from them; without it, both are left as they are.
@@ -33,6 +34,19 @@ for (const width of [240, 480, 960])
     .webp({ quality: 90, alphaQuality: 100 })
     .toFile(join(assets, `studio-logo-${width}.webp`));
 
+// The games' logos at the size the home page shows them.
+for (const [folder, name] of [
+  ["go-fetch", "go-fetch-logo"],
+  ["once-upon-a-doodle", "once-upon-a-doodle-logo"],
+]) {
+  const file = join(root, "public", "games", folder, name);
+  const { width, height } = await sharp(`${file}.png`)
+    .resize({ width: 560 })
+    .webp({ quality: 88, alphaQuality: 95, effort: 6 })
+    .toFile(`${file}-560.webp`);
+  console.log(`${name}-560.webp: ${width} × ${height}`);
+}
+
 const art = process.argv
   .find((argument) => argument.startsWith("--art="))
   ?.slice(6);
@@ -47,32 +61,25 @@ if (art) {
     "marks",
     "word_broken",
     "word_robot",
-    "ball",
-    "paw_big",
-    "dog_sit",
-    "dog_run_a",
   ])
     await sharp(join(art, `${name}.png`))
       .webp({ quality: 90, alphaQuality: 95, effort: 6 })
       .toFile(join(pieces, `${name.replaceAll("_", "-")}.webp`));
 
-  // The studio's title picture is 1920 × 1080; these are its own positions.
+  // The robot and its name, as they sit in the studio's own title picture,
+  // without the dog that joins them there: that belongs to Go Fetch!.
   const picture = await sharp({
-    create: { width: 1920, height: 1080, channels: 3, background: "#fddfc0" },
+    create: { width: 1760, height: 924, channels: 3, background: "#fddfc0" },
   })
     .composite(
       Object.entries({
-        robot: [108, 148],
-        lamp_red: [312, 326],
-        lamp_yellow: [352, 420],
-        lamp_green: [384, 520],
-        marks: [493, 138],
-        word_broken: [780, 297],
-        word_robot: [853, 526],
-        ball: [960, 798],
-        paw_big: [1113, 816],
-        paw_small: [1194, 840],
-        dog_sit: [578, 452],
+        robot: [120, 118],
+        lamp_red: [324, 296],
+        lamp_yellow: [364, 390],
+        lamp_green: [396, 490],
+        marks: [505, 108],
+        word_broken: [668, 244],
+        word_robot: [741, 473],
       }).map(([name, [left, top]]) => ({
         input: join(art, `${name}.png`),
         left,
@@ -82,7 +89,6 @@ if (art) {
     .png()
     .toBuffer();
   await sharp(picture)
-    .extract({ left: 24, top: 40, width: 1840, height: 966 })
     .resize(1200, 630)
     .jpeg({ quality: 88, mozjpeg: true })
     .toFile(join(out, "share.jpg"));

@@ -51,8 +51,10 @@ export function GameCard({ game }: { game: GameMeta }) {
           />
           <h3 className="game-card-logo">
             <img
-              src={base + game.logo}
+              src={base + card.logo.src}
               alt={game.name}
+              width={card.logo.width}
+              height={card.logo.height}
               loading="lazy"
               decoding="async"
             />

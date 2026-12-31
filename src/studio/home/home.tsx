@@ -4,13 +4,15 @@ import { GameCard } from "../../components/GameCard.tsx";
 import { Reveal } from "../../components/Reveal.tsx";
 
 import { publicGames } from "../../games/catalog.ts";
-import dogRunning from "../assets/art/dog-run-a.webp";
+import dogRunning from "../../games/go-fetch/assets/brand/gallop.webp";
+import pencilWalking from "../../games/once-upon-a-doodle/assets/ui/mascot.webp";
+
 import lampAmber from "../assets/art/lamp-yellow.webp";
 import lampGreen from "../assets/art/lamp-green.webp";
 import lampRed from "../assets/art/lamp-red.webp";
-import paw from "../assets/art/paw-big.webp";
+
 import { studio } from "../studio.ts";
-import { Robot } from "./Robot.tsx";
+import { Robot, RobotPeeking } from "./Robot.tsx";
 import "./home.css";
 
 export const navLinks: PageNavLink[] = [
@@ -47,18 +49,17 @@ function Games() {
   );
 }
 
-/** The zebra crossing out of the games and into the story. */
+/** The zebra crossing out of the games, with somebody from each on it. */
 function Crossing() {
   return (
     <div className="home-crossing" aria-hidden="true">
-      <img
+      <span
+        className="home-crossing-pencil"
+        style={{ backgroundImage: `url(${pencilWalking})` }}
+      />
+      <span
         className="home-crossing-dog"
-        src={dogRunning}
-        alt=""
-        width="442"
-        height="339"
-        loading="lazy"
-        decoding="async"
+        style={{ backgroundImage: `url(${dogRunning})` }}
       />
     </div>
   );
@@ -135,13 +136,4 @@ function Beat({ lamp, art, title, text }: (typeof beats)[number]) {
   );
 }
 
-/** A paw print or two beside the contact card. */
-export function ContactArt() {
-  return (
-    <div className="home-contact-art" aria-hidden="true">
-      <img src={paw} alt="" width="53" height="48" loading="lazy" />
-      <img src={paw} alt="" width="53" height="48" loading="lazy" />
-      <img src={paw} alt="" width="53" height="48" loading="lazy" />
-    </div>
-  );
-}
+export { RobotPeeking as ContactArt };
