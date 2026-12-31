@@ -1,10 +1,10 @@
 import {
   createContext,
+  startTransition,
   useContext,
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -13,20 +13,6 @@ import {
 // looping video and decorative animation, as WCAG 2.2.2 asks).
 
 const query = "(prefers-reduced-motion: reduce)";
-
-function subscribe(listener: () => void) {
-  const preference = window.matchMedia(query);
-  preference.addEventListener("change", listener);
-  return () => preference.removeEventListener("change", listener);
-}
-
-export function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
 
 interface Motion {
   /** True when nothing should move on its own. */
@@ -47,13 +33,23 @@ const MotionContext = createContext<Motion>({
 export const storageKey = "brs-motion-paused";
 
 export function MotionProvider({ children }: { children: ReactNode }) {
-  const reduced = usePrefersReducedMotion();
-  // Read after hydration: the prerendered HTML cannot know the choice.
+  const [reduced, setReduced] = useState(false);
   const [paused, setPausedState] = useState(false);
+  // Both are read after hydration, because the prerendered HTML cannot know
+  // them, and in transitions: an urgent change here, while the page's own
+  // module is still arriving, would make React throw the prerendered page
+  // away and show an empty one until it has.
+  useEffect(() => {
+    const preference = window.matchMedia(query);
+    const read = () => startTransition(() => setReduced(preference.matches));
+    read();
+    preference.addEventListener("change", read);
+    return () => preference.removeEventListener("change", read);
+  }, []);
   useEffect(() => {
     try {
       if (window.localStorage.getItem(storageKey) === "true")
-        setPausedState(true);
+        startTransition(() => setPausedState(true));
     } catch {
       // Storage may be unavailable (private browsing); motion plays.
     }

@@ -1,4 +1,4 @@
-import { gamePath, publicGames, type Page } from "../games/catalog.ts";
+import { publicGames, studioPages, type Page } from "../games/catalog.ts";
 import { href, Link } from "../platform/router.tsx";
 import { useMotion } from "../platform/motion.tsx";
 import { studio } from "./studio.ts";
@@ -13,25 +13,23 @@ export function StudioFooter({ page }: { page: Page }) {
         <nav className="studio-footer-links" aria-label="Footer">
           <ul>
             <li>
-              <Link to={href("")}>{studio.name}</Link>
+              <Link
+                to={href("")}
+                aria-current={page.kind === "home" ? "page" : undefined}
+              >
+                {studio.name}
+              </Link>
             </li>
-            {/* The featured game is the home page, linked just above. */}
-            {publicGames()
-              .filter((game) => gamePath(game) !== "")
-              .map((game) => (
-                <li key={game.id}>
-                  <Link
-                    to={href(gamePath(game))}
-                    aria-current={
-                      page.kind === "game" && page.game.id === game.id
-                        ? "page"
-                        : undefined
-                    }
-                  >
-                    {game.name}
-                  </Link>
-                </li>
-              ))}
+            {publicGames().map((game) => (
+              <li key={game.id}>
+                <Link
+                  to={href(game.route)}
+                  aria-current={game.id === page.game?.id ? "page" : undefined}
+                >
+                  {game.name}
+                </Link>
+              </li>
+            ))}
             <li>
               <a href={`mailto:${studio.email}`}>{studio.email}</a>
             </li>
@@ -42,6 +40,14 @@ export function StudioFooter({ page }: { page: Page }) {
                 </a>
               </li>
             ))}
+            <li>
+              <Link
+                to={href(studioPages.privacy)}
+                aria-current={page.kind === "privacy" ? "page" : undefined}
+              >
+                Privacy
+              </Link>
+            </li>
           </ul>
         </nav>
         {!reduced && (

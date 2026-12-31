@@ -1,13 +1,19 @@
 # Broken Robot Studios website
 
 The website of Broken Robot Studios, an independent game studio in South
-Africa, at <https://brokenrobotstudio.co.za/>. It currently features one game,
-**Once Upon a Doodle**, and is built to take more games later without a
-redesign.
+Africa, at <https://brokenrobotstudio.co.za/>. The studio has a home page, and
+each game has a page of its own, in its own style:
 
-The site is one page. `/` presents Once Upon a Doodle from top to bottom,
-in the game's own style, and ends with the studio, contact and footer. The
-navigation scrolls to sections of that page.
+| Address                | Page                                                 |
+| ---------------------- | ---------------------------------------------------- |
+| `/`                    | The studio: its games, its story, community, contact |
+| `/once-upon-a-doodle/` | **Once Upon a Doodle**                               |
+| `/go-fetch/`           | **Go Fetch!**                                        |
+| `/privacy/`            | What the website and each game do with information   |
+| `/games.json`          | The public facts about each game, for other tools    |
+
+Links to sections of the old one-page site (`/#gallery`, `/#press` and so on)
+go on to Once Upon a Doodle's page. `/#story` is the studio's story.
 
 React 19, TypeScript and Vite. Every page is prerendered to static HTML and
 then hydrated, and the site is served by GitHub Pages.
@@ -43,18 +49,20 @@ Chromium, or set `TEST_BROWSER`.
 
 ## Where things are
 
-| Path                                  | What it is                                                                    |
-| ------------------------------------- | ----------------------------------------------------------------------------- |
-| `src/app/`                            | The page stage, page transitions, shared styles                               |
-| `src/platform/`                       | Routing, `<head>` tags, motion preferences, transitions                       |
-| `src/studio/`                         | Studio navigation, studio section and contact, footer, 404                    |
-| `src/games/catalog.ts`, `registry.ts` | The game registry: every game's facts, and its lazily loaded experience       |
-| `src/games/once-upon-a-doodle/`       | Once Upon a Doodle's whole experience: theme, sections, art, media, page turn |
-| `scripts/build/prerender.mjs`         | Writes each route's HTML after `vite build`                                   |
-| `scripts/media/`                      | Brings the game's art, footage and facts into the site (see `docs/MEDIA.md`)  |
-| `public/`                             | Files served under fixed names: hero video, share cards, logos, press kit     |
-| `tests/`                              | Unit tests (`tests/unit`) and browser tests (`tests/e2e`)                     |
-| `archive/brickhold/`                  | The previous site's content and media, kept out of the build                  |
+| Path                                  | What it is                                                                          |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `src/app/`                            | The page stage, page transitions, shared styles                                     |
+| `src/platform/`                       | Routing, `<head>` tags, motion preferences, transitions                             |
+| `src/components/`                     | Pieces every game can use: cards, badges, status lights, gallery, FAQ, requirements |
+| `src/studio/`                         | The studio's own pages (home, privacy, 404), navigation, contact, footer            |
+| `src/games/catalog.ts`, `registry.ts` | The game registry: every game's facts, and its lazily loaded page                   |
+| `src/games/once-upon-a-doodle/`       | Once Upon a Doodle's page: theme, sections, art, media, page turn                   |
+| `src/games/go-fetch/`                 | Go Fetch!'s page: theme, sections, dogs, media, its own way in                      |
+| `scripts/build/prerender.mjs`         | Writes each route's HTML after `vite build`                                         |
+| `scripts/media/`                      | Brings each game's art, footage and facts into the site (see `docs/MEDIA.md`)       |
+| `public/`                             | Files served under fixed names: share cards, logos, card loops, press kits          |
+| `tests/`                              | Unit tests (`tests/unit`) and browser tests (`tests/e2e`)                           |
+| `archive/`                            | The previous site's content and media, kept out of the build                        |
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the site fits
   together and how to add a game.
@@ -65,16 +73,18 @@ Chromium, or set `TEST_BROWSER`.
 
 ## Media
 
-Everything Once Upon a Doodle shows here comes from the game itself: its own
-UI art, book covers, stickers and logo, and footage recorded from the running
-game. Nothing is redrawn or generated. The game project is only ever read, and
-recording happens in a temporary copy of it.
+Everything a game's page shows comes from the game itself: its own art, icons
+and logo, and pictures and footage recorded from the running game. The game
+projects are only ever read, and recording happens in a temporary copy.
 
 ```powershell
 npm run media:import      # the game's art and facts
 npm run media:capture -- --look=room              # record footage (Godot)
 npm run media:encode -- --work=<capture folder>   # cut and compress it
 npm run media:press-kit -- --work=<capture folder>
+npm run media:card        # its loop on the studio's home page
+npm run media:go-fetch:encode -- --work=<captures> --game=<go-fetch checkout>
+npm run media:go-fetch:press-kit -- --work=<captures>
 npm run media:studio      # studio favicon, logo and share card
 ```
 

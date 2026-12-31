@@ -10,37 +10,71 @@ export const onceUponADoodle = {
   status: "in-development",
   statusLabel: "In development",
   visibility: "public",
-  featured: true,
   tagline: "Every drawing tells a different story.",
   summary:
     "A dad reads his child a bedtime story, but the pictures are missing. Draw them yourself, and the book uses exactly what you drew.",
-  platforms: ["Windows PC"],
+  platforms: [
+    {
+      id: "steam",
+      stage: "in-development",
+      device: "Windows PC",
+      note: "Where it comes out first. Draw with a mouse.",
+    },
+    {
+      id: "google-play",
+      stage: "exploring",
+      device: "Android tablets",
+      note: "Drawing with a finger or a pen has to feel right first.",
+    },
+    {
+      id: "huawei-appgallery",
+      stage: "exploring",
+      device: "Huawei tablets",
+      note: "The same question, on Huawei’s own tablets.",
+    },
+  ],
   // The game has no Steam App ID yet, so there is no store page to link to.
   storeLinks: [],
+  privacy:
+    "The version being made for Steam needs no account and makes no connection of its own. Drawings and storybooks stay on your computer, and nothing is shared unless you save a file and send it to somebody yourself.",
   thumbnail: "games/once-upon-a-doodle/thumbnail.webp",
-  logo: "games/once-upon-a-doodle/once-upon-a-doodle-logo.png",
-  favicon: "games/once-upon-a-doodle/favicon.png",
-  hero: {
-    poster: "games/once-upon-a-doodle/hero-room-poster.webp",
+  card: {
+    poster: "games/once-upon-a-doodle/card-poster.webp",
     video: [
       {
-        src: "games/once-upon-a-doodle/hero-room.webm",
+        src: "games/once-upon-a-doodle/card.webm",
         type: 'video/webm; codecs="av01.0.08M.08"',
       },
       {
-        src: "games/once-upon-a-doodle/hero-room-hevc.mp4",
-        type: 'video/mp4; codecs="hvc1.1.6.L120.90"',
-      },
-      {
-        src: "games/once-upon-a-doodle/hero-room.mp4",
+        src: "games/once-upon-a-doodle/card.mp4",
         type: 'video/mp4; codecs="avc1.640028"',
       },
     ],
+    label:
+      "A green dragon is drawn in the storybook. It appears in the cave and breathes fire at the knight.",
+    pitch:
+      "Dad reads the bedtime story, but the pictures are missing. Draw them, and the book uses exactly what you drew, even if it is a banana.",
+    action: "Open the storybook",
+    cutout: {
+      src: "games/once-upon-a-doodle/cutout.webp",
+      width: 260,
+      height: 200,
+    },
+    colors: {
+      surface: "#1b2035",
+      ink: "#fff4dc",
+      accent: "#d6a14d",
+      accentInk: "#352a25",
+    },
   },
+  logo: "games/once-upon-a-doodle/once-upon-a-doodle-logo.png",
+  favicon: "games/once-upon-a-doodle/favicon.png",
+  fonts: ["fraunces-latin-full-normal", "nunito-latin-wght-normal"],
+  pressKit: "press/once-upon-a-doodle-press-kit.zip",
   seo: {
     title: "Once Upon a Doodle | A bedtime story you draw yourself",
     description:
-      "A dad reads a bedtime story, but the pictures are missing. Draw them yourself and the book uses exactly what you drew. A cozy storytelling game for PC.",
+      "A dad reads a bedtime story, but the pictures are missing. Draw them yourself and the book uses exactly what you drew. A cozy storytelling game in development for Steam.",
     image: {
       path: "games/once-upon-a-doodle/share.jpg",
       width: 1200,

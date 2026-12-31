@@ -1,0 +1,48 @@
+.gf-get {
+  padding-bottom: clamp(6rem, 11vw, 9rem);
+}
+
+.gf-get .platform-badges {
+  margin-top: 2.5rem;
+}
+
+.gf-get .platform-badge {
+  border: 3px solid var(--gf-edge);
+  border-radius: 1.6rem;
+  background: var(--gf-surface);
+  box-shadow: inset 0 -6px 0 var(--gf-lip);
+  padding-bottom: 1.6rem;
+}
+
+/* Steam comes first, and gets the most room. */
+@media (min-width: 60rem) {
+  .gf-get .platform-badges[data-detailed] {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+}
+
+.gf-get-actions {
+  margin-top: 1.5rem;
+}
+
+.gf-get-more {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+.gf-get-more h3 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+.gf-get .requirements dl > div {
+  border-color: rgb(48 44 56 / 0.18);
+}
+
+@media (max-width: 60rem) {
+  .gf-get-more {
+    grid-template-columns: 1fr;
+  }
+}

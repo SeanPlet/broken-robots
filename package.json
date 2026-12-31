@@ -21,6 +21,9 @@
     "media:capture": "node scripts/media/once-upon-a-doodle/capture.mjs",
     "media:encode": "node scripts/media/once-upon-a-doodle/encode.mjs",
     "media:press-kit": "node scripts/media/once-upon-a-doodle/press-kit.mjs",
+    "media:card": "sh scripts/media/once-upon-a-doodle/card.sh",
+    "media:go-fetch:encode": "node scripts/media/go-fetch/encode.mjs",
+    "media:go-fetch:press-kit": "node scripts/media/go-fetch/press-kit.mjs",
     "media:studio": "node scripts/media/studio-assets.mjs"
   },
   "dependencies": {

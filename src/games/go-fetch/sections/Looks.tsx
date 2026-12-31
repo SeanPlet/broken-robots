@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { Reveal } from "../../../components/Reveal.tsx";
+import { facts } from "../data/facts.ts";
+import { Heading, Hill, Icon } from "../kit.tsx";
+import "./looks.css";
+
+const files = import.meta.glob<string>("../media/looks/*.webp", {
+  eager: true,
+  import: "default",
+});
+const look = (index: number, width: 280 | 560) =>
+  files[`../media/looks/look-${String(index).padStart(2, "0")}-${width}.webp`];
+
+/** Each dog in two sets of clothes, as the capture dressed them. */
+const pack = [
+  [
+    "golden retriever",
+    "a straw hat and a flower garland",
+    "a royal crown and a starry cape",
+  ],
+  ["corgi", "a hero cape", "a party hat and a bow tie"],
+  ["dachshund", "a raincoat and rain hat", "a striped jumper"],
+  ["cocker spaniel", "a flower crown", "a checked bandana"],
+  ["border collie", "a dotted bandana", "a frosty hat and a snowflake jumper"],
+  ["husky", "a snowflake hat and a knitted scarf", "a puddle coat"],
+] as const;
+
+const groups = [
+  ["shop-hats", facts.looks.hats, "hats"],
+  ["shop-neck", facts.looks.neck, "things for the neck"],
+  ["shop-outfits", facts.looks.outfits, "outfits"],
+  ["icon-collar", facts.looks.collars, "collars"],
+  ["icon-ball", facts.looks.balls, "ball colours"],
+  ["icon-home", facts.looks.home, "things for the yard"],
+] as const;
+
+/** The pack, dressed up. Pressing a dog changes its clothes. */
+export function Looks() {
+  const [second, setSecond] = useState<boolean[]>(pack.map(() => false));
+  return (
+    <section
+      id="looks"
+      className="gf-section gf-looks"
+      data-ground="grass"
+      aria-labelledby="looks-heading"
+    >
+      <Hill flip />
+      <div className="gf-inner">
+        <Heading id="looks-heading" title="Make it yours.">
+          A straw hat for the sun, a cape for no reason at all. Pick a dog to
+          change their clothes.
+        </Heading>
+        <ul className="gf-pack">
+          {pack.map(([breed, first, other], index) => {
+            const number = second[index] ? index + 6 : index;
+            return (
+              <Reveal as="li" key={breed} delay={index * 60}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSecond((all) =>
+                      all.map((value, at) => (at === index ? !value : value)),
+                    )
+                  }
+                >
+                  <img
+                    key={number}
+                    src={look(number, 280)}
+                    srcSet={`${look(number, 280)} 280w, ${look(number, 560)} 560w`}
+                    sizes="(max-width: 48rem) 44vw, 15rem"
+                    width="280"
+                    height="344"
+                    alt={`The ${breed} wearing ${second[index] ? other : first}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="visually-hidden">. Change clothes</span>
+                </button>
+              </Reveal>
+            );
+          })}
+        </ul>
+        <div className="gf-looks-shop gf-panel">
+          <ul>
+            {groups.map(([icon, items, name]) => (
+              <li key={icon}>
+                <Icon name={icon} size={40} />
+                <span>
+                  <strong>{items.length}</strong> {name}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Icon name="icon-tag" size={30} /> Looks cost gold tags, and gold
+            tags come from playing: finish an area, win a heart, catch the toy.
+            The yard can have a paddling pool, garden lights, or a golden statue
+            of a very good dog.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

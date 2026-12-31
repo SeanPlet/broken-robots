@@ -1,0 +1,162 @@
+/* The yard is one 16:9 picture that always covers its window; the dog and the
+   ball are placed on it in per cent, so they stay where the game put them. */
+.gf-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: min(100svh, 62rem);
+  overflow: hidden;
+  background: var(--gf-path);
+}
+
+.gf-hero-window {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.gf-yard {
+  position: absolute;
+  aspect-ratio: 16 / 9;
+}
+
+.gf-hero .gf-yard {
+  top: 50%;
+  left: 50%;
+  width: max(100%, 100svh * 16 / 9);
+  translate: -50% -50%;
+}
+
+/* Out of the flow, so its own size never stretches the yard. */
+.gf-yard-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gf-yard .live-dog {
+  position: absolute;
+}
+
+.gf-ball {
+  position: absolute;
+  bottom: 12%;
+  left: 54%;
+  width: 4.6%;
+  min-width: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.gf-ball img {
+  width: 100%;
+  filter: drop-shadow(0 3px 2px rgb(48 44 56 / 0.35));
+}
+
+.gf-hero-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 33rem);
+  min-height: min(100svh, 62rem);
+  margin-left: max(
+    var(--site-gutter),
+    (100vw - var(--site-max)) / 2 - var(--site-gutter) * 0.5
+  );
+  padding: calc(var(--site-nav-height) + 1rem) 0 2.5rem;
+}
+
+.gf-hero h1 {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1.6rem;
+}
+
+.gf-hero h1 img {
+  width: min(24rem, 82%);
+  margin: 0 auto;
+}
+
+.gf-hero-panel {
+  display: grid;
+  gap: 0.9rem;
+  padding: 2.6rem clamp(1.25rem, 3vw, 2rem) 1.75rem;
+  background: rgb(255 243 220 / 0.95);
+}
+
+.gf-hero-tagline {
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.gf-hero-panel .status-light {
+  align-items: flex-start;
+  font-size: 0.95rem;
+}
+
+.gf-hero-panel .status-light-lamps {
+  margin-top: 0.15em;
+}
+
+@media (max-width: 60rem) {
+  .gf-hero {
+    min-height: 0;
+    background: var(--gf-surface);
+  }
+
+  .gf-hero-window {
+    position: relative;
+    height: min(66svh, 34rem);
+    container-type: size;
+  }
+
+  /* The dog, 70% along the picture, in the middle of the window, unless that
+     would leave a gap beside the picture's right edge. */
+  .gf-hero .gf-yard {
+    --yard: max(100cqw, 100cqh * 16 / 9);
+
+    top: auto;
+    right: min(0px, 50cqw - 0.3 * var(--yard));
+    bottom: 0;
+    left: auto;
+    width: var(--yard);
+    translate: 0;
+  }
+
+  /* The logo stands on the path in front of the dog, on the card's edge. */
+  .gf-hero-words {
+    width: auto;
+    min-height: 0;
+    margin: -6.25rem var(--site-gutter) 0;
+    padding: 0 0 4rem;
+  }
+
+  .gf-hero h1 {
+    margin-bottom: -1.5rem;
+  }
+
+  .gf-hero h1 img {
+    width: min(58vw, 16rem);
+  }
+
+  .gf-hero-panel {
+    padding-top: 2.25rem;
+  }
+
+  .gf-hero-panel .gf-button {
+    flex: 1 1 12rem;
+  }
+
+  .gf-ball {
+    left: 78%;
+    bottom: 22%;
+  }
+}

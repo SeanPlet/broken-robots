@@ -1,15 +1,24 @@
 import type { GameMeta } from "./types.ts";
+import { goFetch } from "./go-fetch/meta.ts";
 import { onceUponADoodle } from "./once-upon-a-doodle/meta.ts";
 
 // The game registry's data half: every game the site knows about, public or
-// not. The browser half (src/games/registry.ts) adds each game's lazily
-// loaded experience. To add a game, see docs/ARCHITECTURE.md.
-export const gameCatalog: readonly GameMeta[] = [onceUponADoodle];
+// not, in the order the home page shows them. The browser half
+// (src/games/registry.ts) adds each game's lazily loaded experience. To add a
+// game, see docs/ARCHITECTURE.md. This repository is public, so an
+// unannounced game does not belong here, hidden or not.
+export const gameCatalog: readonly GameMeta[] = [onceUponADoodle, goFetch];
+
+/** The studio's own pages, apart from the home page. */
+export const studioPages = {
+  privacy: "privacy/",
+} as const;
 
 /** A page of the site, resolved from its path. */
 export type Page =
-  | { kind: "home"; game: GameMeta }
+  | { kind: "home"; game: null }
   | { kind: "game"; game: GameMeta }
+  | { kind: "privacy"; game: null }
   | { kind: "not-found"; game: null };
 
 /** Games a visitor may see, in catalogue order. */
@@ -17,61 +26,55 @@ export function publicGames(catalog: readonly GameMeta[] = gameCatalog) {
   return catalog.filter((game) => game.visibility === "public");
 }
 
-/** The public game the studio home page introduces. */
-export function featuredGame(catalog: readonly GameMeta[] = gameCatalog) {
-  const visible = publicGames(catalog);
-  const featured = visible.filter((game) => game.featured);
-  if (featured.length > 1)
-    throw new Error(
-      `Only one public game can be featured: ${featured.map((game) => game.id).join(", ")}`,
-    );
-  const game = featured[0] ?? visible[0];
-  if (!game) throw new Error("The site needs at least one public game.");
-  return game;
-}
-
-/**
- * Where a game lives on the site. The featured game is the home page itself:
- * the site is one page, top to bottom, so it has no page of its own. Any
- * other public game has a page at its route.
- */
-export function gamePath(
-  game: GameMeta,
-  catalog: readonly GameMeta[] = gameCatalog,
-) {
-  return game.id === featuredGame(catalog).id ? "" : game.route;
-}
-
 /** Every page the site prerenders (apart from the 404 page), home first. */
 export function pagePaths(catalog: readonly GameMeta[] = gameCatalog) {
-  const games = publicGames(catalog)
-    .map((game) => gamePath(game, catalog))
-    .filter((path) => path !== "");
-  return ["", ...games];
+  return [
+    "",
+    ...publicGames(catalog).map((game) => game.route),
+    ...Object.values(studioPages),
+  ];
 }
 
 /**
  * The page for a path below the site base ("" is the home page). Hidden games
- * are not routed, and neither is the featured game's own route (the home page
- * is its page): their addresses are ordinary missing pages.
+ * are not routed: their addresses are ordinary missing pages.
  */
 export function resolvePage(
   relativePath: string,
   catalog: readonly GameMeta[] = gameCatalog,
 ): Page {
   const path = relativePath.replace(/^\/+/, "").replace(/(index\.html)?$/, "");
-  if (path === "") return { kind: "home", game: featuredGame(catalog) };
+  if (path === "") return { kind: "home", game: null };
   const wanted = path.replace(/\/*$/, "/");
-  const game = publicGames(catalog).find(
-    (entry) => entry.route === wanted && gamePath(entry, catalog) !== "",
-  );
+  if (wanted === studioPages.privacy) return { kind: "privacy", game: null };
+  const game = publicGames(catalog).find((entry) => entry.route === wanted);
   return game ? { kind: "game", game } : { kind: "not-found", game: null };
+}
+
+/**
+ * Sections of Once Upon a Doodle that used to be on the home page, when the
+ * home page was the whole site. Old links to them (`/#gallery`) go on to the
+ * game's own page. `#story` is left out: on the home page it is the studio's
+ * story.
+ */
+export const movedSections = {
+  route: onceUponADoodle.route,
+  sections: ["books", "doodle", "gallery", "press", "get"],
+} as const;
+
+/** Where an old home page section lives now, or null if it never moved. */
+export function movedSection(hash: string) {
+  const id = hash.replace(/^#/, "");
+  return (movedSections.sections as readonly string[]).includes(id)
+    ? `${movedSections.route}#${id}`
+    : null;
 }
 
 /** Checks the catalogue for mistakes that would break routing or sharing. */
 export function validateCatalog(catalog: readonly GameMeta[] = gameCatalog) {
   const problems: string[] = [];
-  const seen = new Map<string, string>();
+  const seen = new Set<string>();
+  const reserved = new Set<string>(Object.values(studioPages));
   for (const game of catalog) {
     for (const [kind, value] of [
       ["id", game.id],
@@ -79,24 +82,32 @@ export function validateCatalog(catalog: readonly GameMeta[] = gameCatalog) {
     ] as const) {
       const key = `${kind}:${value}`;
       if (seen.has(key)) problems.push(`Duplicate ${kind} "${value}"`);
-      seen.set(key, game.id);
+      seen.add(key);
     }
     if (!/^[a-z0-9]+(-[a-z0-9]+)*\/$/.test(game.route))
       problems.push(`${game.id}: route must be a lowercase slug ending in "/"`);
+    if (reserved.has(game.route))
+      problems.push(`${game.id}: "${game.route}" is one of the studio's pages`);
     if (game.seo.description.length > 170)
       problems.push(
         `${game.id}: SEO description is longer than 170 characters`,
       );
-    for (const link of game.storeLinks)
+    if (!game.platforms.length)
+      problems.push(`${game.id}: name at least one platform`);
+    for (const link of game.storeLinks) {
       if (!/^https:\/\//.test(link.url))
         problems.push(`${game.id}: store link "${link.label}" must be https`);
-    if (game.visibility === "hidden" && game.featured)
-      problems.push(`${game.id}: a hidden game cannot be featured`);
+      if (link.kind === "buy" && game.status !== "released")
+        problems.push(`${game.id}: a game that is not out cannot be sold`);
+    }
+    if (game.status !== "released")
+      for (const platform of game.platforms)
+        if (platform.stage === "out-now")
+          problems.push(
+            `${game.id}: ${platform.id} says it is out, but the game is not`,
+          );
   }
-  try {
-    featuredGame(catalog);
-  } catch (error) {
-    problems.push((error as Error).message);
-  }
+  if (!publicGames(catalog).length)
+    problems.push("The site needs at least one public game.");
   return problems;
 }

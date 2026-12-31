@@ -1,4 +1,4 @@
-import type { ExperienceProps, GameNavLink } from "../registry.ts";
+import type { PageNavLink } from "../../app/page-module.ts";
 import { Hero } from "./sections/Hero.tsx";
 import { BedtimeStory } from "./sections/BedtimeStory.tsx";
 import { Bookshelf } from "./sections/Bookshelf.tsx";
@@ -8,6 +8,7 @@ import { TryADoodle } from "./sections/TryADoodle.tsx";
 import { Endings } from "./sections/Endings.tsx";
 import { Gallery } from "./sections/Gallery.tsx";
 import { GetTheGame } from "./sections/GetTheGame.tsx";
+import { Questions } from "./sections/Questions.tsx";
 import { Press } from "./sections/Press.tsx";
 import "./theme.css";
 
@@ -17,22 +18,22 @@ export { ContactArt } from "./ContactArt.tsx";
 // opened; everything it needs (fonts, art, footage) comes with it.
 
 /** Sections the shared navigation links to, on the same page. */
-export const navLinks: GameNavLink[] = [
+export const navLinks: PageNavLink[] = [
   { section: "story", label: "The story" },
   { section: "books", label: "Storybooks" },
   { section: "doodle", label: "Try a doodle" },
   { section: "gallery", label: "Gallery" },
-  { section: "press", label: "Press" },
+  { section: "get", label: "Get the game" },
 ];
 
 /**
  * The whole story on one page, top to bottom: the game's title screen, then
- * every section. On the studio home page the title says who presents it.
+ * every section.
  */
-export default function OnceUponADoodle({ variant }: ExperienceProps) {
+export default function OnceUponADoodle() {
   return (
     <>
-      <Hero variant={variant} />
+      <Hero />
       <BedtimeStory />
       <Bookshelf />
       <HowItWorks />
@@ -41,6 +42,7 @@ export default function OnceUponADoodle({ variant }: ExperienceProps) {
       <Endings />
       <Gallery />
       <GetTheGame />
+      <Questions />
       <Press />
     </>
   );

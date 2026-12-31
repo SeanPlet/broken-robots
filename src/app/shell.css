@@ -1,7 +1,8 @@
 /*
  * The studio shell: base styles, the shared navigation, studio section,
- * footer, loading and error states, and the studio's own look (used on
- * studio pages such as the 404). Every rule reads --site-* tokens; a game's
+ * footer, loading and error states, and the studio's own look (its home page,
+ * privacy and 404): the peach, cocoa and traffic-light colours of its logo.
+ * Every rule reads --site-* tokens; a game's
  * theme overrides them under html[data-game="<id>"], so the same chrome
  * wears each game's world. Fonts download only on pages that use them.
  */
@@ -9,27 +10,29 @@
 @import "@fontsource/bungee/latin-400.css";
 
 :root {
-  --site-bg: #12141c;
-  --site-ink: #eef0f4;
-  --site-muted: #b9bfcc;
-  --site-accent: #f2b84b;
-  --site-accent-ink: #1b1406;
-  --site-surface: #1b1e29;
-  --site-surface-ink: #eef0f4;
-  --site-line: rgb(255 255 255 / 0.14);
-  --site-focus: #ffe27a;
-  --site-focus-ink: #1b2035;
+  --site-bg: #fddfc0;
+  --site-ink: #45210f;
+  --site-muted: #6b4231;
+  --site-accent: #ffb52e;
+  --site-accent-ink: #3b1c12;
+  --site-surface: #fff1e0;
+  --site-surface-ink: #45210f;
+  --site-line: rgb(74 35 24 / 0.28);
+  --site-focus: #1d5fb8;
+  --site-focus-ink: #ffffff;
   --site-font-body: "DM Sans Variable", "Segoe UI", system-ui, sans-serif;
   --site-font-display: "Bungee", "DM Sans Variable", system-ui, sans-serif;
   --site-display-weight: 400;
-  --site-nav-bg: rgb(18 20 28 / 0.9);
-  --site-nav-solid: #12141c;
-  --site-nav-ink: #eef0f4;
+  --site-nav-bg: rgb(253 223 192 / 0.95);
+  --site-nav-solid: #fddfc0;
+  --site-nav-ink: #45210f;
+  /* The logo is a white drawing: light pages turn it dark. */
+  --site-logo-filter: brightness(0) opacity(0.78);
   --site-max: 76rem;
   --site-gutter: clamp(1rem, 4vw, 2.5rem);
   --site-nav-height: 4.25rem;
   --site-radius: 0.75rem;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 *,
@@ -54,6 +57,10 @@ body {
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 img,
@@ -188,7 +195,7 @@ html[data-motion-paused] .transition-layer * {
 }
 
 .site-button-primary {
-  border-color: transparent;
+  border-color: var(--site-accent-ink);
   background: var(--site-accent);
   color: var(--site-accent-ink);
 }
@@ -237,6 +244,16 @@ html[data-motion-paused] .transition-layer * {
 .studio-nav-home img {
   width: auto;
   height: 2.6rem;
+}
+
+.studio-logo-image {
+  filter: var(--site-logo-filter, none);
+}
+
+.studio-nav-discord {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .studio-nav-menu {
@@ -418,6 +435,37 @@ html[data-motion-paused] .transition-layer * {
   color: inherit;
 }
 
+.studio-about-more {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.studio-about-more a {
+  text-underline-offset: 0.25em;
+}
+
+.studio-community {
+  scroll-margin-top: 1.25rem;
+}
+
+.studio-community .studio-contact-actions {
+  margin-top: 1.5rem;
+}
+
+.studio-contact .discord-link:not(.site-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+
+.discord-link.site-button,
+.site-button .discord-link {
+  gap: 0.6rem;
+}
+
 .studio-contact {
   position: relative;
   /* Added to the page scroll padding, which already clears the nav. */
@@ -533,11 +581,29 @@ html[data-motion-paused] .transition-layer * {
   color: var(--site-muted);
 }
 
+/* Red: nothing to see here. The nought is one of the studio's lights. */
 .not-found .not-found-code {
+  display: flex;
+  align-items: center;
+  gap: 0.06em;
   font-family: "Bungee", var(--site-font-display);
   font-size: clamp(5rem, 18vw, 10rem);
   line-height: 1;
-  color: var(--site-accent);
+  color: var(--site-ink);
+}
+
+.not-found-lamp {
+  width: 0.72em;
+  height: 0.72em;
+  border: 0.07em solid var(--site-ink);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 30%,
+    #ffb09a 0 8%,
+    #f0472f 34%,
+    #b3210f 78%
+  );
+  box-shadow: 0 0 0.35em rgb(240 71 47 / 0.55);
 }
 
 .not-found-actions {

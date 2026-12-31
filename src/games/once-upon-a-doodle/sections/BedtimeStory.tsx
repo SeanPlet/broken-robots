@@ -3,7 +3,9 @@ import filmWebm from "../media/film/bedtime-story.webm";
 import filmMp4 from "../media/film/bedtime-story.mp4";
 import filmPoster from "../media/film/bedtime-story-poster.webp";
 import { bedtimeLines, drawingsPerNight, nightLength } from "../data/facts.ts";
-import { av1, Bubble, h264, Icon, Typed, useEntrance } from "../ui.tsx";
+import { av1, h264 } from "../../../components/LoopVideo.tsx";
+import { useEntrance } from "../../../platform/use-entrance.ts";
+import { Bubble, Icon, Typed } from "../ui.tsx";
 import { lamp, RoomLife } from "../room-life.tsx";
 import "./bedtime-story.css";
 

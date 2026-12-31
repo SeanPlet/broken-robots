@@ -8,7 +8,6 @@ import {
   useState,
 } from "react";
 import type { Page } from "../games/catalog.ts";
-import { loadGameModule } from "../games/registry.ts";
 import { applyHead } from "../platform/apply-head.ts";
 import { useMotion } from "../platform/motion.tsx";
 import { arrive, focusArrival } from "../platform/router.tsx";
@@ -17,6 +16,7 @@ import { planStageChange } from "../platform/transitions/plan.ts";
 import type { TransitionComponent } from "../platform/transitions/types.ts";
 import { LoadErrorBoundary } from "./LoadErrorBoundary.tsx";
 import { PageLoading } from "./PageLoading.tsx";
+import { loadPageModule, pageKey } from "./pages.ts";
 import { SitePage } from "./SitePage.tsx";
 
 interface Journey {
@@ -24,11 +24,10 @@ interface Journey {
   phase: "cover" | "reveal";
 }
 
-export const pageKey = (page: Page) => `${page.kind}:${page.game?.id ?? ""}`;
-
 /**
  * Shows the page for the current route. Moving to another page plays the
- * destination's transition (a storybook page turn into Once Upon a Doodle):
+ * destination's transition (a storybook page turn into Once Upon a Doodle, a
+ * ball and the dog after it into Go Fetch):
  * the page, its theme and its head change while the transition covers the
  * screen, so the visitor never sees a half-loaded page.
  */
@@ -56,7 +55,7 @@ export function Stage({ page }: { page: Page }) {
     if (change.kind !== "transition") return;
     let cancelled = false;
     // Start fetching the destination while the transition loads and plays.
-    if (page.game) loadGameModule(page.game).catch(() => undefined);
+    loadPageModule(page).catch(() => undefined);
     loadTransition(change.transition)
       .then((Transition) => {
         if (!cancelled) setJourney({ Transition, phase: "cover" });
@@ -73,10 +72,7 @@ export function Stage({ page }: { page: Page }) {
 
   const onCovered = useCallback(() => {
     const target = wanted.current;
-    const module = target.game
-      ? loadGameModule(target.game)
-      : Promise.resolve();
-    module
+    loadPageModule(target)
       .catch(() => undefined)
       .then(() => {
         setShown(target);
@@ -143,6 +139,5 @@ export function Stage({ page }: { page: Page }) {
 }
 
 function ShownPage({ page }: { page: Page }) {
-  const module = page.game ? use(loadGameModule(page.game)) : null;
-  return <SitePage page={page} module={module} />;
+  return <SitePage page={page} module={use(loadPageModule(page))} />;
 }

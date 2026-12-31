@@ -1,0 +1,273 @@
+/*
+ * Go Fetch!'s look, from the game's own interface (scripts/ui/fetch_theme.gd):
+ * cream panels with a thick lip, gold buttons with a dark outline, title pills
+ * between two paws, and Nunito at its roundest.
+ */
+@import "@fontsource-variable/nunito/wght.css";
+
+html[data-game="go-fetch"] {
+  /* fetch_theme.gd */
+  --gf-surface: #fff3dc;
+  --gf-card: #fffaef;
+  --gf-well: #f5e4c8;
+  --gf-edge: #dcc29b;
+  --gf-lip: #c9a978;
+  --gf-ink: #302c38;
+  --gf-muted: #655445;
+  --gf-leaf: #39700f;
+  --gf-honey: #824f00;
+  --gf-gold: #ffc83d;
+  --gf-gold-lip: #ee9f17;
+  --gf-lime: #c4ef38;
+  --gf-chosen: #eff8c6;
+  --gf-fill: #5fae1c;
+  --gf-heart: #f45b91;
+  --gf-purple: #7954ae;
+
+  /* From the yard: its sky, lawn and path. */
+  --gf-sky: #bfe4fb;
+  --gf-grass: #a6d85a;
+  --gf-path: #f6bd9d;
+
+  --site-bg: var(--gf-surface);
+  --site-ink: var(--gf-ink);
+  --site-muted: var(--gf-muted);
+  --site-accent: var(--gf-gold);
+  --site-accent-ink: var(--gf-ink);
+  --site-surface: var(--gf-well);
+  --site-surface-ink: var(--gf-ink);
+  --site-line: var(--gf-edge);
+  --site-focus: var(--gf-purple);
+  --site-focus-ink: #fff;
+  --site-font-body: "Nunito Variable", "Segoe UI", system-ui, sans-serif;
+  --site-font-display: var(--site-font-body);
+  --site-display-weight: 900;
+  --site-nav-bg: rgb(255 243 220 / 0.95);
+  --site-nav-solid: var(--gf-surface);
+  --site-nav-ink: var(--gf-ink);
+  --site-logo-filter: brightness(0) opacity(0.82);
+  --site-radius: 1.1rem;
+  color-scheme: light;
+}
+
+html[data-game="go-fetch"] body {
+  font-weight: 600;
+}
+
+html[data-game="go-fetch"] :is(h1, h2, h3) {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+html[data-game="go-fetch"] :is(strong, b) {
+  font-weight: 850;
+}
+
+html[data-game="go-fetch"] :focus-visible {
+  outline: 4px solid var(--gf-purple);
+  outline-offset: 3px;
+}
+
+/* Over the yard's treetops the words need something behind them. */
+html[data-game="go-fetch"] .studio-nav {
+  background: var(--site-nav-bg);
+}
+
+/* ------------------------------------------------------- the game's pieces */
+
+.gf-icon {
+  flex: none;
+  height: auto;
+}
+
+/* Gold with a dark outline is the game's Play button; cream is the rest. */
+.gf-button,
+html[data-game="go-fetch"] .site-button {
+  --fill: var(--gf-card);
+  --lip: var(--gf-lip);
+  --edge: var(--gf-edge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 1.4rem 0.8rem;
+  border: 3px solid var(--edge);
+  border-radius: 1.15rem;
+  background: var(--fill);
+  box-shadow: inset 0 -5px 0 var(--lip);
+  color: var(--gf-ink);
+  font-weight: 850;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.gf-button[data-kind="gold"],
+html[data-game="go-fetch"] .site-button-primary {
+  --fill: var(--gf-gold);
+  --lip: var(--gf-gold-lip);
+  --edge: var(--gf-ink);
+}
+
+.gf-button:hover,
+html[data-game="go-fetch"] .site-button:hover {
+  border-color: var(--edge);
+  transform: translateY(-3px) rotate(-0.6deg);
+}
+
+.gf-button:active,
+html[data-game="go-fetch"] .site-button:active {
+  box-shadow: inset 0 -1px 0 var(--lip);
+  transform: translateY(2px);
+}
+
+.gf-button small {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.gf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.gf-panel {
+  border: 3px solid var(--gf-edge);
+  border-radius: 1.6rem;
+  background: var(--gf-surface);
+  box-shadow:
+    inset 0 -6px 0 var(--gf-lip),
+    0 14px 30px rgb(48 44 56 / 0.16);
+}
+
+.gf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1.1rem 0.55rem;
+  border: 3px solid var(--gf-edge);
+  border-radius: 999px;
+  background: var(--gf-card);
+  box-shadow: inset 0 -4px 0 var(--gf-lip);
+  font-weight: 900;
+}
+
+/* A picture from the game, framed like its screens. */
+.gf-frame {
+  overflow: hidden;
+  padding: 0;
+  border: 4px solid var(--gf-card);
+  border-radius: 1.5rem;
+  background: var(--gf-card);
+  box-shadow:
+    0 0 0 3px var(--gf-edge),
+    0 7px 0 3px var(--gf-lip),
+    0 20px 34px rgb(48 44 56 / 0.18);
+}
+
+.gf-frame > img,
+.gf-frame video {
+  border-radius: 1.2rem;
+}
+
+/* ---------------------------------------------------------------- sections */
+
+.gf-section {
+  position: relative;
+  padding: clamp(4rem, 8vw, 7rem) var(--site-gutter);
+  background: var(--ground, var(--gf-surface));
+}
+
+.gf-section[data-ground="grass"] {
+  --ground: var(--gf-grass);
+}
+
+.gf-section[data-ground="rose"] {
+  --ground: #ffdce4;
+}
+
+.gf-section[data-ground="sky"] {
+  --ground: var(--gf-sky);
+}
+
+.gf-section[data-ground="purple"] {
+  --ground: #50358a;
+  color: #fff3dc;
+}
+
+.gf-hill {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 1px);
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: clamp(1.75rem, 5vw, 4.5rem);
+  max-width: none;
+  fill: var(--ground, var(--gf-surface));
+  pointer-events: none;
+}
+
+.gf-inner {
+  max-width: var(--site-max);
+  margin: 0 auto;
+}
+
+.gf-heading {
+  max-width: 46rem;
+}
+
+.gf-heading h2 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+.gf-heading p {
+  max-width: 38rem;
+  margin-top: 1rem;
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------- the shared pieces */
+
+html[data-game="go-fetch"] .faq-item {
+  border: 3px solid var(--gf-edge);
+  background: var(--gf-card);
+}
+
+html[data-game="go-fetch"] .gallery-dialog-page {
+  padding-bottom: 0.4rem;
+}
+
+html[data-game="go-fetch"] .gallery-dialog-page figcaption {
+  padding: 0 1rem 0.5rem;
+}
+
+html[data-game="go-fetch"] .studio-section {
+  position: relative;
+}
+
+html[data-game="go-fetch"] .studio-contact {
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem) 2rem;
+  border: 3px solid var(--gf-edge);
+  border-radius: 1.6rem;
+  background: var(--gf-surface);
+  box-shadow: inset 0 -6px 0 var(--gf-lip);
+}
+
+html[data-game="go-fetch"] .studio-footer {
+  --site-ink: var(--gf-surface);
+  --site-line: rgb(255 243 220 / 0.3);
+  background: var(--gf-ink);
+  color: #d9cfc2;
+}

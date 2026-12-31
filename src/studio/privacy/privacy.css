@@ -1,0 +1,32 @@
+.privacy {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: calc(var(--site-nav-height) + clamp(2.5rem, 6vw, 5rem))
+    var(--site-gutter) clamp(3rem, 7vw, 6rem);
+}
+
+.privacy h1 {
+  font-family: var(--site-font-display);
+  font-size: clamp(1.9rem, 5vw, 3.1rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.privacy h2 {
+  margin-top: 2rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.privacy h3 {
+  margin: 0.25rem 0;
+  font-size: 1.15rem;
+}
+
+.privacy-lede {
+  font-size: 1.3rem;
+  line-height: 1.45;
+}

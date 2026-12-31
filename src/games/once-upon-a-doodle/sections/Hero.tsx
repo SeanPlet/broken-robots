@@ -11,6 +11,22 @@ import "./hero.css";
 
 const base = import.meta.env.BASE_URL;
 
+/** The bedroom, recorded in the game. The browser takes the first it can play. */
+const film = [
+  {
+    src: "games/once-upon-a-doodle/hero-room.webm",
+    type: 'video/webm; codecs="av01.0.08M.08"',
+  },
+  {
+    src: "games/once-upon-a-doodle/hero-room-hevc.mp4",
+    type: 'video/mp4; codecs="hvc1.1.6.L120.90"',
+  },
+  {
+    src: "games/once-upon-a-doodle/hero-room.mp4",
+    type: 'video/mp4; codecs="avc1.640028"',
+  },
+];
+
 // The title room's own life (ui/components/bed_scene.gd), in the painting's
 // pixels and placed on the footage as the footage is placed on the screen:
 // dust in the lamp's light and in the storybook's glow, and sparks rising
@@ -30,7 +46,7 @@ const life: Life = {
  * recorded in the game with its menu hidden, and the game's own logo and
  * buttons where the title screen puts them.
  */
-export function Hero({ variant }: { variant: "home" | "game" }) {
+export function Hero() {
   const { still } = useMotion();
   const video = useRef<HTMLVideoElement>(null);
   // The video replaces the poster once it has really started, and stays
@@ -80,7 +96,7 @@ export function Hero({ variant }: { variant: "home" | "game" }) {
           disablePictureInPicture
           onPlaying={() => setStarted(true)}
         >
-          {game.hero.video.map((source) => (
+          {film.map((source) => (
             <source
               key={source.src}
               src={base + source.src}
@@ -93,9 +109,7 @@ export function Hero({ variant }: { variant: "home" | "game" }) {
       </div>
 
       <div className="doodle-hero-content">
-        {variant === "home" && (
-          <p className="doodle-hero-presents">{studio.name} presents</p>
-        )}
+        <p className="doodle-hero-presents">{studio.name} presents</p>
         <h1 id="doodle-title" className="doodle-hero-title">
           <img
             src={logo}
@@ -120,7 +134,7 @@ export function Hero({ variant }: { variant: "home" | "game" }) {
         </div>
         <p className="doodle-hero-status">
           <span className="doodle-hero-status-dot" aria-hidden="true" />
-          {game.statusLabel} for {game.platforms.join(", ")}
+          {game.statusLabel} for Steam
         </p>
       </div>
     </section>

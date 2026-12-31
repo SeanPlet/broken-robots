@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { App } from "./app/App.tsx";
 import { ServerPath } from "./platform/router.tsx";
 import "./app/shell.css";
+import "./components/components.css";
 
 const root = document.getElementById("root")!;
 const app = (

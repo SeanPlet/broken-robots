@@ -1,0 +1,24 @@
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.questions .faq-item {
+  background: rgb(38 49 73 / 0.75);
+}
+
+.questions .faq-item summary {
+  font-size: 1.1rem;
+}
+
+.questions .faq-item summary svg {
+  color: var(--doodle-honey);
+}
+
+@media (max-width: 56rem) {
+  .questions {
+    grid-template-columns: 1fr;
+  }
+}

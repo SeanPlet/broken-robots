@@ -1,5 +1,6 @@
 .sketch {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-width: 62rem;
   margin: 2.5rem auto 0;
 }
@@ -228,4 +229,20 @@
   color: var(--doodle-cream);
   font-weight: 850;
   font-size: 0.9rem;
+}
+
+/* The narrowest phones: thinner paper, so that all the crayons fit. */
+@media (max-width: 22rem) {
+  .sketch-page {
+    padding-inline: 0.4rem;
+  }
+
+  .sketch-tools {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .sketch-swatches {
+    grid-template-columns: repeat(8, 1.6rem);
+  }
 }

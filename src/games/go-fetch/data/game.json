@@ -1,0 +1,367 @@
+{
+  "throwMetres": [
+    25,
+    53,
+    115,
+    230,
+    780,
+    1750,
+    3400
+  ],
+  "staminaMetres": [
+    35,
+    65,
+    135,
+    270,
+    870,
+    1950,
+    3600
+  ],
+  "goal": 3000,
+  "endless": 3400,
+  "dogs": [
+    {
+      "id": "golden-retriever",
+      "name": "Golden Retriever",
+      "metres": 0
+    },
+    {
+      "id": "corgi",
+      "name": "Corgi",
+      "metres": 50
+    },
+    {
+      "id": "dachshund",
+      "name": "Dachshund",
+      "metres": 180
+    },
+    {
+      "id": "cocker-spaniel",
+      "name": "Cocker Spaniel",
+      "metres": 500
+    },
+    {
+      "id": "border-collie",
+      "name": "Border Collie",
+      "metres": 1000
+    },
+    {
+      "id": "husky",
+      "name": "Husky",
+      "metres": 2000
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "throw-1",
+      "branch": "throw",
+      "name": "Arm Strength",
+      "effect": "Throw further.",
+      "biscuits": 12
+    },
+    {
+      "id": "throw-2",
+      "branch": "throw",
+      "name": "Release Stability",
+      "effect": "Throw further, with a wider green zone.",
+      "biscuits": 30
+    },
+    {
+      "id": "throw-3",
+      "branch": "throw",
+      "name": "Arc Control",
+      "effect": "Throw further and aim wider to each side.",
+      "biscuits": 70
+    },
+    {
+      "id": "throw-4",
+      "branch": "throw",
+      "name": "Launcher Unlock",
+      "effect": "Much longer throws, and new launchers to use.",
+      "biscuits": 180
+    },
+    {
+      "id": "throw-5",
+      "branch": "throw",
+      "name": "Spin and Roll",
+      "effect": "Much longer throws that keep on rolling.",
+      "biscuits": 450
+    },
+    {
+      "id": "throw-6",
+      "branch": "throw",
+      "name": "Super Launcher",
+      "effect": "The longest throws, and the Festival Launcher.",
+      "biscuits": 950
+    },
+    {
+      "id": "running-1",
+      "branch": "running",
+      "name": "Acceleration",
+      "effect": "More stamina and a faster start.",
+      "biscuits": 12
+    },
+    {
+      "id": "running-2",
+      "branch": "running",
+      "name": "Top Speed",
+      "effect": "More stamina and a higher top speed.",
+      "biscuits": 30
+    },
+    {
+      "id": "running-3",
+      "branch": "running",
+      "name": "Sprint Efficiency",
+      "effect": "A lot more stamina, and more speed.",
+      "biscuits": 70
+    },
+    {
+      "id": "running-4",
+      "branch": "running",
+      "name": "Rolling Recovery",
+      "effect": "More stamina and speed. Your dog shakes off bumps sooner.",
+      "biscuits": 180
+    },
+    {
+      "id": "running-5",
+      "branch": "running",
+      "name": "Zoomies Tank",
+      "effect": "More stamina and speed. Zoomies charge faster.",
+      "biscuits": 450
+    },
+    {
+      "id": "running-6",
+      "branch": "running",
+      "name": "Zoomies Duration",
+      "effect": "The most stamina and speed, and longer Zoomies.",
+      "biscuits": 950
+    },
+    {
+      "id": "agility-1",
+      "branch": "agility",
+      "name": "Jumping",
+      "effect": "Jump higher.",
+      "biscuits": 12
+    },
+    {
+      "id": "agility-2",
+      "branch": "agility",
+      "name": "Landing Stability",
+      "effect": "Shake off bumps sooner.",
+      "biscuits": 30
+    },
+    {
+      "id": "agility-3",
+      "branch": "agility",
+      "name": "Turn Speed",
+      "effect": "Steer more quickly.",
+      "biscuits": 70
+    },
+    {
+      "id": "agility-4",
+      "branch": "agility",
+      "name": "Catch Radius",
+      "effect": "Catch the toy from further away.",
+      "biscuits": 160
+    },
+    {
+      "id": "agility-5",
+      "branch": "agility",
+      "name": "Pounce Timing",
+      "effect": "More time to land a pounce.",
+      "biscuits": 360
+    },
+    {
+      "id": "adventure-1",
+      "branch": "adventure",
+      "name": "Biscuit Magnet",
+      "effect": "Biscuits and treats come to you from further away.",
+      "biscuits": 12
+    },
+    {
+      "id": "adventure-2",
+      "branch": "adventure",
+      "name": "Pickup Bonus",
+      "effect": "+1 for every biscuit you find.",
+      "biscuits": 30
+    },
+    {
+      "id": "adventure-3",
+      "branch": "adventure",
+      "name": "Catch Bonus",
+      "effect": "Extra biscuits when you catch the toy without a bump.",
+      "biscuits": 70
+    },
+    {
+      "id": "adventure-4",
+      "branch": "adventure",
+      "name": "Landmark Bonus",
+      "effect": "Extra biscuits for each new milestone you reach.",
+      "biscuits": 160
+    },
+    {
+      "id": "adventure-5",
+      "branch": "adventure",
+      "name": "Toy Choice",
+      "effect": "Play with the Frisbee.",
+      "biscuits": 360
+    },
+    {
+      "id": "adventure-6",
+      "branch": "adventure",
+      "name": "Challenge Completion",
+      "effect": "Extra biscuits when you run through two lime gates and catch the toy.",
+      "biscuits": 800
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first-fetch",
+      "name": "Good Dog!",
+      "how": "Complete your first fetch."
+    },
+    {
+      "id": "fetch-50",
+      "name": "Park Explorer",
+      "how": "Fetch 50 metres."
+    },
+    {
+      "id": "fetch-150",
+      "name": "Pastel Lane",
+      "how": "Fetch 150 metres."
+    },
+    {
+      "id": "fetch-350",
+      "name": "River Explorer",
+      "how": "Fetch 350 metres."
+    },
+    {
+      "id": "fetch-650",
+      "name": "Into the Woods",
+      "how": "Fetch 650 metres."
+    },
+    {
+      "id": "fetch-1000",
+      "name": "Country Paws",
+      "how": "Fetch 1,000 metres."
+    },
+    {
+      "id": "fetch-1500",
+      "name": "Ocean Breeze",
+      "how": "Fetch 1,500 metres."
+    },
+    {
+      "id": "fetch-2200",
+      "name": "Festival Bound",
+      "how": "Fetch 2,200 metres."
+    },
+    {
+      "id": "festival-champion",
+      "name": "Festival Champion",
+      "how": "Fetch 3,000 metres."
+    },
+    {
+      "id": "all-breeds",
+      "name": "The Whole Pack",
+      "how": "Earn all six breeds."
+    },
+    {
+      "id": "perfect-catch",
+      "name": "Perfect Pounce",
+      "how": "Time a pounce to catch the toy."
+    },
+    {
+      "id": "core-upgrades",
+      "name": "Built for Fetch",
+      "how": "Own all twelve Throw and Running upgrades."
+    },
+    {
+      "id": "endless-3400",
+      "name": "One More Throw",
+      "how": "Fetch 3,400 m in Endless."
+    },
+    {
+      "id": "fetches-100",
+      "name": "Never Gets Old",
+      "how": "Bring the toy back 100 times."
+    },
+    {
+      "id": "first-gold-tag",
+      "name": "Golden Touch",
+      "how": "Reach all three goals in one area."
+    },
+    {
+      "id": "all-gold-tags",
+      "name": "Solid Gold",
+      "how": "Earn the gold tag of every area."
+    },
+    {
+      "id": "best-friends",
+      "name": "Best Friends",
+      "how": "Fill all five hearts with one dog."
+    },
+    {
+      "id": "loved-by-all",
+      "name": "Loved by All",
+      "how": "Earn a heart with all six dogs."
+    },
+    {
+      "id": "favourites",
+      "name": "Just the Way You Like It",
+      "how": "Find one dog's favourite treat and favourite spot."
+    }
+  ],
+  "looks": {
+    "hats": [
+      "Party Hat",
+      "Flower Crown",
+      "Snowflake Hat",
+      "Frosty Hat",
+      "Straw Hat",
+      "Rain Hat",
+      "Royal Crown"
+    ],
+    "neck": [
+      "Dotted Bandana",
+      "Checked Bandana",
+      "Striped Bandana",
+      "Bow Tie",
+      "Knitted Scarf",
+      "Flower Garland"
+    ],
+    "outfits": [
+      "Raincoat",
+      "Puddle Coat",
+      "Striped Jumper",
+      "Snowflake Jumper",
+      "Hero Cape",
+      "Starry Cape"
+    ],
+    "collars": [
+      "Red Collar",
+      "Sky Collar",
+      "Leaf Collar",
+      "Violet Collar",
+      "Rose Collar",
+      "Gold Champion Collar"
+    ],
+    "balls": [
+      "Classic Colours",
+      "Sky Blue",
+      "Berry Pink",
+      "Tangerine",
+      "Violet",
+      "Champion Gold"
+    ],
+    "home": [
+      "Rose Kennel Roof",
+      "Mint Kennel Roof",
+      "Bunting",
+      "Garden Lights",
+      "Paddling Pool",
+      "Picnic Blanket",
+      "Bird Bath",
+      "Golden Statue"
+    ]
+  }
+}

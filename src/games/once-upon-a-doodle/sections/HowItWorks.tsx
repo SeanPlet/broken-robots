@@ -13,7 +13,8 @@ import storyMp4 from "../media/steps/story.mp4";
 import storyPoster from "../media/steps/story-poster.webp";
 import keep960 from "../media/steps/keep-960.webp";
 import keep640 from "../media/steps/keep-640.webp";
-import { av1, h264, Icon, LoopVideo } from "../ui.tsx";
+import { av1, h264, LoopVideo } from "../../../components/LoopVideo.tsx";
+import { Icon } from "../ui.tsx";
 import "./how-it-works.css";
 
 interface Step {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { MediaGallery } from "../../../components/MediaGallery.tsx";
 import { Icon } from "../ui.tsx";
 import { lamp, RoomLife } from "../room-life.tsx";
 import "./gallery.css";
@@ -62,40 +62,8 @@ export const shots = [
   },
 ] as const;
 
-/**
- * Screenshots as pages pinned up in the bedroom. Each opens larger in a
- * dialog that the keyboard can page through.
- */
-export function Gallery({ limit }: { limit?: number }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
-  const list = limit ? shots.slice(0, limit) : shots;
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (open !== null && !element.open) {
-      element.showModal();
-      element.querySelector<HTMLButtonElement>("[data-close]")?.focus();
-    }
-    if (open === null && element.open) element.close();
-  }, [open]);
-
-  function page(step: number) {
-    setOpen((index) =>
-      index === null ? index : (index + step + list.length) % list.length,
-    );
-  }
-
-  function keys(event: KeyboardEvent) {
-    if (event.key === "ArrowRight") page(1);
-    else if (event.key === "ArrowLeft") page(-1);
-    else return;
-    event.preventDefault();
-  }
-
-  const current = open === null ? null : list[open];
+/** Screenshots as pages pinned up in the bedroom. */
+export function Gallery() {
   return (
     <section
       id="gallery"
@@ -114,92 +82,27 @@ export function Gallery({ limit }: { limit?: number }) {
           Every picture here was recorded in the game, at 1920 × 1080. The
           drawings are the game&rsquo;s own sample doodles.
         </p>
-        <ul className="gallery">
-          {list.map((item, index) => (
-            <li key={item.name}>
-              <button
-                type="button"
-                className="gallery-item doodle-page"
-                onClick={(event) => {
-                  opener.current = event.currentTarget;
-                  setOpen(index);
-                }}
-              >
-                <img
-                  src={shot(item.name, 800)}
-                  srcSet={`${shot(item.name, 800)} 800w, ${shot(item.name, 1600)} 1600w`}
-                  sizes="(max-width: 40rem) 92vw, (max-width: 64rem) 46vw, 24rem"
-                  width="800"
-                  height="450"
-                  alt={item.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="visually-hidden">Open larger</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <MediaGallery
+          label="Screenshot"
+          sizes="(max-width: 40rem) 92vw, (max-width: 64rem) 46vw, 24rem"
+          frameClassName="doodle-page"
+          buttonClassName="doodle-button"
+          icons={{
+            left: <Icon name="left" />,
+            right: <Icon name="right" />,
+            close: <Icon name="close" />,
+          }}
+          items={shots.map((item) => ({
+            ...item,
+            small: shot(item.name, 800),
+            large: shot(item.name, 1600),
+            smallWidth: 800,
+            largeWidth: 1600,
+            width: 1600,
+            height: 900,
+          }))}
+        />
       </div>
-
-      <dialog
-        ref={dialog}
-        className="gallery-dialog"
-        aria-label="Screenshot"
-        onClose={() => {
-          setOpen(null);
-          opener.current?.focus();
-        }}
-        onKeyDown={keys}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) setOpen(null);
-        }}
-      >
-        {current && open !== null && (
-          <figure className="gallery-dialog-page doodle-page">
-            <img
-              src={shot(current.name, 1600)}
-              width="1600"
-              height="900"
-              alt={current.alt}
-            />
-            <figcaption>
-              <span>{current.alt}</span>
-              <span className="gallery-dialog-count">
-                {open + 1} of {list.length}
-              </span>
-            </figcaption>
-          </figure>
-        )}
-        <div className="gallery-dialog-controls">
-          <button
-            type="button"
-            className="doodle-button"
-            onClick={() => page(-1)}
-          >
-            <Icon name="left" />
-            <span className="visually-hidden">Previous picture</span>
-          </button>
-          <button
-            type="button"
-            className="doodle-button"
-            onClick={() => page(1)}
-          >
-            <Icon name="right" />
-            <span className="visually-hidden">Next picture</span>
-          </button>
-          <button
-            type="button"
-            className="doodle-button"
-            data-kind="wood"
-            onClick={() => setOpen(null)}
-            data-close
-          >
-            <Icon name="close" />
-            Close
-          </button>
-        </div>
-      </dialog>
     </section>
   );
 }

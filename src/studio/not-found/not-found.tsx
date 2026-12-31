@@ -1,14 +1,16 @@
-import { featuredGame, gamePath } from "../games/catalog.ts";
-import { href, Link } from "../platform/router.tsx";
-import { studio } from "./studio.ts";
+import type { PageNavLink } from "../../app/page-module.ts";
+import { publicGames } from "../../games/catalog.ts";
+import { href, Link } from "../../platform/router.tsx";
+import { studio } from "../studio.ts";
+
+export const navLinks: PageNavLink[] = [];
 
 /** The studio's own page for addresses that lead nowhere. */
-export function NotFound() {
-  const game = featuredGame();
+export default function NotFound() {
   return (
     <div className="not-found">
       <p className="not-found-code" aria-hidden="true">
-        404
+        4<i className="not-found-lamp" />4
       </p>
       <h1>This page has wandered off.</h1>
       <p>
@@ -17,13 +19,13 @@ export function NotFound() {
       </p>
       <div className="not-found-actions">
         <Link className="site-button site-button-primary" to={href("")}>
-          Back to {game.name}
+          Back to the home page
         </Link>
-        {gamePath(game) !== "" && (
-          <Link className="site-button" to={href(gamePath(game))}>
+        {publicGames().map((game) => (
+          <Link key={game.id} className="site-button" to={href(game.route)}>
             Open {game.name}
           </Link>
-        )}
+        ))}
       </div>
     </div>
   );

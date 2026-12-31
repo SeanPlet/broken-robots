@@ -38,13 +38,6 @@
   gap: 0.5rem;
 }
 
-@media (max-width: 30rem) {
-  .get-card > .doodle-button {
-    justify-self: stretch;
-    padding-inline: 0.75rem;
-  }
-}
-
 .get-facts {
   display: grid;
   gap: 0;
@@ -137,4 +130,33 @@
 
 .get-list li::marker {
   color: var(--doodle-honey);
+}
+
+/* The platforms take the whole width, under the card and the facts. */
+.get-platforms {
+  grid-column: 1 / -1;
+}
+
+.get-platforms h3 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.get-platforms .platform-badge {
+  background: rgb(38 49 73 / 0.75);
+}
+
+.get-platforms .platform-badge > .brand-icon {
+  color: var(--doodle-honey);
+}
+
+@media (max-width: 30rem) {
+  .get-links {
+    justify-self: stretch;
+  }
+
+  .get-links .doodle-button {
+    width: 100%;
+    padding-inline: 0.5rem;
+  }
 }

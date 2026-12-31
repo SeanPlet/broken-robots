@@ -42,6 +42,8 @@ export const facts = {
   platform: "Windows 10 and 11 (64-bit)",
   /** Store readiness: controllers are not supported, drawing needs a pointer. */
   input: "Mouse and keyboard",
+  /** The owner's plan, December 2026. The price itself is not decided. */
+  price: "One price, paid once",
   players: "Single player",
   /** Store readiness: "The game itself makes no network connection". */
   offline: "No account, no internet connection, no ads",

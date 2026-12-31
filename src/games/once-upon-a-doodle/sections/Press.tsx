@@ -76,7 +76,10 @@ export function Press() {
           </div>
           <div>
             <dt>Platform</dt>
-            <dd>{facts.platform}</dd>
+            <dd>
+              Steam, for {facts.platform}; tablets are being explored, not
+              promised
+            </dd>
           </div>
           <div>
             <dt>Storybooks</dt>

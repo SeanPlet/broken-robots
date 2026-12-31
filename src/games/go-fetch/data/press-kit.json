@@ -1,0 +1,26 @@
+{
+  "file": "press/go-fetch-press-kit.zip",
+  "bytes": 13484500,
+  "screenshots": 12,
+  "contents": [
+    "go-fetch-logo.png",
+    "go-fetch-icon.png",
+    "broken-robot-studios-logo.png",
+    "key-art/backyard-2560x1440.jpg",
+    "key-art/golden-retriever-with-logo-1200x630.jpg",
+    "screenshots/01-home.jpg",
+    "screenshots/02-a-throw.jpg",
+    "screenshots/03-dog-park.jpg",
+    "screenshots/04-neighbourhood.jpg",
+    "screenshots/05-riverside.jpg",
+    "screenshots/06-woodland.jpg",
+    "screenshots/07-coast.jpg",
+    "screenshots/08-great-fetch-festival.jpg",
+    "screenshots/09-the-six-dogs.jpg",
+    "screenshots/10-bath-time.jpg",
+    "screenshots/11-upgrades.jpg",
+    "screenshots/12-trying-on-a-hat.jpg",
+    "go-fetch-gameplay.mp4",
+    "fact-sheet.txt"
+  ]
+}

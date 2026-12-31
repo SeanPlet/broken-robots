@@ -2,8 +2,9 @@
 // per route (index.html, once-upon-a-doodle/index.html, ...) and 404.html,
 // each with its own head (title, description, share card, structured data),
 // its game's theme, and the page itself already rendered, so visitors see
-// content before any JavaScript runs and crawlers need none. With SITE_URL
-// set it also writes sitemap.xml and robots.txt.
+// content before any JavaScript runs and crawlers need none. Also writes
+// games.json (what is public about each game, as data) and, with SITE_URL
+// set, sitemap.xml and robots.txt.
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -49,9 +50,8 @@ const manifest = JSON.parse(
 );
 const assets = await readdir(join(dist, "assets"));
 
-/** Everything a game's page needs before it can show: its styles and code. */
-function gameFiles(gameId) {
-  const key = `src/games/${gameId}/experience.tsx`;
+/** Everything a page needs before it can show: its styles and code. */
+function pageFiles(source) {
   const css = new Set();
   const js = new Set();
   const visit = (name) => {
@@ -62,26 +62,25 @@ function gameFiles(gameId) {
     for (const file of chunk.css ?? []) css.add(file);
     for (const child of chunk.imports ?? []) visit(child);
   };
-  visit(key);
-  if (!js.size) throw new Error(`No built experience for ${gameId}`);
+  visit(source);
+  if (!js.size) throw new Error(`${source} was not built`);
   return { css: [...css], js: [...js] };
 }
 
-/** The game's two main fonts, so text appears in the right face at once. */
-function gameFonts(gameId) {
-  if (gameId !== "once-upon-a-doodle") return [];
-  return assets.filter((file) =>
-    /^(fraunces-latin-full-normal|nunito-latin-wght-normal)-.*\.woff2$/.test(
-      file,
-    ),
-  );
+/** The fonts of the first screen, so text appears in the right face at once. */
+const studioFonts = ["bungee-latin-400-normal", "dm-sans-latin-wght-normal"];
+function pageFonts(page) {
+  return (page.game?.fonts ?? studioFonts).map((name) => {
+    const file = assets.find(
+      (asset) => asset.startsWith(`${name}-`) && asset.endsWith(".woff2"),
+    );
+    if (!file) throw new Error(`No built font called ${name}`);
+    return file;
+  });
 }
 
 function preloads(page) {
-  if (!page.game) return "";
-  const { css, js } = gameFiles(page.game.id);
-  const poster = page.game.hero.poster;
-  const small = poster.replace(/\.webp$/, "-960.webp");
+  const { css, js } = pageFiles(server.pageSource(page));
   return [
     ...css.map(
       (file) => `<link rel="stylesheet" crossorigin href="${base}${file}" />`,
@@ -90,11 +89,10 @@ function preloads(page) {
       (file) =>
         `<link rel="modulepreload" crossorigin href="${base}${file}" />`,
     ),
-    ...gameFonts(page.game.id).map(
+    ...pageFonts(page).map(
       (file) =>
         `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}assets/${file}" />`,
     ),
-    `<link rel="preload" as="image" fetchpriority="high" href="${base}${poster}" imagesrcset="${base}${small} 960w, ${base}${poster} 1920w" imagesizes="100vw" />`,
   ].join("\n    ");
 }
 
@@ -129,6 +127,12 @@ const pages = [await writePage("", "index.html")];
 for (const path of server.pagePaths().slice(1))
   pages.push(await writePage(path, `${path}index.html`));
 await writePage("404.html", "404.html");
+
+await writeFile(
+  join(dist, "games.json"),
+  JSON.stringify(server.publicGameData(site), null, 2) + "\n",
+);
+console.log("  games.json");
 
 // GitHub Pages: serve files as they are (no Jekyll processing).
 await writeFile(join(dist, ".nojekyll"), "");

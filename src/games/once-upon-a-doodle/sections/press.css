@@ -7,6 +7,7 @@
 
 .press-words {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 1rem;
 }
@@ -73,6 +74,11 @@
 
 @media (max-width: 56rem) {
   .press {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* An email address is one long word: it may break on the smallest phones. */
+  .press-facts dd {
+    overflow-wrap: anywhere;
   }
 }

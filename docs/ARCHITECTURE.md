@@ -5,22 +5,32 @@ theme, layout, components, media and the transition that leads into it. The
 studio supplies the frame around them: navigation, the studio and contact
 section, the footer and the missing-page screen.
 
-The site is **one page**. The home page is the featured game's whole
-experience, top to bottom, followed by the studio and contact. The navigation
-scrolls to sections of that page rather than opening other pages.
+The studio's home page introduces every public game with a card. Each game
+has one long page of its own, and the navigation scrolls to that page's
+sections. A games menu in the navigation goes from one game to another.
 
 ## Pages and routing
 
-| Address          | Page                                                                                                |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| `/`              | The featured game's full experience ("Broken Robot Studios presents…"), then the studio and contact |
-| `/<game route>/` | Only for a public game that is _not_ featured (there is none yet): its own page                     |
-| anything else    | The missing page (`404.html`)                                                                       |
+| Address          | Page                                         |
+| ---------------- | -------------------------------------------- |
+| `/`              | The studio: games, story, community, contact |
+| `/<game route>/` | A public game's page                         |
+| `/privacy/`      | Privacy, for the website and each game       |
+| anything else    | The missing page (`404.html`)                |
 
-`resolvePage` (`src/games/catalog.ts`) turns a path into one of these pages.
-`gamePath` says where a game lives: `""` (the home page) for the featured
-game, its route for any other. The featured game's own route, and hidden
-games' routes, are ordinary missing pages.
+`resolvePage` (`src/games/catalog.ts`) turns a path into one of these pages,
+and `pagePaths` lists every page to build. A hidden game's route is an
+ordinary missing page. The modules behind the studio's own pages are listed in
+`src/app/pages.ts`; a game's comes from `src/games/registry.ts`.
+
+### Old addresses
+
+Until December 2026 the home page _was_ Once Upon a Doodle's page, so links to
+its sections pointed at `/#gallery`, `/#press` and so on. `movedSections`
+(`catalog.ts`) lists them. GitHub Pages cannot redirect, and a server never
+sees what follows the `#`, so a small inline script in the home page's
+`<head>` (`homeRedirect` in `src/platform/head.ts`) sends them on before
+anything paints. `/#story` stays: it is the studio's story.
 
 `src/platform/router.tsx` is a small history router:
 
@@ -49,9 +59,10 @@ page:
 Transitions are named in the game's metadata (`theme.transition`):
 
 - Once Upon a Doodle uses `storybook-page-turn`, a paper page with the game's
-  pencil mascot. With one page, it plays when a visitor comes back from the
-  missing page.
-- The missing page uses the studio's `fade`.
+  pencil mascot.
+- Go Fetch! uses `fetch`: a ball bounces across, the dog runs after it, and
+  the grass follows.
+- The studio's own pages use its `fade`.
 
 A visitor who prefers reduced motion, or who has paused animations with the
 footer button, gets each transition's quiet version.
@@ -63,13 +74,19 @@ prerender step:
 
 - builds `src/entry-server.tsx` for Node and renders each route with React's
   `prerenderToNodeStream`;
-- writes `index.html` and `404.html` (plus `<game route>/index.html` for
-  any public game that is not featured; `pagePaths` lists them), each with:
+- writes a file for each of `pagePaths`, and `404.html`, each with:
   - its own `<head>` (`src/platform/head.ts`): title, description, share tags
     and schema.org data;
   - `data-game` on `<html>`;
-  - preloads for its game's styles, fonts and hero poster;
+  - preloads for its page's module, styles and fonts (React adds the first
+    screen's pictures itself);
+- writes `games.json` (`src/games/public-data.ts`): the public facts about each
+  public game, and nothing else;
 - adds `sitemap.xml` and `robots.txt` when `SITE_URL` is set.
+
+Each page is written whole (`progressiveChunkSize` in `src/entry-server.tsx`).
+By default React puts a page this long in a hidden block that a script reveals
+later, which delays the first paint and leaves nothing without JavaScript.
 
 `src/main.tsx` hydrates the prerendered HTML. `#root[data-path]` tells it which
 route was rendered, so hydration matches even when GitHub Pages serves
@@ -87,27 +104,36 @@ It is plain data that Node can read (no React, no asset imports), shaped by
 
 - id, name and route;
 - status and its wording;
-- visibility (`public` or `hidden`) and whether the game is featured;
+- visibility (`public` or `hidden`);
 - tagline and summary;
-- platforms and verified store links;
-- thumbnail, logo, favicon, hero poster and video;
+- its card on the home page: a loop, one line, its colours, and somebody from
+  the game who looks over the top;
+- each store it is heading for, how far along it is there (`exploring`,
+  `planned`, `in-development`, `coming-soon`, `out-now`) and on what device;
+- verified store links;
+- thumbnail, logo, favicon, first-screen fonts, press kit;
+- what it does with information, for the privacy page;
 - SEO and share image;
 - theme colour and transition.
 
 `validateCatalog` checks it when the site is built and in the unit tests:
 
-- ids and routes must be unique;
-- routes must be well formed;
+- ids and routes must be unique, well formed and not one of the studio's;
 - store links must use https;
-- there must be exactly one featured public game.
+- a game that is not released cannot have a "buy" link or a platform that is
+  "out now";
+- there must be at least one public game.
+
+`src/games/platforms.ts` holds the words for each stage, and its light. In
+South Africa a traffic light is called a robot, so the site shows a game's
+state as one: red for planned or being explored, amber for being made, green
+only for something you can play now.
 
 ### 2. Its experience
 
 `src/games/<id>/experience.tsx`, registered in `src/games/registry.ts`. It is
 loaded only when a page needs it, and its default export renders the whole
-themed page. Its props say whether it is the studio home page (`"home"`,
-where the hero says "Broken Robot Studios presents") or a page of its own
-(`"game"`). It also exports:
+themed page. It also exports:
 
 - `navLinks`: the sections the studio navigation offers while the game is on
   screen;
@@ -130,6 +156,21 @@ sketchpad paints with `sketch/fill.ts` (the game's paint bucket,
 `core/drawing/doodle_fill.gd`) and `sketch/paint.ts` (its streaky paint,
 `doodle_brush.gd`); `tests/unit/sketch-fill.test.ts` checks them.
 
+### Shared pieces
+
+`src/components/` holds what more than one game needs. Each is plain by
+itself and takes its look from the page's `--site-*` tokens:
+
+| Component                       | What it is                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `GameCard`                      | A game on the home page, entirely from its `meta.ts`                                               |
+| `StatusLight`, `PlatformBadges` | Release status as a light; badges that become links when a store page exists                       |
+| `LoopVideo`                     | A silent loop that loads near the screen, plays on it, and stops for reduced motion                |
+| `MediaGallery`                  | Screenshots and films with a keyboard-friendly larger view; an item can be labelled as concept art |
+| `Faq`, `SystemRequirements`     | A game's questions and what it runs on                                                             |
+| `Reveal`                        | Something that arrives as it scrolls into view                                                     |
+| `DiscordLink`                   | The one address of the community                                                                   |
+
 ### Adding a game
 
 1. Write `src/games/<id>/meta.ts` and add it to `gameCatalog`. Start with
@@ -143,15 +184,13 @@ sketchpad paints with `sketch/fill.ts` (the game's paint bucket,
    - add a loader to `src/platform/transitions/index.ts` (the `Record` type
      won't compile without it);
    - put the module in the game's folder.
-4. Put files that need stable addresses (share card, logo, favicon, hero
-   video) in `public/games/<id>/`. Everything else is imported, so it is
+4. Put files that need stable addresses (share card, logo, favicon, the card's
+   loop) in `public/games/<id>/`. Everything else is imported, so it is
    fingerprinted and cached.
 5. Add store links only once they exist.
-6. Set `visibility: "public"`.
-   - With two or more public games, the navigation's game switcher
-     (`src/studio/GameSwitcher.tsx`) appears by itself.
-   - The featured game is the home page; any other public game gets its
-     own page at its route. Choose which game is featured with `featured`.
+6. Set `visibility: "public"`. The home page's card, the games menu, the
+   footer, the privacy page, the sitemap, `games.json` and the structured data
+   all pick it up.
 7. Run `npm run check`.
 
 No cards, placeholders or "coming soon" slots appear for games that are not
@@ -164,13 +203,19 @@ the footer's "Pause animations" button. The button's choice is remembered in
 `localStorage`, and an inline script in `index.html` applies it before the
 first paint.
 
+The prerendered page cannot know either choice, so they are applied just after
+hydration, in a transition: an urgent update there would make React discard
+the prerendered page and show an empty one while its module loads.
+
 Components ask `useMotion().still` before playing anything:
 
 - the hero film shows its poster instead;
 - looping clips stay on their first frame;
 - the typed speech bubbles appear complete;
 - the rooms' life (`room-life.tsx`: dust, sparks and glowing lights, after
-  the game's `room_life.gd`) keeps its lights on but stops moving.
+  the game's `room_life.gd`) keeps its lights on but stops moving;
+- Go Fetch!'s dogs sit still, its ball is put away, and its road becomes a
+  list with a picture of each place.
 
 Pages use landmarks and a skip link, and every control can be used with the
 keyboard:
@@ -187,4 +232,11 @@ keyboard:
 - Fonts are self-hosted from Fontsource:
   - the studio uses DM Sans and Bungee;
   - Once Upon a Doodle uses the game's own Fraunces and Nunito, with its
-    font settings.
+    font settings;
+  - Go Fetch! uses the game's own Nunito.
+
+## Visitor counting
+
+None. `studio.analytics` in `src/studio/studio.ts` is `null`. Setting it to a
+cookie-free service's script and site id adds the script to every page, and
+the privacy page says so by itself.

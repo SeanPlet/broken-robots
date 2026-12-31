@@ -1,54 +1,71 @@
-import type { Page } from "../games/catalog.ts";
-import type { GameModule } from "../games/registry.ts";
+import type { ComponentType } from "react";
+import { DiscordLink } from "../components/DiscordLink.tsx";
+import type { GameMeta } from "../games/types.ts";
+import { href, Link } from "../platform/router.tsx";
 import { studio } from "./studio.ts";
+import { StudioLogo } from "./StudioLogo.tsx";
 import { useEmail } from "./email.ts";
-import logo480 from "./assets/studio-logo-480.webp";
-import logo960 from "./assets/studio-logo-960.webp";
 
 /**
  * Who makes the games, and how to reach them: the same on every page. The
  * game on screen dresses it in its own style and may add artwork of its own.
+ * The home page, which tells the studio's story itself, shows only the
+ * community and contact.
  */
 export function StudioSection({
-  page,
-  module,
+  about,
+  game,
+  ContactArt,
 }: {
-  page: Page;
-  module: GameModule | null;
+  about: boolean;
+  game: GameMeta | null;
+  ContactArt?: ComponentType;
 }) {
   const email = useEmail();
-  const ContactArt = module?.ContactArt;
 
   return (
-    <section className="studio-section" aria-labelledby="studio-heading">
+    <section
+      className="studio-section"
+      aria-label={about ? undefined : "Community and contact"}
+      aria-labelledby={about ? "studio-heading" : undefined}
+    >
       <div className="studio-section-inner">
-        <div className="studio-about">
-          <img
-            className="studio-logo"
-            src={logo480}
-            srcSet={`${logo480} 480w, ${logo960} 960w`}
-            sizes="16rem"
-            alt=""
-            width="1716"
-            height="802"
-            loading="lazy"
-            decoding="async"
-          />
-          <h2 id="studio-heading">
-            Made by <span>{studio.name}</span>
-          </h2>
-          <p>
-            {studio.name} is an independent game studio in {studio.country}.
-            It&rsquo;s one developer making warm, playful games
-            {page.game ? (
-              <>
-                , and right now that means <em>{page.game.name}</em>.
-              </>
-            ) : (
-              "."
-            )}
-          </p>
-        </div>
+        {about ? (
+          <div className="studio-about">
+            <div className="studio-logo">
+              <StudioLogo sizes="16rem" large />
+            </div>
+            <h2 id="studio-heading">
+              Made by <span>{studio.name}</span>
+            </h2>
+            <p>
+              {studio.name} is an independent game studio in {studio.country}.
+              It&rsquo;s one developer making warm, playful games
+              {game ? (
+                <>
+                  , and <em>{game.name}</em> is one of them.
+                </>
+              ) : (
+                "."
+              )}
+            </p>
+            <p className="studio-about-more">
+              <Link to={href("", "story")}>Read the studio&rsquo;s story</Link>
+            </p>
+          </div>
+        ) : (
+          <div className="studio-community" id="community">
+            <h2>Come and hang out</h2>
+            <p>
+              The Discord is where the games get talked about while they are
+              still being made. See what is changing, share your drawings and
+              your dogs, and say what you would like to see.
+            </p>
+            <div className="studio-contact-actions">
+              <DiscordLink className="site-button site-button-primary" />
+            </div>
+          </div>
+        )}
         <div className="studio-contact" id="contact">
           {ContactArt && <ContactArt />}
           <h2 className="studio-contact-heading">Say hello</h2>
@@ -72,6 +89,7 @@ export function StudioSection({
             <button type="button" className="site-button" onClick={email.copy}>
               {email.copyLabel}
             </button>
+            {about && <DiscordLink />}
           </div>
           <p className="studio-contact-status" role="status">
             {email.message}

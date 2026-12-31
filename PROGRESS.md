@@ -1,13 +1,41 @@
 # Progress: Broken Robot Studios website
 
-This records the work that turned the Brickhold site into the Broken Robot
-Studios site featuring Once Upon a Doodle. It covers what was done, the
-decisions taken, where every asset came from, how it was tested, and what is
-still open.
+This records how the site came to be: what was done, the decisions taken,
+where every asset came from, how it was tested, and what is still open.
 
-Last updated: 18 December 2026. Branch: `feat/broken-robot-studios-website`.
+Last updated: 31 December 2026.
 
-## Status
+## 31 December 2026: a home for more than one game
+
+Branch `feat/studio-hub-and-go-fetch`, not merged or deployed yet. The site
+before it is kept on `backup/site-2026-12-31`.
+
+- **The studio has its own home page**: the studio's robot, a card for each
+  game with a loop of real play, the studio's story, community and contact.
+- **Once Upon a Doodle moved to `/once-upon-a-doodle/`**, otherwise as it was.
+  New: where it is going (Steam first, tablets being explored), questions and
+  answers, the community link. Old section links go on to it.
+- **Go Fetch! has a page**, `/go-fetch/`, in the game's own look, made from the
+  running game: the dogs, care, the road, upgrades, looks, achievements,
+  gallery, press kit.
+- **Shared pieces** (`src/components/`), a privacy page, `games.json`, and
+  release status shown as a traffic light, a "robot" in South Africa.
+- **Fixed for every page**: prerendered pages used to arrive hidden until a
+  script revealed them, and were thrown away and shown empty for a moment to
+  anyone who prefers reduced motion.
+
+| Decision                                                                                               | Why                                                                         |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| A studio page and a page per game                                                                      | There are two games now. This replaces the one-page decision of 18 December |
+| No price is shown                                                                                      | None is confirmed. The pages say one price, paid once, no ads               |
+| Google Play and Huawei AppGallery are "being explored" for Once Upon a Doodle, "planned" for Go Fetch! | They depend on testing. The light stays red until work starts               |
+| Steam achievements and Cloud saves are called planned                                                  | The game has achievements of its own today, and no Steam features yet       |
+| No visitor counting                                                                                    | No service has been chosen. One setting adds it (`docs/ARCHITECTURE.md`)    |
+
+The rest of this file is the record up to 18 December 2026. Where it says the
+site is one page, the above replaces it.
+
+## Status on 18 December 2026
 
 The site is live at https://brokenrobotstudio.co.za/. It was merged into
 `main` and deployed on 18 December 2026; later changes are made on a branch,

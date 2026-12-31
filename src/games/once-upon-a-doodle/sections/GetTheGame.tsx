@@ -1,3 +1,5 @@
+import { DiscordLink } from "../../../components/DiscordLink.tsx";
+import { PlatformBadges } from "../../../components/PlatformBadges.tsx";
 import { studio } from "../../../studio/studio.ts";
 import { useEmail } from "../../../studio/email.ts";
 import { onceUponADoodle as game } from "../meta.ts";
@@ -45,7 +47,7 @@ export function GetTheGame() {
           />
           <p className="doodle-eyebrow">Get the game</p>
           <h2 id="get-heading" className="doodle-heading">
-            {game.statusLabel} for {game.platforms.join(", ")}.
+            {game.statusLabel} for Steam.
           </h2>
           {links.length ? (
             <div className="get-links">
@@ -68,14 +70,19 @@ export function GetTheGame() {
                 {game.name} isn&rsquo;t out yet, and it has no store page yet.
                 When it does, the link will be right here.
               </p>
-              <a
-                className="doodle-button"
-                data-kind="leaf"
-                href={`mailto:${studio.email}?subject=${subject}`}
-                onClick={email.send}
-              >
-                Ask to hear when it&rsquo;s out
-              </a>
+              <div className="get-links">
+                <a
+                  className="doodle-button"
+                  data-kind="leaf"
+                  href={`mailto:${studio.email}?subject=${subject}`}
+                  onClick={email.send}
+                >
+                  Ask to hear when it&rsquo;s out
+                </a>
+                <DiscordLink className="doodle-button">
+                  Follow along on Discord
+                </DiscordLink>
+              </div>
               <p className="get-note" role="status">
                 {email.message}
               </p>
@@ -159,6 +166,15 @@ export function GetTheGame() {
             </dd>
           </div>
         </dl>
+
+        <div className="get-platforms">
+          <h3>Where it is going</h3>
+          <PlatformBadges
+            platforms={game.platforms}
+            links={game.storeLinks}
+            detailed
+          />
+        </div>
       </div>
     </section>
   );

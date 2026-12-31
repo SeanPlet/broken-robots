@@ -10,6 +10,7 @@ const loaders: Record<
 > = {
   "storybook-page-turn": () =>
     import("../../games/once-upon-a-doodle/transition/storybook-page-turn.tsx"),
+  fetch: () => import("../../games/go-fetch/transition/fetch.tsx"),
   fade: () => import("./fade.tsx"),
 };
 

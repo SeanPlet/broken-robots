@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { gamePath, publicGames, type Page } from "../games/catalog.ts";
-import type { GameModule } from "../games/registry.ts";
+import type { PageNavLink } from "../app/page-module.ts";
+import { DiscordLink } from "../components/DiscordLink.tsx";
+import { publicGames, type Page } from "../games/catalog.ts";
 import { href, Link } from "../platform/router.tsx";
 import { studio } from "./studio.ts";
-import logo240 from "./assets/studio-logo-240.webp";
-import logo480 from "./assets/studio-logo-480.webp";
+import { StudioLogo } from "./StudioLogo.tsx";
 import { GameSwitcher } from "./GameSwitcher.tsx";
 
 /**
@@ -13,16 +13,15 @@ import { GameSwitcher } from "./GameSwitcher.tsx";
  */
 export function StudioNav({
   page,
-  module,
+  navLinks,
 }: {
   page: Page;
-  module: GameModule | null;
+  navLinks: readonly PageNavLink[];
 }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const menuId = useId();
-  const games = publicGames();
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 24);
@@ -50,14 +49,7 @@ export function StudioNav({
           to={href("")}
           aria-label={`${studio.name} home`}
         >
-          <img
-            src={logo240}
-            srcSet={`${logo240} 240w, ${logo480} 480w`}
-            sizes="7rem"
-            alt=""
-            width="240"
-            height="112"
-          />
+          <StudioLogo sizes="7rem" />
         </Link>
         <button
           ref={toggle}
@@ -82,31 +74,18 @@ export function StudioNav({
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
         >
-          <GameSwitcher games={games} current={page.game} />
-          {page.game && games.length === 1 && (
-            <Link
-              className="studio-nav-game"
-              to={href(gamePath(page.game))}
-              aria-current="page"
-            >
-              {page.game.name}
-            </Link>
-          )}
+          <GameSwitcher games={publicGames()} current={page.game} />
           <ul className="studio-nav-links">
-            {page.game &&
-              module?.navLinks.map((link) => (
-                <li key={link.section}>
-                  {/* Sections of the game's page; from elsewhere (the 404
-                      page) the link travels there first. */}
-                  <Link to={href(gamePath(page.game), link.section)}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+            {navLinks.map((link) => (
+              <li key={link.section}>
+                <Link to={`#${link.section}`}>{link.label}</Link>
+              </li>
+            ))}
+            <li>
+              <Link to="#contact">Contact</Link>
+            </li>
           </ul>
-          <Link className="studio-nav-contact" to="#contact">
-            Contact
-          </Link>
+          <DiscordLink className="studio-nav-discord">Discord</DiscordLink>
         </nav>
       </div>
     </header>

@@ -1,21 +1,22 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  featuredGame,
   gameCatalog,
-  gamePath,
+  movedSection,
   pagePaths,
   publicGames,
   resolvePage,
   validateCatalog,
 } from "../../src/games/catalog.ts";
+import { stageLamps, stageLabels } from "../../src/games/platforms.ts";
+import { publicGameData } from "../../src/games/public-data.ts";
 import type { GameMeta } from "../../src/games/types.ts";
 
 const doodle = gameCatalog[0];
 
-/** A second game for testing, built from the real one. */
+/** Another game for testing, built from a real one. */
 function game(overrides: Partial<GameMeta>): GameMeta {
-  return { ...doodle, featured: false, ...overrides };
+  return { ...doodle, ...overrides };
 }
 
 describe("the game catalogue", () => {
@@ -23,12 +24,11 @@ describe("the game catalogue", () => {
     assert.deepEqual(validateCatalog(), []);
   });
 
-  it("shows Once Upon a Doodle, and only Once Upon a Doodle", () => {
+  it("shows the two announced games, in order", () => {
     assert.deepEqual(
       publicGames().map((entry) => entry.id),
-      ["once-upon-a-doodle"],
+      ["once-upon-a-doodle", "go-fetch"],
     );
-    assert.equal(featuredGame().id, "once-upon-a-doodle");
   });
 
   it("never offers a store link that is not https", () => {
@@ -37,25 +37,67 @@ describe("the game catalogue", () => {
         assert.match(link.url, /^https:\/\//);
   });
 
-  it("does not mention Brickhold", () => {
-    assert.doesNotMatch(JSON.stringify(gameCatalog), /brickhold/i);
+  it("does not mention games that are not announced", () => {
+    assert.doesNotMatch(
+      JSON.stringify([gameCatalog, publicGameData(undefined)]),
+      /brickhold|fourward/i,
+    );
+  });
+
+  it("plans for Steam first, then Google Play and Huawei, and never for Apple", () => {
+    for (const entry of gameCatalog) {
+      assert.deepEqual(
+        entry.platforms.map((platform) => platform.id),
+        ["steam", "google-play", "huawei-appgallery"],
+      );
+      assert.doesNotMatch(
+        JSON.stringify(entry),
+        /\biOS\b|iPhone|iPad|App Store|Apple/,
+      );
+    }
+  });
+
+  it("lights green only for what can be played now", () => {
+    for (const [stage, lamp] of Object.entries(stageLamps))
+      assert.equal(lamp === "green", stage === "out-now", stage);
+    assert.equal(stageLabels["out-now"], "Out now");
+    for (const entry of gameCatalog)
+      if (entry.status !== "released")
+        for (const platform of entry.platforms)
+          assert.notEqual(stageLamps[platform.stage], "green", entry.id);
   });
 });
 
 describe("resolvePage", () => {
-  it("opens the studio home page with the featured game", () => {
+  it("opens the studio's home page", () => {
     for (const path of ["", "/", "index.html", "/index.html"]) {
       const page = resolvePage(path);
       assert.equal(page.kind, "home", path);
-      assert.equal(page.game?.id, "once-upon-a-doodle");
+      assert.equal(page.game, null);
     }
   });
 
-  it("has no separate page for the featured game: the home page is its page", () => {
-    for (const path of ["once-upon-a-doodle", "once-upon-a-doodle/"])
-      assert.equal(resolvePage(path).kind, "not-found", path);
-    assert.equal(gamePath(doodle), "");
-    assert.deepEqual(pagePaths(), [""]);
+  it("gives every game a page, with or without the slash", () => {
+    for (const path of [
+      "go-fetch",
+      "go-fetch/",
+      "/go-fetch/",
+      "go-fetch/index.html",
+    ]) {
+      const page = resolvePage(path);
+      assert.equal(page.kind, "game", path);
+      assert.equal(page.game?.id, "go-fetch");
+    }
+    assert.equal(
+      resolvePage("once-upon-a-doodle/").game?.id,
+      "once-upon-a-doodle",
+    );
+    assert.deepEqual(pagePaths(), [
+      "",
+      "once-upon-a-doodle/",
+      "go-fetch/",
+      "privacy/",
+    ]);
   });
 
   it("treats anything else as a missing page", () => {
@@ -74,82 +116,85 @@ describe("resolvePage", () => {
       game({ id: "secret", route: "secret/", visibility: "hidden" }),
     ];
     assert.equal(resolvePage("secret/", catalog).kind, "not-found");
-    assert.deepEqual(pagePaths(catalog), [""]);
+    assert.ok(!pagePaths(catalog).includes("secret/"));
+  });
+});
+
+describe("movedSection", () => {
+  it("sends the old home page's sections to Once Upon a Doodle", () => {
+    assert.equal(movedSection("#gallery"), "once-upon-a-doodle/#gallery");
+    assert.equal(movedSection("press"), "once-upon-a-doodle/#press");
   });
 
-  it("routes a second public game to its own page, with or without the slash", () => {
-    const catalog = [doodle, game({ id: "second", route: "second/" })];
-    for (const path of ["second", "second/", "/second/", "second/index.html"]) {
-      const page = resolvePage(path, catalog);
-      assert.equal(page.kind, "game", path);
-      assert.equal(page.game?.id, "second");
-    }
-    assert.deepEqual(pagePaths(catalog), ["", "second/"]);
-    assert.equal(resolvePage("", catalog).game?.id, "once-upon-a-doodle");
+  it("leaves the studio's own sections alone", () => {
+    for (const id of ["#story", "#contact", "#games", "#community", ""])
+      assert.equal(movedSection(id), null, id);
   });
 });
 
 describe("validateCatalog", () => {
+  const finds = (catalog: GameMeta[], words: string) =>
+    assert.ok(
+      validateCatalog(catalog).some((problem) => problem.includes(words)),
+      `${words}: ${validateCatalog(catalog).join("; ")}`,
+    );
+
   it("finds duplicate ids and routes", () => {
-    const problems = validateCatalog([doodle, game({})]);
-    assert.ok(
-      problems.some((problem) =>
-        problem.startsWith('Duplicate id "once-upon-a-doodle"'),
-      ),
-    );
-    assert.ok(
-      problems.some((problem) =>
-        problem.startsWith('Duplicate route "once-upon-a-doodle/"'),
-      ),
-    );
+    finds([doodle, game({})], 'Duplicate id "once-upon-a-doodle"');
+    finds([doodle, game({})], 'Duplicate route "once-upon-a-doodle/"');
   });
 
-  it("finds a badly formed route", () => {
-    const problems = validateCatalog([
-      game({ id: "x", route: "Bad Route", featured: true }),
-    ]);
-    assert.ok(problems.some((problem) => problem.includes("lowercase slug")));
+  it("finds a badly formed route, or one the studio uses itself", () => {
+    finds([game({ id: "x", route: "Bad Route" })], "lowercase slug");
+    finds([game({ id: "x", route: "privacy/" })], "one of the studio's pages");
   });
 
   it("finds a store link that is not https", () => {
-    const problems = validateCatalog([
-      game({
-        featured: true,
-        storeLinks: [
-          {
-            store: "steam",
-            kind: "page",
-            label: "Steam",
-            url: "http://example.com",
-          },
-        ],
-      }),
-    ]);
-    assert.ok(problems.some((problem) => problem.includes("must be https")));
+    finds(
+      [
+        game({
+          storeLinks: [
+            {
+              store: "steam",
+              kind: "page",
+              label: "Steam",
+              url: "http://example.com",
+            },
+          ],
+        }),
+      ],
+      "must be https",
+    );
   });
 
-  it("needs exactly one public game to feature", () => {
-    assert.ok(
-      validateCatalog([]).some((problem) =>
-        problem.includes("at least one public game"),
-      ),
+  it("does not let a game be sold, or called out, before it is", () => {
+    finds(
+      [
+        game({
+          storeLinks: [
+            {
+              store: "steam",
+              kind: "buy",
+              label: "Buy",
+              url: "https://example.com",
+            },
+          ],
+        }),
+      ],
+      "cannot be sold",
     );
-    const two = validateCatalog([
-      doodle,
-      game({ id: "b", route: "b/", featured: true }),
-    ]);
-    assert.ok(
-      two.some((problem) =>
-        problem.includes("Only one public game can be featured"),
-      ),
+    finds(
+      [
+        game({
+          platforms: [{ id: "steam", stage: "out-now", device: "Windows PC" }],
+        }),
+      ],
+      "but the game is not",
     );
-    const hidden = validateCatalog([
-      game({ visibility: "hidden", featured: true }),
-    ]);
-    assert.ok(
-      hidden.some((problem) =>
-        problem.includes("hidden game cannot be featured"),
-      ),
-    );
+  });
+
+  it("needs at least one public game", () => {
+    finds([], "at least one public game");
+    finds([game({ visibility: "hidden" })], "at least one public game");
   });
 });

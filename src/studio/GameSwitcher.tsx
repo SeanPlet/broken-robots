@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { gamePath } from "../games/catalog.ts";
 import type { GameMeta } from "../games/types.ts";
 import { href, Link } from "../platform/router.tsx";
 
@@ -55,11 +54,17 @@ export function GameSwitcher({
         {games.map((game) => (
           <li key={game.id}>
             <Link
-              to={href(gamePath(game))}
+              to={href(game.route)}
               aria-current={game.id === current?.id ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              <img src={base + game.thumbnail} alt="" width="96" height="54" />
+              <img
+                src={base + game.thumbnail}
+                alt=""
+                width="96"
+                height="54"
+                loading="lazy"
+              />
               <span>
                 <strong>{game.name}</strong>
                 <small>{game.statusLabel}</small>

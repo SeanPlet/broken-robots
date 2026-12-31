@@ -1,0 +1,20 @@
+.gf-contact-art {
+  position: absolute;
+  right: 1.5rem;
+  bottom: calc(100% + 3px);
+  width: 9rem;
+  height: 7.6rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gf-contact-art img {
+  width: 100%;
+}
+
+@media (max-width: 40rem) {
+  .gf-contact-art {
+    width: 6.5rem;
+    height: 5.5rem;
+  }
+}

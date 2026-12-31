@@ -1,0 +1,97 @@
+.gf-looks {
+  overflow-x: clip;
+  padding-bottom: clamp(6rem, 11vw, 9rem);
+}
+
+.gf-pack {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 2.5rem -0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gf-pack button {
+  position: relative;
+  display: block;
+  width: 116%;
+  margin-left: -8%;
+  padding: 0;
+  border: 0;
+  border-radius: 45% 45% 20% 20%;
+  background: radial-gradient(closest-side, rgb(48 44 56 / 0.22), transparent)
+    58% 100% / 78% 13% no-repeat;
+  cursor: pointer;
+}
+
+.gf-pack img {
+  position: relative;
+  width: 100%;
+  transform-origin: 50% 100%;
+  animation: gf-pack-change 380ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.gf-pack button:hover img {
+  transform: translateY(-3%) rotate(-2deg);
+}
+
+@keyframes gf-pack-change {
+  from {
+    transform: scale(1.06, 0.88);
+  }
+}
+
+.gf-looks-shop {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 2.25rem;
+  padding: 1.5rem clamp(1.1rem, 3vw, 2rem) 2rem;
+}
+
+.gf-looks-shop ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.gf-looks-shop li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.gf-looks-shop li strong {
+  font-size: 1.35rem;
+}
+
+.gf-looks-shop p {
+  max-width: 48rem;
+}
+
+.gf-looks-shop p .gf-icon {
+  display: inline-block;
+  margin-right: 0.2rem;
+  vertical-align: -0.5rem;
+}
+
+@media (max-width: 60rem) {
+  .gf-pack {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem 0;
+    margin-inline: 0;
+  }
+
+  .gf-pack button {
+    width: 106%;
+    margin-left: -3%;
+  }
+}
+
+@media (max-width: 30rem) {
+  .gf-pack {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

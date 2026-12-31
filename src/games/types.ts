@@ -10,13 +10,39 @@ export type GameStatus =
 export type GameVisibility = "public" | "hidden";
 
 /** How the site moves into a game's world. Each id names a transition module. */
-export type TransitionId = "storybook-page-turn" | "fade";
+export type TransitionId = "storybook-page-turn" | "fetch" | "fade";
+
+export type PlatformId = "steam" | "google-play" | "huawei-appgallery";
+
+/**
+ * How far a release on one platform has come. It decides which lamp of the
+ * site's little traffic light is lit: red for "exploring" and "planned",
+ * amber for "in-development" and "coming-soon", green only for "out-now".
+ */
+export type PlatformStage =
+  "exploring" | "planned" | "in-development" | "coming-soon" | "out-now";
+
+/** One platform a game is meant for, and how sure that is today. */
+export interface PlatformPlan {
+  id: PlatformId;
+  stage: PlatformStage;
+  /** What it runs on there, e.g. "Windows PC" or "Android tablets". */
+  device: string;
+  /** Said beside the badge where there is room for it. */
+  note?: string;
+}
+
+/** A moving picture and its still, below the site root. */
+export interface Footage {
+  poster: string;
+  video: { src: string; type: string }[];
+}
 
 export type StoreKind = "wishlist" | "demo" | "buy" | "page";
 
 /** A verified store or community link. Never add one that does not exist. */
 export interface StoreLink {
-  store: "steam" | "itch" | "other";
+  store: PlatformId | "itch" | "other";
   kind: StoreKind;
   label: string;
   url: string;
@@ -64,20 +90,38 @@ export interface GameMeta {
   /** Visible wording for the status, e.g. "In development". */
   statusLabel: string;
   visibility: GameVisibility;
-  /** The game the studio home page introduces first. Exactly one public game. */
-  featured: boolean;
   tagline: string;
   summary: string;
-  platforms: string[];
+  /** Where it is meant to be released, the main platform first. */
+  platforms: PlatformPlan[];
   storeLinks: StoreLink[];
-  /** Small artwork for a future game switcher, below the site root. */
+  /** What the game does with a player's information, for the privacy page. */
+  privacy: string;
+  /** Small artwork for the game switcher, below the site root. */
   thumbnail: string;
+  /** What the studio home page shows of the game: real play, in its world. */
+  card: Footage & {
+    /** What happens in the footage, for people who cannot see it. */
+    label: string;
+    /** One or two sentences, said to someone who has never heard of it. */
+    pitch: string;
+    /** What the link into the game's page says. */
+    action: string;
+    /** Somebody from the game, looking over the top of the card. */
+    cutout: { src: string; width: number; height: number };
+    colors: { surface: string; ink: string; accent: string; accentInk: string };
+  };
   /** The game's logo for press and share use, below the site root. */
   logo: string;
   /** Favicon used while the game is shown, below the site root. */
   favicon: string;
-  /** Hero footage and its fallback art, below the site root, for preloading. */
-  hero: { poster: string; video: { src: string; type: string }[] };
+  /**
+   * The start of the file names of the fonts its first screen needs (as
+   * Fontsource names them), so they load with the page.
+   */
+  fonts: string[];
+  /** The press kit, below the site root, once there is one. */
+  pressKit?: string;
   seo: GameSeo;
   theme: GameThemeMeta;
 }

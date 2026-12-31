@@ -1,12 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { prefersSavedData, useMotion } from "../../platform/motion.tsx";
-import { useInView } from "../../platform/use-in-view.ts";
+import type { CSSProperties, ReactNode } from "react";
 import undo from "./assets/icons/undo.webp";
 import redo from "./assets/icons/redo.webp";
 import clear from "./assets/icons/clear.webp";
@@ -160,94 +152,6 @@ export function Typed({
     </span>
   );
 }
-
-/**
- * Whether a section's entrance should play: false until the page is live in
- * a browser that allows motion, then true once the section is in view. Until
- * then everything shows in its final state (as it does without JavaScript).
- */
-export function useEntrance<T extends Element>(
-  rootMargin = "0px 0px -15% 0px",
-) {
-  const { still } = useMotion();
-  const [ready, setReady] = useState(false);
-  const [ref, inView] = useInView<T>({ rootMargin, once: true });
-  useEffect(() => {
-    setReady(!still);
-  }, [still]);
-  return { ref, ready, playing: ready && inView };
-}
-
-export interface VideoSource {
-  src: string;
-  type: string;
-}
-
-/**
- * Muted, looping game footage that plays only while it is on screen and
- * motion is allowed, and loads nothing until it is first needed.
- */
-export function LoopVideo({
-  sources,
-  poster,
-  label,
-  className = "",
-  width,
-  height,
-  eager = false,
-}: {
-  sources: VideoSource[];
-  poster: string;
-  label: string;
-  className?: string;
-  width: number;
-  height: number;
-  eager?: boolean;
-}) {
-  const { still } = useMotion();
-  const video = useRef<HTMLVideoElement>(null);
-  const [frame, inView] = useInView<HTMLDivElement>({
-    rootMargin: "200px 0px",
-  });
-  const [wanted, setWanted] = useState(false);
-
-  useEffect(() => {
-    if (inView && !prefersSavedData()) setWanted(true);
-  }, [inView]);
-
-  useEffect(() => {
-    const element = video.current;
-    if (!element || !wanted) return;
-    element.muted = true;
-    if (inView && !still) element.play().catch(() => undefined);
-    else element.pause();
-  }, [wanted, inView, still]);
-
-  return (
-    <div ref={frame} className={`doodle-loop ${className}`}>
-      <video
-        ref={video}
-        muted
-        loop
-        playsInline
-        preload={eager || wanted ? "auto" : "none"}
-        poster={poster}
-        width={width}
-        height={height}
-        aria-label={label}
-        disablePictureInPicture
-      >
-        {(eager || wanted) &&
-          sources.map((source) => (
-            <source key={source.src} src={source.src} type={source.type} />
-          ))}
-      </video>
-    </div>
-  );
-}
-
-export const av1 = 'video/webm; codecs="av01.0.08M.08"';
-export const h264 = 'video/mp4; codecs="avc1.640028"';
 
 /** A responsive picture from the encoder's width variants. */
 export function Shot({

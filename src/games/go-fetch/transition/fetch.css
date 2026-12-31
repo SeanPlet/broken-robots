@@ -1,0 +1,120 @@
+.gf-fetch {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.gf-fetch-lawn {
+  position: absolute;
+  inset: 0 -20vw;
+  background: linear-gradient(#a8dcf8 0 46%, #a6d85a 46% 60%, #8ccb45 60%);
+}
+
+.gf-fetch[data-phase="cover"] .gf-fetch-lawn {
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  animation: gf-fetch-cover var(--run) cubic-bezier(0.5, 0, 0.5, 1) forwards;
+}
+
+.gf-fetch[data-phase="reveal"] .gf-fetch-lawn {
+  animation: gf-fetch-reveal var(--run) cubic-bezier(0.5, 0, 0.4, 1) forwards;
+}
+
+.gf-fetch-dog {
+  position: absolute;
+  bottom: 22vh;
+  left: 0;
+  width: 340px;
+  height: 256px;
+  background-size: 4080px 256px;
+  transform-origin: 0 100%;
+  animation:
+    gf-fetch-run var(--run) cubic-bezier(0.5, 0, 0.5, 1) forwards,
+    gf-fetch-gallop 420ms steps(12) infinite;
+}
+
+.gf-fetch-ball {
+  position: absolute;
+  bottom: 24vh;
+  left: 0;
+  width: 72px;
+  animation: gf-fetch-fly var(--run) cubic-bezier(0.45, 0.05, 0.5, 1) forwards;
+}
+
+.gf-fetch-ball img {
+  width: 100%;
+  animation: gf-fetch-bounce calc(var(--run) / 3) ease-out infinite alternate;
+}
+
+@keyframes gf-fetch-cover {
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes gf-fetch-reveal {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  }
+}
+
+@keyframes gf-fetch-run {
+  from {
+    translate: -360px 0;
+  }
+  to {
+    translate: 100vw 0;
+  }
+}
+
+@keyframes gf-fetch-gallop {
+  to {
+    background-position-x: -4080px;
+  }
+}
+
+@keyframes gf-fetch-fly {
+  from {
+    translate: -80px 0;
+  }
+  to {
+    translate: calc(100vw + 260px) 0;
+  }
+}
+
+@keyframes gf-fetch-bounce {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    transform: translateY(-130px) rotate(1turn);
+  }
+}
+
+.gf-fetch[data-quiet] .gf-fetch-lawn {
+  background: #fff3dc;
+  clip-path: none;
+  animation-name: gf-fetch-fade;
+}
+
+.gf-fetch[data-quiet][data-phase="reveal"] .gf-fetch-lawn {
+  animation-direction: reverse;
+}
+
+@keyframes gf-fetch-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .gf-fetch-dog {
+    scale: 0.6;
+  }
+  .gf-fetch-ball {
+    width: 48px;
+  }
+}

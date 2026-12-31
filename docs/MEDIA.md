@@ -1,16 +1,17 @@
 # Media: where every picture and video comes from
 
-Once Upon a Doodle's pages are built from the game itself:
+Each game's page is built from the game itself:
 
-- its shipped UI art, book covers, stickers and logo;
-- footage recorded from the running game;
-- facts read from its content files.
+- its shipped art, icons and logo;
+- pictures and footage recorded from the running game;
+- facts read from its own files.
 
 Nothing is redrawn, painted over or generated. The scripts only copy, crop,
-scale, crossfade and compress.
+scale, crossfade and compress. Sections 1 to 4 are about Once Upon a Doodle,
+section 5 about Go Fetch!, section 6 about the studio.
 
-**The game project is read-only.** The scripts read it, or record from a
-temporary copy of it, and never write to it. They do not copy its documents,
+**The game projects are read-only.** The scripts read them, or record from a
+temporary copy, and never write to them. They do not copy its documents,
 tools, builds or Steam files into this repository.
 
 ## The game version used
@@ -174,13 +175,45 @@ When the capture folder has been cleared away, the script takes the
 screenshots from the kit it built before (the same recordings, byte for
 byte), so the fact sheet can still be updated without recording again.
 
-## 5. Studio files: `npm run media:studio`
+### Its card on the studio's home page: `npm run media:card`
+
+`scripts/media/once-upon-a-doodle/card.sh` cuts nine seconds from the film
+above (the green dragon, drawn and then in the story) into
+`public/games/once-upon-a-doodle/card.*`. `cutout.webp` is the game's own
+bunny, from `assets/ui/`.
+
+## 5. Go Fetch!
+
+Recorded on 31 December 2026 from the game at commit `d4490b6`, in a temporary
+copy, with isolated, made-up saves so that later places could be reached.
+
+1. **Record.** `scripts/media/go-fetch/website_capture.gd` drives the game's
+   real main scene. Its header has the command, and its jobs: the yard, each
+   dog, the looks, a run, the screens, the road in four parts, and short clips
+   of each thing the page talks about.
+2. **Encode.** `npm run media:go-fetch:encode -- --work=<captures> --game=<checkout>`
+   makes everything the page shows, and reads its facts (dogs, places,
+   upgrades, achievements, looks, distances) from the game's own data files
+   into `src/games/go-fetch/data/game.json`. `--only=` remakes parts of it.
+3. **Press kit.** `npm run media:go-fetch:press-kit -- --work=<captures>` writes
+   `public/press/go-fetch-press-kit.zip`: logo, icon, key art, 20 screenshots,
+   the film and a fact sheet.
+
+The yard and the dogs were recorded apart, against a plain colour, so the page
+can put any of the six dogs in the yard and let them blink, breathe and look
+round. They are the game's own models, light and poses.
+
+There is no concept art or mock-up on the page, and it says so. If one is ever
+added, its `tag` in `MediaGallery` says so on the picture.
+
+## 6. Studio files: `npm run media:studio`
 
 `scripts/media/studio-assets.mjs` makes these from `src/studio/assets/`:
 
 - the site favicon;
 - the studio logo as PNG, plus 240, 480 and 960 px WebP copies;
-- the studio share card.
+- with `--art=<studio art folder>`, the home page's robot, dog, lamps and
+  lettering, and the studio share card, from the studio's approved colour art.
 
 ## What is left out, and why
 

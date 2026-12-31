@@ -1,0 +1,50 @@
+html[data-game="go-fetch"] .gf-achievements :focus-visible {
+  outline-color: var(--gf-gold);
+}
+
+.gf-achievements {
+  padding-bottom: clamp(6rem, 11vw, 9rem);
+}
+
+.gf-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem 1.75rem;
+  margin-top: 3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.gf-badges li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  line-height: 1.35;
+}
+
+.gf-badges strong {
+  display: block;
+  font-size: 1.12rem;
+}
+
+.gf-badge {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 4px solid var(--gf-gold-lip);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff6cf, var(--gf-gold) 62%);
+  box-shadow: 0 5px 0 rgb(0 0 0 / 0.22);
+  transition: transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.gf-badges li:hover .gf-badge {
+  transform: rotateY(360deg);
+}
+
+.gf-achievements-note {
+  max-width: 40rem;
+  margin-top: 3rem;
+}

@@ -1,0 +1,479 @@
+/*
+ * The studio's front door: a street corner in the logo's colours. The robot
+ * and its dog sit on the kerb, the games are on the road, and a crossing
+ * leads over to the studio's story.
+ */
+.home-inner {
+  max-width: var(--site-max);
+  margin: 0 auto;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ hero */
+
+.home-hero {
+  position: relative;
+  padding-top: var(--site-nav-height);
+  overflow: hidden;
+  background: radial-gradient(60rem 34rem at 28% 42%, #fff0df, transparent 72%);
+}
+
+.home-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  max-width: calc(88rem + 2 * var(--site-gutter));
+  min-height: min(calc(100svh - var(--site-nav-height) - 3.5rem), 50rem);
+  margin: 0 auto;
+  padding: 1.5rem var(--site-gutter) 0;
+}
+
+.home-robot {
+  position: relative;
+  z-index: 1;
+  width: min(100%, (100svh - 10rem) * 1.09);
+  justify-self: end;
+  aspect-ratio: 784 / 720;
+  /* They sit on the kerb, not behind it. */
+  margin-bottom: -0.9rem;
+}
+
+.home-robot > img,
+.home-robot-lamp {
+  position: absolute;
+}
+
+.home-robot-lamp {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: filter 160ms ease;
+}
+
+.home-robot-lamp img {
+  width: 100%;
+  transition: transform 140ms ease;
+}
+
+.home-robot-lamp:not([data-lit]) {
+  filter: brightness(0.42) saturate(0.7);
+}
+
+.home-robot-lamp[data-lit]:hover {
+  filter: brightness(1.12) drop-shadow(0 0 1rem rgb(255 214 120 / 0.85));
+}
+
+.home-robot-lamp:active img {
+  transform: scale(0.94);
+}
+
+/* The cracked one never could stay on. */
+.home-robot-lamp[data-lamp="red"] img {
+  animation: home-flicker 5.5s steps(1) infinite;
+}
+
+@keyframes home-flicker {
+  0%,
+  62%,
+  66%,
+  70%,
+  100% {
+    filter: none;
+  }
+  60%,
+  64%,
+  68% {
+    filter: brightness(0.5);
+  }
+}
+
+.home-robot-marks {
+  transform-origin: 0 100%;
+  animation: home-marks 1.8s ease-in-out infinite;
+}
+
+@keyframes home-marks {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.65;
+  }
+}
+
+.home-robot-dog {
+  transform-origin: 50% 100%;
+  animation: home-pant 1.3s ease-in-out infinite;
+}
+
+@keyframes home-pant {
+  50% {
+    transform: scaleY(1.014);
+  }
+}
+
+.home-robot-says {
+  position: absolute;
+  top: 8%;
+  left: 69%;
+  width: max-content;
+  max-width: min(16rem, 42%);
+  padding: 0.7rem 1rem;
+  border-radius: 1.1rem 1.1rem 1.1rem 0.2rem;
+  background: #fffaf3;
+  box-shadow: 0 0.5rem 1.25rem rgb(74 35 24 / 0.16);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  animation: home-says 320ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes home-says {
+  from {
+    transform: translateY(0.75rem) scale(0.92);
+    opacity: 0;
+  }
+}
+
+.home-hero-words {
+  align-self: center;
+  padding-bottom: 3rem;
+}
+
+.home-hero h1 {
+  margin: 0;
+}
+
+/* The lettering as the logo sets it: the second word a little further in. */
+.home-word-broken {
+  width: 100%;
+}
+
+.home-word-robot {
+  width: 93.3%;
+  margin: -0.5% 0 0 7.4%;
+}
+
+.home-hero-line {
+  max-width: 34rem;
+  margin: 1.5rem 0 1.75rem 0.5rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.home-hero .home-actions {
+  margin-left: 0.5rem;
+}
+
+/* Kerbstones, then the road. */
+.home-kerb {
+  position: relative;
+  height: 1.75rem;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.35) 0 0.4rem, transparent 0.4rem),
+    repeating-linear-gradient(90deg, #dcb58a 0 8.9rem, #a97b52 8.9rem 9rem);
+  border-bottom: 0.35rem solid #a97b52;
+}
+
+/* ----------------------------------------------------------------- games */
+
+.home-games {
+  padding: clamp(3rem, 6vw, 5rem) var(--site-gutter) clamp(3rem, 6vw, 4.5rem);
+  background:
+    linear-gradient(#f0b93f 0 0) 0 1.1rem / 100% 0.35rem no-repeat,
+    #3a3235;
+  color: #fff3e4;
+}
+
+.home-games-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+}
+
+.home-games h2,
+.home-story h2 {
+  font-family: var(--site-font-display);
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.home-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.home-legend .status-light-lamps {
+  background: #17120f;
+}
+
+/* Two across; a third game starts a new row by itself. */
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+  gap: 7rem clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: 7.5rem;
+}
+
+.home-cards > *,
+.home-cards .game-card {
+  height: 100%;
+}
+
+/* -------------------------------------------------------------- crossing */
+
+.home-crossing {
+  position: relative;
+  height: clamp(9rem, 17vw, 14rem);
+  overflow: hidden;
+  background:
+    linear-gradient(
+      #3a3235 0 1.5rem,
+      transparent 1.5rem calc(100% - 2.5rem),
+      #3a3235 calc(100% - 2.5rem)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #f3e9dd 0 clamp(2.5rem, 5vw, 4.5rem),
+      #3a3235 0 clamp(4.5rem, 9vw, 8rem)
+    );
+  border-bottom: 0.35rem solid #a97b52;
+}
+
+.home-crossing-dog {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 58%;
+  width: clamp(9rem, 17vw, 14.5rem);
+  height: auto;
+  filter: drop-shadow(0 0.6rem 0.35rem rgb(0 0 0 / 0.35));
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion-paused]) .home-crossing-dog {
+      animation: home-cross linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* Runs the way it faces, to the left, bounding as it goes. */
+@keyframes home-cross {
+  0% {
+    left: 100%;
+    transform: none;
+  }
+  12%,
+  37%,
+  62%,
+  87% {
+    transform: translateY(-14%) rotate(3deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  100% {
+    left: -18%;
+    transform: none;
+  }
+}
+
+/* ----------------------------------------------------------------- story */
+
+.home-story {
+  padding: clamp(4rem, 8vw, 7rem) var(--site-gutter);
+}
+
+.home-story-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2.5rem clamp(2rem, 6vw, 5.5rem);
+  align-items: start;
+}
+
+/* Stays beside the lights while they change. */
+.home-story-heading {
+  position: sticky;
+  top: calc(var(--site-nav-height) + 2rem);
+}
+
+.home-story-heading p {
+  margin-top: 1.25rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+  line-height: 1.5;
+}
+
+.home-lights {
+  padding: 0;
+  list-style: none;
+}
+
+.home-lights > li {
+  display: grid;
+  grid-template-columns: clamp(6rem, 13vw, 10rem) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3.5vw, 2.75rem);
+  align-items: center;
+}
+
+/* One housing down the side, a lamp for each part of the story. */
+.home-lamp {
+  position: relative;
+  display: grid;
+  height: 100%;
+  min-height: clamp(8rem, 19vw, 13rem);
+  place-content: center;
+  border-right: 0.5rem solid #b98e63;
+  background: #e8c69a;
+}
+
+.home-lights > li:first-child .home-lamp {
+  border-radius: 1.6rem 1.6rem 0 0;
+}
+
+.home-lights > li:last-child .home-lamp {
+  border-bottom: 0.5rem solid #b98e63;
+  border-radius: 0 0 1.6rem 1.6rem;
+}
+
+.home-lamp::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(4.9rem, 10.6vw, 8rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #35292a;
+  box-shadow: inset 0 0.6rem 1rem rgb(0 0 0 / 0.5);
+  translate: -50% -50%;
+}
+
+.home-lamp img {
+  position: relative;
+  width: clamp(4.4rem, 9.8vw, 7.4rem);
+  filter: brightness(0.4) saturate(0.6);
+  transition: filter 420ms ease;
+}
+
+.home-lights > [data-lit] .home-lamp img {
+  filter: none;
+}
+
+/* Room between one part and the next, however long the words. */
+.home-lights > li > div {
+  padding: 1rem 0;
+}
+
+.home-lights h3 {
+  font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.home-lights p {
+  max-width: 38rem;
+  margin-top: 0.6rem;
+  font-size: 1.125rem;
+}
+
+/* --------------------------------------------------------------- contact */
+
+.home-contact-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 1rem;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.home-contact-art img {
+  width: 2.1rem;
+  transform: rotate(38deg);
+}
+
+.home-contact-art img:nth-child(2) {
+  margin-top: 1.1rem;
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 56rem) {
+  .home-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    min-height: 0;
+    padding-top: 0.5rem;
+  }
+
+  .home-hero-words {
+    order: -1;
+    padding: 0;
+    text-align: center;
+  }
+
+  .home-hero h1 {
+    max-width: 30rem;
+    margin: 0 auto;
+  }
+
+  .home-hero-line {
+    margin: 1rem auto 1.25rem;
+  }
+
+  .home-hero .home-actions {
+    justify-content: center;
+    margin: 0;
+  }
+
+  .home-robot {
+    width: min(100%, 27rem);
+    justify-self: center;
+  }
+
+  .home-robot-says {
+    top: 4%;
+    right: 0;
+    left: auto;
+    max-width: 38%;
+    font-size: 0.95rem;
+  }
+
+  .home-story-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .home-story-heading {
+    position: static;
+  }
+
+  .home-lights > li {
+    align-items: stretch;
+  }
+
+  .home-lights > li > div {
+    align-self: center;
+    padding: 1.25rem 0;
+  }
+}

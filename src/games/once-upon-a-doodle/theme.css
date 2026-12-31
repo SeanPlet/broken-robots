@@ -36,6 +36,8 @@ html[data-game="once-upon-a-doodle"] {
   --site-line: rgb(255 244 220 / 0.2);
   --site-focus: var(--doodle-focus);
   --site-focus-ink: var(--doodle-night);
+  /* The logo is white already. */
+  --site-logo-filter: none;
   --site-font-body: var(--doodle-text);
   --site-font-display: var(--doodle-display);
   --site-display-weight: 680;
