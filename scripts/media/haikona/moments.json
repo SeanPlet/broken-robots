@@ -1,0 +1,61 @@
+{
+  "loops": {
+    "table": 75,
+    "block": 176,
+    "flip": 60,
+    "swap": 80,
+    "mini-boulder": 60,
+    "mini-tip": 20,
+    "mini-sweep": 100,
+    "mini-bowl": 100,
+    "mini-belly": 100,
+    "mini-dodge": 100,
+    "mini-rain": 20,
+    "mini-bump": 20,
+    "mini-potato": 100,
+    "mini-spots": 100,
+    "mini-stars": 100,
+    "mini-crumble": 100
+  },
+  "card": [
+    ["table", 20, 95],
+    ["mini-boulder", 25, 80],
+    ["mini-bowl", 20, 80],
+    ["mini-stars", 40, 80]
+  ],
+  "film": [
+    ["hero", 0, 55],
+    ["table", 0, 110],
+    ["block", 45, 145],
+    ["flip", 20, 105],
+    ["mini-boulder", 10, 110],
+    ["mini-bowl", 20, 100],
+    ["swap", 45, 90],
+    ["mini-sweep", 60, 90],
+    ["mini-potato", 40, 90],
+    ["mini-belly", 30, 90],
+    ["mini-stars", 30, 90],
+    ["mini-crumble", 30, 90],
+    ["hero", 100, 60]
+  ],
+  "filmPoster": ["mini-boulder", 60],
+  "shots": {
+    "block": ["block", 176],
+    "stars": ["mini-stars", 100],
+    "bowl": ["mini-bowl", 100],
+    "lobby": ["screens", 0],
+    "boulder": ["mini-boulder", 100],
+    "skip": ["table", 75],
+    "swap": ["swap", 80],
+    "belly": ["mini-belly", 100],
+    "sweep": ["mini-sweep", 100],
+    "potato": ["mini-potato", 100],
+    "tip": ["mini-tip", 20],
+    "bump": ["mini-bump", 20],
+    "spots": ["mini-spots", 100],
+    "rain": ["mini-rain", 20],
+    "dodge": ["mini-dodge", 100],
+    "crumble": ["mini-crumble", 100],
+    "shop": ["screens", 1]
+  }
+}

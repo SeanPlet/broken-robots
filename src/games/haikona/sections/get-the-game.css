@@ -1,0 +1,73 @@
+.hk-get {
+  padding-bottom: clamp(6rem, 11vw, 9rem);
+}
+
+.hk-get .platform-badges {
+  margin-top: 2.5rem;
+}
+
+.hk-get .platform-badge {
+  border-width: var(--hk-line);
+  border-radius: 1.75rem;
+  background: var(--hk-cream);
+  box-shadow: 0 7px 0 var(--hk-ink);
+}
+
+/* Steam comes first, and gets the most room. */
+@media (min-width: 60rem) {
+  .hk-get .platform-badges[data-detailed] {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+}
+
+.hk-get-actions {
+  margin-top: 1.5rem;
+}
+
+.hk-languages {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding: clamp(1.25rem, 2.5vw, 1.9rem) clamp(1.25rem, 2.5vw, 2rem)
+    clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.hk-get .hk-languages h3 {
+  margin: 0 0 1rem;
+}
+
+.hk-languages .language-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 0.75rem;
+  font-weight: 700;
+}
+
+.hk-languages .language-flag {
+  width: 3rem;
+  height: 2rem;
+}
+
+.hk-languages .language-flag span {
+  font-size: 1.04rem;
+}
+
+.hk-get h3 {
+  margin: clamp(2rem, 4vw, 3rem) 0 1.25rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+.hk-get .requirements dl > div {
+  border-color: rgb(43 26 18 / 0.2);
+}
+
+@media (min-width: 48rem) {
+  .hk-languages .language-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    font-size: 1.1rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .hk-get .faq {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}

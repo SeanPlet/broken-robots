@@ -1,0 +1,136 @@
+/* The game's menu: the stage fills the screen, and the animals leave room for
+   the words on the left. */
+.hk-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: min(100svh, 62rem);
+  overflow: hidden;
+  background: #106e6c;
+}
+
+.hk-stage {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: -1;
+  width: max(100%, min(100svh, 62rem) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  translate: 0 -50%;
+}
+
+/* The still picture is under the footage, which has nothing to show until it
+   plays. */
+.hk-stage :is(img, .loop-video, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hk-hero-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(31vw, 34rem);
+  min-height: min(100svh, 62rem);
+  margin-left: clamp(1rem, 3.2vw, 5rem);
+  padding: calc(var(--site-nav-height) + 1rem) 0 5.5rem;
+}
+
+.hk-hero h1 {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1.1rem;
+}
+
+.hk-hero h1 img {
+  width: 104%;
+  max-width: none;
+  margin: 0 -2%;
+}
+
+.hk-hero-panel {
+  display: grid;
+  gap: 0.8rem;
+  padding: 2rem clamp(1.1rem, 2vw, 1.75rem) 1.6rem;
+  box-shadow: 0 7px 0 var(--hk-ink);
+}
+
+.hk-hero-tagline {
+  font-family: var(--site-font-display);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+html[data-game="haikona"] .hk-hero-where {
+  margin-top: 0.3rem;
+  font-family: var(--site-font-body);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.hk-hero-panel .platform-badges {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 0.6rem;
+}
+
+.hk-hero-panel .platform-badges > li:first-child {
+  grid-column: 1 / -1;
+}
+
+.hk-hero-panel .platform-badge {
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+}
+
+@media (max-width: 80rem) {
+  .hk-hero-panel .platform-badges {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+}
+
+@media (max-width: 60rem) {
+  .hk-hero {
+    min-height: 0;
+    background: var(--hk-cream);
+  }
+
+  /* All four animals fit across the window, and stand under the logo. */
+  .hk-stage {
+    position: relative;
+    top: 0;
+    width: 100%;
+    height: clamp(18rem, 47svh, 32rem);
+    aspect-ratio: auto;
+    overflow: hidden;
+    translate: none;
+  }
+
+  .hk-stage :is(img, .loop-video, video) {
+    object-position: 96% 50%;
+  }
+
+  .hk-hero-words {
+    width: auto;
+    min-height: 0;
+    margin: -5.5rem var(--site-gutter) 0;
+    padding: 0 0 5.5rem;
+  }
+
+  .hk-hero h1 {
+    margin-bottom: -1rem;
+  }
+
+  .hk-hero h1 img {
+    width: min(64vw, 20rem);
+    margin: 0 auto;
+  }
+
+  .hk-hero-panel {
+    padding-top: 1.75rem;
+  }
+}

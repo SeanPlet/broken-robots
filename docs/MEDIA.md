@@ -211,7 +211,30 @@ this.
 There is no concept art or mock-up on the page, and it says so. If one is ever
 added, its `tag` in `MediaGallery` says so on the picture.
 
-## 6. Studio files: `npm run media:studio`
+## 6. Haikona!
+
+Everything on its page comes from the game's browser prototype
+(`prototypes/dodge_this` in the game's own repository), which is only read.
+Three scripts, in this order:
+
+1. `npm run media:haikona:capture -- --game=<prototype> --work=<captures>`
+   plays it in a browser one frame at a time and saves 30 pictures a second:
+   four moments of a match, six seconds of each of the twelve minigames (the
+   busiest of several it tries), the stage of the main menu, the lobby and the
+   shop. Computer players are in all four seats. `--only=` records some of it.
+2. `npm run media:haikona:art` makes the still artwork from the game's own
+   models: the ten animals, plain and in the outfits of `outfits.mjs`; every
+   kind of card, drawn by the game; and the logo, set as its menu sets it.
+3. `npm run media:haikona:encode` cuts, scales and compresses all of that.
+   `moments.json` says which frames the stills and the film are of.
+
+The randomness is fixed, so a take comes out the same again. Where Playwright's
+own browser is not installed, `CHROMIUM` names another.
+
+The achievements' pictures, names and wording are the game's
+(`art/achievements.json`), and so is the icon.
+
+## 7. Studio files: `npm run media:studio`
 
 `scripts/media/studio-assets.mjs` makes these from `src/studio/assets/`:
 

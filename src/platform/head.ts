@@ -55,11 +55,9 @@ export function headFor(page: Page): PageHead {
         // the page itself.
         title: studio.name,
         shareTitle: `${studio.name} | Playful games from ${studio.country}`,
-        description: `${publicGames()
-          .map((game) => game.name)
-          .join(
-            " and ",
-          )} are playful, hand-made games by one developer in ${studio.country}.`,
+        description: `${new Intl.ListFormat("en-ZA").format(
+          publicGames().map((game) => game.name),
+        )} are playful, hand-made games by one developer in ${studio.country}.`,
         path: "",
       };
     case "privacy":

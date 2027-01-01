@@ -281,6 +281,10 @@
   object-fit: contain;
 }
 
+.home-signs:has(> :nth-child(3)) .home-sign span {
+  padding-inline: 0.75rem;
+}
+
 /* Kerbstones, then the road. */
 .home-kerb {
   position: relative;
@@ -320,6 +324,11 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
   gap: 7rem clamp(1.5rem, 3vw, 2.5rem);
   margin-top: 7.5rem;
+}
+
+/* Three fit beside each other where there is room, all the same size. */
+.home-cards:has(> :nth-child(3)) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 }
 
 .home-cards > *,
@@ -379,6 +388,30 @@
   animation: home-steps-12 560ms steps(12) infinite;
 }
 
+/* Who a game's meta.ts sends over hops, so one still picture is enough. */
+.home-crossing-hopper {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 41%;
+  width: auto;
+  height: clamp(5.5rem, 10vw, 8.5rem);
+  filter: drop-shadow(0 0.4rem 0.3rem rgb(0 0 0 / 0.4));
+  transform-origin: 50% 100%;
+  animation: home-hop 640ms infinite;
+}
+
+@keyframes home-hop {
+  0%,
+  100% {
+    transform: scale(1.06, 0.92);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  50% {
+    transform: translateY(-22%) scale(0.98, 1.03);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+}
+
 @keyframes home-steps-8 {
   to {
     background-position-x: calc(var(--tall) * var(--wide) * -8);
@@ -406,6 +439,22 @@
         home-cross-dog linear both;
       animation-timeline: auto, view();
     }
+
+    html:not([data-motion-paused]) .home-crossing-hopper {
+      animation:
+        home-hop 640ms infinite,
+        home-cross-hopper linear both;
+      animation-timeline: auto, view();
+    }
+  }
+}
+
+@keyframes home-cross-hopper {
+  from {
+    left: 8%;
+  }
+  to {
+    left: 62%;
   }
 }
 
@@ -588,6 +637,13 @@
 
   .home-signs li {
     padding: 0;
+  }
+
+  /* A third by itself goes in the middle, no bigger than the others. */
+  .home-signs li:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 0.45rem);
   }
 
   .home-signs li::before {

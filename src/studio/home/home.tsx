@@ -61,6 +61,21 @@ function Crossing() {
         className="home-crossing-dog"
         style={{ backgroundImage: `url(${dogRunning})` }}
       />
+      {publicGames().map(
+        ({ id, crossing }) =>
+          crossing && (
+            <img
+              key={id}
+              className="home-crossing-hopper"
+              src={import.meta.env.BASE_URL + crossing.src}
+              alt=""
+              width={crossing.width}
+              height={crossing.height}
+              loading="lazy"
+              decoding="async"
+            />
+          ),
+      )}
     </div>
   );
 }

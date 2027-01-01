@@ -3,7 +3,27 @@
 This records how the site came to be: what was done, the decisions taken,
 where every asset came from, how it was tested, and what is still open.
 
-Last updated: 31 December 2026.
+Last updated: 1 January 2027.
+
+## 1 January 2027: a page for Haikona!, behind a feature toggle
+
+- **Haikona! has a page**, `/haikona/`, built like Go Fetch!'s: the stage of its
+  menu, what the name means, how to play, the cards, the twelve minigames, the
+  animals, playing with friends, achievements, gallery, and where to get it.
+  Cards are dealt over the screen on the way in.
+- **It is not on the live site.** `npm run dev` shows it, with its sign, card and
+  place on the crossing on the home page. The published build has nothing of it
+  (`docs/ARCHITECTURE.md`, "Unreleased games").
+
+Check before it is released:
+
+1. The page says the game is coming to Steam, Google Play and Huawei AppGallery,
+   like the other two. So far it is a browser prototype.
+2. Playing online with a four-letter code, the eight languages and the 24
+   achievements are in the prototype, but not through any store yet, and the
+   translations have not been checked by people who speak them.
+3. Nothing is said about its price, ads or what it runs on, because none of that
+   is decided. It has no press kit.
 
 ## 31 December 2026: a home for more than one game
 

@@ -1,0 +1,67 @@
+.hk-section.hk-name {
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.hk-name-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 42rem);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+/* A +4, and the answer to it. */
+.hk-name-cards {
+  position: relative;
+  width: clamp(13rem, 24vw, 19rem);
+  aspect-ratio: 1;
+}
+
+.hk-name-cards img {
+  position: absolute;
+  width: 58%;
+}
+
+.hk-name-cards img:first-child {
+  top: 0;
+  left: 2%;
+  rotate: -13deg;
+}
+
+.hk-name-cards img:last-child {
+  right: 0;
+  bottom: 0;
+  rotate: 9deg;
+  transition: transform 260ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.hk-name-cards:hover img:last-child {
+  transform: translate(-14%, -12%) rotate(-12deg) scale(1.08);
+}
+
+.hk-name h2 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+}
+
+.hk-name p {
+  margin-top: 1rem;
+  font-size: clamp(1.15rem, 1.5vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.hk-name .hk-name-say {
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  line-height: 1.4;
+}
+
+@media (max-width: 48rem) {
+  .hk-name-inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .hk-name-cards {
+    width: 12rem;
+    margin: 0 auto;
+  }
+}

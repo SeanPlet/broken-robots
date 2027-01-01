@@ -308,6 +308,16 @@ test("the privacy page says what is kept, and nothing is", async ({
   expect(errors).toEqual([]);
 });
 
+test("a game that is not released is not here", async ({ page, request }) => {
+  expect((await request.get("/haikona/")).status()).toBe(404);
+  for (const path of ["/", "/privacy/", "/go-fetch/", "/games.json"]) {
+    const response = await request.get(path);
+    expect(await response.text(), path).not.toMatch(/haikona/i);
+  }
+  await page.goto("/");
+  await expect(page.locator(".game-card")).toHaveCount(2);
+});
+
 test("nothing is loaded from other websites", async ({ page }) => {
   const others: string[] = [];
   page.on("request", (request) => {

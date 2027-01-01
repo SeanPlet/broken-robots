@@ -1,0 +1,21 @@
+.hk-contact-art {
+  position: absolute;
+  right: 1.5rem;
+  bottom: calc(100% + 4px);
+  width: 10rem;
+  height: 8.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hk-contact-art img {
+  width: 100%;
+}
+
+@media (max-width: 40rem) {
+  .hk-contact-art {
+    right: 0.5rem;
+    width: 7.5rem;
+    height: 6.4rem;
+  }
+}

@@ -19,8 +19,8 @@ sections. A games menu in the navigation goes from one game to another.
 | anything else    | The missing page (`404.html`)                |
 
 `resolvePage` (`src/games/catalog.ts`) turns a path into one of these pages,
-and `pagePaths` lists every page to build. A hidden game's route is an
-ordinary missing page. The modules behind the studio's own pages are listed in
+and `pagePaths` lists every page to build. The route of a hidden game, or of an
+unreleased one on the live site, is an ordinary missing page. The modules behind the studio's own pages are listed in
 `src/app/pages.ts`; a game's comes from `src/games/registry.ts`.
 
 ### Old addresses
@@ -62,6 +62,7 @@ Transitions are named in the game's metadata (`theme.transition`):
   pencil mascot.
 - Go Fetch! uses `fetch`: a ball bounces across, the dog runs after it, and
   the grass follows.
+- Haikona! uses `deal`: cards are dealt over the whole screen, then fly off.
 - The studio's own pages use its `fade`.
 
 A visitor who prefers reduced motion, or who has paused animations with the
@@ -104,7 +105,7 @@ It is plain data that Node can read (no React, no asset imports), shaped by
 
 - id, name and route;
 - status and its wording, which the lines about stores on its page follow;
-- visibility (`public` or `hidden`);
+- visibility (`public`, `unreleased` or `hidden`; see the next section);
 - tagline and summary;
 - its card on the home page: a loop, one line, its colours, and somebody from
   the game who looks over the top; and its words for the road sign at the top;
@@ -153,6 +154,52 @@ sketchpad paints with `sketch/fill.ts` (the game's paint bucket,
 `core/drawing/doodle_fill.gd`) and `sketch/paint.ts` (its streaky paint,
 `doodle_brush.gd`); `tests/unit/sketch-fill.test.ts` checks them.
 
+### Unreleased games: the feature toggle
+
+A game with `visibility: "unreleased"` is finished enough to look at, and not
+on the live site. `showUnreleased` in `src/platform/unreleased.ts` is the
+toggle:
+
+| Command                      | Unreleased games | Written to         |
+| ---------------------------- | ---------------- | ------------------ |
+| `npm run dev`                | shown            | nowhere            |
+| `npm run dev:live`           | left out         | nowhere            |
+| `npm run build:unreleased`   | shown            | `dist-unreleased/` |
+| `npm run preview:unreleased` | shown            | nowhere            |
+| `npm run build`              | left out         | `dist/`            |
+
+`SHOW_UNRELEASED=true` or `false`, in the environment or in a `.env.local`
+file, wins over the command.
+
+Where it is on, such a game is treated like a public one. Where it is off, it
+is not just out of sight. Nothing of it is in the site's files:
+
+- The toggle is a constant when the site is built (`define` in
+  `vite.config.ts`), so the bundler drops everything behind it: the game's
+  entry in the catalogue, its page in `registry.ts` and its transition.
+- A live build never reads `src/games/<id>/` of a game in `unreleased/games/`
+  (`withoutUnreleased`). The bundler would otherwise publish the pictures and
+  clips of a page it had dropped.
+- Its public files wait in `unreleased/`, which is laid out like `public/`.
+  Only the development server and `build:unreleased` look in there.
+- At the end of a live build, `prerender.mjs` reads every file it is about to
+  publish. If one names a game in `unreleased/games/`, in its name or inside
+  it, or is a copy of any of that game's files, the build fails.
+- A build with the toggle on refuses to run when `SITE_URL` is set, and never
+  writes to `dist/`, the only folder the workflow publishes.
+
+The repository is a different matter: it is public, so anybody can read an
+unreleased game's source and media there.
+
+#### Releasing a game
+
+1. Move `unreleased/games/<id>/` to `public/games/<id>/`.
+2. Set `visibility: "public"` in its `meta.ts`.
+3. Take `showUnreleased` off its lines in `catalog.ts`, `registry.ts` and
+   `src/platform/transitions/index.ts`.
+4. Move its tests out of `tests/e2e/unreleased/`, and bring the tests that
+   count the games up to date.
+
 ### Shared pieces
 
 `src/components/` holds what more than one game needs. Each is plain by
@@ -173,9 +220,10 @@ itself and takes its look from the page's `--site-*` tokens:
 
 ### Adding a game
 
-1. Write `src/games/<id>/meta.ts` and add it to `gameCatalog`. Start with
-   `visibility: "hidden"` while it is unfinished: it is then unrouted, unlisted
-   and kept out of the sitemap.
+1. Write `src/games/<id>/meta.ts` and add it to `gameCatalog`, behind
+   `showUnreleased`. Start with `visibility: "unreleased"`: you see it while
+   developing, and the live site has nothing of it. (`"hidden"` keeps a game
+   out of sight everywhere.)
 2. Write `src/games/<id>/experience.tsx` and register it in
    `src/games/registry.ts`. The registry refuses to start if a public game has
    no experience.
@@ -185,11 +233,11 @@ itself and takes its look from the page's `--site-*` tokens:
      won't compile without it);
    - put the module in the game's folder.
 4. Put files that need stable addresses (share card, logo, favicon, the card's
-   loop) in `public/games/<id>/`. Everything else is imported, so it is
+   loop) in `unreleased/games/<id>/`. Everything else is imported, so it is
    fingerprinted and cached.
 5. Write the page as it should read on the day the game comes out, and add its
    store links then. Nothing is deployed before that.
-6. Set `visibility: "public"`. The home page's card, the games menu, the
+6. Release it (see above). The home page's card, the games menu, the
    footer, the privacy page, the sitemap, `games.json` and the structured data
    all pick it up.
 7. Run `npm run check`.
@@ -235,7 +283,8 @@ keyboard:
   - the studio uses DM Sans and Bungee;
   - Once Upon a Doodle uses the game's own Fraunces and Nunito, with its
     font settings;
-  - Go Fetch! uses the game's own Nunito.
+  - Go Fetch! uses the game's own Nunito;
+  - Haikona! uses the game's own Titan One and Fredoka.
 
 ## Visitor counting
 

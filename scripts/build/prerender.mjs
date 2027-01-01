@@ -4,28 +4,47 @@
 // its game's theme, and the page itself already rendered, so visitors see
 // content before any JavaScript runs and crawlers need none. Also writes
 // games.json (what is public about each game, as data) and, with SITE_URL
-// set, sitemap.xml and robots.txt.
+// set, sitemap.xml and robots.txt. `--mode=unreleased` does the same for the
+// build that shows unreleased games; any other build is checked to have
+// nothing of them.
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 import { basePath, siteUrl } from "./site-url.ts";
+import {
+  outputFolder,
+  traces,
+  unreleasedIds,
+  unreleasedShown,
+} from "./unreleased.ts";
 
 const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
-const dist = join(root, "dist");
-const serverDir = join(root, "node_modules", ".cache", "brs-prerender");
+const mode =
+  process.argv
+    .find((argument) => argument.startsWith("--mode="))
+    ?.slice("--mode=".length) ?? "production";
+const shown = unreleasedShown(mode, root);
+const dist = join(root, outputFolder(shown));
+const serverDir = join(
+  root,
+  "node_modules",
+  ".cache",
+  shown ? "brs-prerender-unreleased" : "brs-prerender",
+);
 const site = process.env.SITE_URL
   ? new URL(siteUrl(process.env.SITE_URL))
   : undefined;
 const base = basePath(process.env.SITE_URL);
 
 if (!existsSync(join(dist, "index.html")))
-  throw new Error("Run `vite build` first: dist/index.html is missing.");
+  throw new Error("Run `vite build` first: index.html is missing.");
 
 // The app, built once more for Node.
 await build({
   root,
+  mode,
   logLevel: "warn",
   build: {
     ssr: "src/entry-server.tsx",
@@ -161,3 +180,11 @@ if (site) {
 await rm(serverDir, { recursive: true, force: true });
 // The manifest was only for this step: it is not part of the site.
 await rm(join(dist, ".vite"), { recursive: true, force: true });
+
+if (!shown) {
+  const found = traces(unreleasedIds(root), root, dist);
+  if (found.length)
+    throw new Error(
+      `This build is for the live site, and these files have something of a game that is not released:\n${found.join("\n")}`,
+    );
+}

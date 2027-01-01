@@ -9,6 +9,7 @@ each game has a page of its own, in its own style:
 | `/`                    | The studio: its games, its story, community, contact |
 | `/once-upon-a-doodle/` | **Once Upon a Doodle**                               |
 | `/go-fetch/`           | **Go Fetch!**                                        |
+| `/haikona/`            | **Haikona!**, only with unreleased games switched on |
 | `/privacy/`            | What the website and each game do with information   |
 | `/games.json`          | The public facts about each game, for other tools    |
 
@@ -47,6 +48,21 @@ $env:SITE_URL = "https://brokenrobotstudio.co.za"; npm run build
 On Windows, the e2e tests use Microsoft Edge. Elsewhere they use Playwright's
 Chromium, or set `TEST_BROWSER`.
 
+### Unreleased games
+
+`npm run dev` also shows games that are not on the live site yet: at the moment
+**Haikona!**, at <http://127.0.0.1:5173/haikona/>. The build that is published
+has nothing of them in it.
+
+```powershell
+npm run dev:live             # the site as visitors see it
+npm run build:unreleased     # the whole site with unreleased games, in dist-unreleased/
+npm run preview:unreleased   # http://127.0.0.1:4174
+```
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#unreleased-games-the-feature-toggle)
+explains the toggle, and how to release a game.
+
 ## Where things are
 
 | Path                                  | What it is                                                                          |
@@ -58,6 +74,9 @@ Chromium, or set `TEST_BROWSER`.
 | `src/games/catalog.ts`, `registry.ts` | The game registry: every game's facts, and its lazily loaded page                   |
 | `src/games/once-upon-a-doodle/`       | Once Upon a Doodle's page: theme, sections, art, media, page turn                   |
 | `src/games/go-fetch/`                 | Go Fetch!'s page: theme, sections, dogs, media, its own way in                      |
+| `src/games/haikona/`                  | Haikona!'s page, behind the feature toggle                                          |
+| `src/platform/unreleased.ts`          | The feature toggle for unreleased games                                             |
+| `unreleased/`                         | An unreleased game's share of `public/`                                             |
 | `scripts/build/prerender.mjs`         | Writes each route's HTML after `vite build`                                         |
 | `scripts/media/`                      | Brings each game's art, footage and facts into the site (see `docs/MEDIA.md`)       |
 | `public/`                             | Files served under fixed names: share cards, logos, card loops, press kits          |
@@ -85,6 +104,9 @@ npm run media:press-kit -- --work=<capture folder>
 npm run media:card        # its loop on the studio's home page
 npm run media:go-fetch:encode -- --work=<captures> --game=<go-fetch checkout>
 npm run media:go-fetch:press-kit -- --work=<captures>
+npm run media:haikona:capture -- --game=<prototype> --work=<captures>
+npm run media:haikona:art -- --game=<prototype> --work=<captures>
+npm run media:haikona:encode -- --game=<prototype> --work=<captures>
 npm run media:studio      # studio favicon, logo and share card
 ```
 

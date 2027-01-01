@@ -1,0 +1,73 @@
+.hk-deal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  container-type: size;
+}
+
+.hk-deal-table {
+  position: absolute;
+  inset: 0;
+  background: #12a5a0;
+}
+
+.hk-deal[data-phase="cover"] .hk-deal-table {
+  animation: hk-deal-fade calc(var(--run) * 0.35) calc(var(--run) * 0.6)
+    ease-out both;
+}
+
+.hk-deal[data-phase="reveal"] .hk-deal-table {
+  animation: hk-deal-fade calc(var(--run) * 0.45) ease-in reverse both;
+}
+
+/* Five across and three down, each big enough to lie over the ones beside it. */
+.hk-deal img {
+  --tall: max(56cqh, 38cqw);
+
+  position: absolute;
+  top: calc((var(--row) + 0.5) / 3 * 100cqh - var(--tall) / 2);
+  left: calc((var(--column) + 0.5) / 5 * 100cqw - var(--tall) * 5 / 14);
+  width: auto;
+  max-width: none;
+  height: var(--tall);
+  rotate: var(--turn);
+}
+
+.hk-deal[data-phase="cover"] img {
+  animation: hk-deal-in calc(var(--run) * 0.42)
+    calc(var(--order) * var(--run) * 0.55) cubic-bezier(0.2, 0.8, 0.4, 1) both;
+}
+
+.hk-deal[data-phase="reveal"] img {
+  animation: hk-deal-out calc(var(--run) * 0.7)
+    calc(var(--order) * var(--run) * 0.28) cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+
+@keyframes hk-deal-in {
+  from {
+    transform: translateY(130cqh) rotate(70deg);
+  }
+}
+
+@keyframes hk-deal-out {
+  to {
+    transform: translate(calc(var(--away) * 45cqw), -150cqh)
+      rotate(calc(var(--away) * 90deg));
+  }
+}
+
+@keyframes hk-deal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.hk-deal[data-quiet] .hk-deal-table {
+  background: #fff6e3;
+  animation: hk-deal-fade var(--run) ease both;
+}
+
+.hk-deal[data-quiet][data-phase="reveal"] .hk-deal-table {
+  animation-direction: reverse;
+}

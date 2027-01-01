@@ -6,11 +6,15 @@
 export type GameStatus =
   "in-development" | "coming-soon" | "demo-available" | "released";
 
-/** Only public games are routed, listed in the sitemap or offered in the nav. */
-export type GameVisibility = "public" | "hidden";
+/**
+ * Only public games are routed, listed in the sitemap or offered in the nav.
+ * An unreleased one is treated as public where the feature toggle is on
+ * (src/platform/unreleased.ts), and left out of the live site altogether.
+ */
+export type GameVisibility = "public" | "unreleased" | "hidden";
 
 /** How the site moves into a game's world. Each id names a transition module. */
-export type TransitionId = "storybook-page-turn" | "fetch" | "fade";
+export type TransitionId = "storybook-page-turn" | "fetch" | "deal" | "fade";
 
 export type PlatformId = "steam" | "google-play" | "huawei-appgallery";
 
@@ -104,6 +108,8 @@ export interface GameMeta {
     cutout: { src: string; width: number; height: number };
     colors: { surface: string; ink: string; accent: string; accentInk: string };
   };
+  /** Somebody from the game who hops over the studio's zebra crossing. */
+  crossing?: { src: string; width: number; height: number };
   /** The game's logo for press and share use, below the site root. */
   logo: string;
   /** Favicon used while the game is shown, below the site root. */

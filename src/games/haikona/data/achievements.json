@@ -1,0 +1,122 @@
+[
+  {
+    "picture": "no_means_no",
+    "name": "No Means No",
+    "text": "Stop a +2 or +4 with a Haikona! card"
+  },
+  {
+    "picture": "seeing_double",
+    "name": "Seeing Double",
+    "text": "Play two identical cards at once"
+  },
+  {
+    "picture": "stack_attack",
+    "name": "Stack Attack",
+    "text": "Make someone pick up 8 or more"
+  },
+  {
+    "picture": "thanks_for_that",
+    "name": "Thanks for That",
+    "text": "Swap hands with someone on their last card"
+  },
+  {
+    "picture": "now_you_see_them",
+    "name": "Now You See Them",
+    "text": "Throw away 5 cards after one minigame"
+  },
+  {
+    "picture": "full_hands",
+    "name": "Full Hands",
+    "text": "Hold 15 cards at once"
+  },
+  {
+    "picture": "rock_and_roll",
+    "name": "Rock and Roll",
+    "text": "Win Boulder Bash"
+  },
+  {
+    "picture": "tip_top",
+    "name": "Tip Top",
+    "text": "Win Tippy Table"
+  },
+  {
+    "picture": "high_jump",
+    "name": "Over the Bar",
+    "text": "Win Big Sweep"
+  },
+  {
+    "picture": "not_a_pin",
+    "name": "Not a Pin",
+    "text": "Win Bowled Over"
+  },
+  {
+    "picture": "belly_laugh",
+    "name": "Belly Laugh",
+    "text": "Win Belly Ball without letting in a goal"
+  },
+  {
+    "picture": "not_my_problem",
+    "name": "Not My Problem",
+    "text": "Pass the bomb in the last second of Hot Potato"
+  },
+  {
+    "picture": "untouchable",
+    "name": "Untouchable",
+    "text": "Dodge every card in Dodge This!"
+  },
+  {
+    "picture": "star_pupil",
+    "name": "Star Pupil",
+    "text": "Win Star Grab without dropping a star"
+  },
+  {
+    "picture": "party_animal",
+    "name": "Party Animal",
+    "text": "Win every minigame at least once"
+  },
+  {
+    "picture": "called_it",
+    "name": "Called It",
+    "text": "Guess the winner of a challenge 5 times"
+  },
+  {
+    "picture": "better_together",
+    "name": "Better Together",
+    "text": "Win a 2v2 match"
+  },
+  {
+    "picture": "the_gang",
+    "name": "The Gang's All Here",
+    "text": "Play a match with three friends"
+  },
+  {
+    "picture": "king_of_the_pond",
+    "name": "King of the Pond",
+    "text": "Win your first match"
+  },
+  {
+    "picture": "never_say_never",
+    "name": "Never Say Never",
+    "text": "Win a match after holding 12 cards"
+  },
+  {
+    "picture": "go_on_open_it",
+    "name": "Go On, Open It",
+    "text": "Open a surprise gift"
+  },
+  {
+    "picture": "dressed_to_impress",
+    "name": "Dressed to Impress",
+    "text": "Wear something on your head, face and neck"
+  },
+  {
+    "picture": "the_whole_zoo",
+    "name": "The Whole Zoo",
+    "text": "Own every animal"
+  },
+  {
+    "picture": "living_legend",
+    "name": "Living Legend",
+    "text": "Win 50 matches"
+  }
+]

@@ -3,9 +3,14 @@ import { join, resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { basePath } from "./scripts/build/site-url.ts";
-import { resolvePage } from "./src/games/catalog.ts";
-import { headFor, renderHead } from "./src/platform/head.ts";
+import {
+  outputFolder,
+  unreleasedFiles,
+  unreleasedShown,
+  withoutUnreleased,
+} from "./scripts/build/unreleased.ts";
 
+const root = import.meta.dirname;
 const base = basePath(process.env.SITE_URL);
 
 /**
@@ -16,7 +21,16 @@ function developmentHead(): Plugin {
   return {
     name: "brs-development-head",
     apply: "serve",
-    transformIndexHtml(html, context) {
+    async transformIndexHtml(html, context) {
+      // Through the server, so they see the same games as the browser does.
+      const load = context.server!.ssrLoadModule;
+      const { resolvePage } = (await load(
+        "/src/games/catalog.ts",
+      )) as typeof import("./src/games/catalog.ts");
+      const { headFor, renderHead } = (await load(
+        "/src/platform/head.ts",
+      )) as typeof import("./src/platform/head.ts");
+
       const url = new URL(context.originalUrl ?? "/", "http://localhost");
       const path = url.pathname.startsWith(base)
         ? url.pathname.slice(base.length)
@@ -60,18 +74,31 @@ function pagesLikePreview(): Plugin {
   };
 }
 
-export default defineConfig({
-  base,
-  plugins: [react(), developmentHead(), pagesLikePreview()],
-  server: { host: "127.0.0.1", port: 5173, strictPort: true },
-  preview: { host: "127.0.0.1", port: 4173, strictPort: true },
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-    target: "es2022",
-    manifest: true,
-    // Off: the source carries notes on the game's internal documents.
-    sourcemap: false,
-    assetsInlineLimit: 0,
-  },
+export default defineConfig(({ mode }) => {
+  const shown = unreleasedShown(mode, root);
+  return {
+    base,
+    define: { __SHOW_UNRELEASED__: JSON.stringify(shown) },
+    plugins: [
+      react(),
+      developmentHead(),
+      pagesLikePreview(),
+      shown ? unreleasedFiles(root, base) : withoutUnreleased(root),
+    ],
+    server: { host: "127.0.0.1", port: 5173, strictPort: true },
+    preview: {
+      host: "127.0.0.1",
+      port: shown ? 4174 : 4173,
+      strictPort: true,
+    },
+    build: {
+      outDir: outputFolder(shown),
+      emptyOutDir: true,
+      target: "es2022",
+      manifest: true,
+      // Off: the source carries notes on the game's internal documents.
+      sourcemap: false,
+      assetsInlineLimit: 0,
+    },
+  };
 });

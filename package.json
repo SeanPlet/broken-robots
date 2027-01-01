@@ -9,8 +9,11 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:live": "vite --mode live",
     "build": "vite build && node scripts/build/prerender.mjs",
+    "build:unreleased": "vite build --mode unreleased && node scripts/build/prerender.mjs --mode=unreleased",
     "preview": "vite preview",
+    "preview:unreleased": "vite preview --mode unreleased",
     "typecheck": "tsc --noEmit",
     "lint": "prettier --check .",
     "format": "prettier --write .",
@@ -24,13 +27,18 @@
     "media:card": "sh scripts/media/once-upon-a-doodle/card.sh",
     "media:go-fetch:encode": "node scripts/media/go-fetch/encode.mjs",
     "media:go-fetch:press-kit": "node scripts/media/go-fetch/press-kit.mjs",
+    "media:haikona:capture": "node scripts/media/haikona/capture.mjs",
+    "media:haikona:art": "node scripts/media/haikona/art.mjs",
+    "media:haikona:encode": "node scripts/media/haikona/encode.mjs",
     "media:studio": "node scripts/media/studio-assets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/fredoka": "^6.0.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource/bungee": "^5.3.0",
+    "@fontsource/titan-one": "^6.0.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

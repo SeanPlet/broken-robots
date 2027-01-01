@@ -1,0 +1,54 @@
+.hk-gallery {
+  padding-bottom: clamp(6rem, 11vw, 9rem);
+}
+
+/* The film first, and larger. */
+@media (min-width: 48rem) {
+  .hk-gallery .gallery {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .hk-gallery .gallery li {
+    grid-column: span 3;
+  }
+
+  .hk-gallery .gallery li:first-child {
+    grid-row: span 2;
+    grid-column: span 6;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .hk-gallery .gallery li {
+    grid-column: span 6;
+  }
+
+  .hk-gallery .gallery li:first-child {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .hk-gallery .gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.1rem 0.9rem;
+  }
+
+  .hk-gallery .gallery li:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.hk-gallery .gallery-item:hover {
+  transform: translateY(-4px) rotate(-0.5deg);
+}
+
+.hk-gallery .gallery-item[data-video] {
+  height: 100%;
+}
+
+.hk-gallery .gallery-item[data-video] img {
+  height: 100%;
+  object-fit: cover;
+}

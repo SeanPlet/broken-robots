@@ -1,13 +1,20 @@
+import { showUnreleased } from "../platform/unreleased.ts";
 import type { GameMeta } from "./types.ts";
 import { goFetch } from "./go-fetch/meta.ts";
+import { haikona } from "./haikona/meta.ts";
 import { onceUponADoodle } from "./once-upon-a-doodle/meta.ts";
 
 // The game registry's data half: every game the site knows about, public or
 // not, in the order the home page shows them. The browser half
 // (src/games/registry.ts) adds each game's lazily loaded experience. To add a
-// game, see docs/ARCHITECTURE.md. This repository is public, so an
-// unannounced game does not belong here, hidden or not.
-export const gameCatalog: readonly GameMeta[] = [onceUponADoodle, goFetch];
+// game, see docs/ARCHITECTURE.md.
+//
+// An unreleased game is only in the list where the toggle is on, so the live
+// site has nothing of it in any of its files. This repository is public
+// though: anybody can read an unreleased game's source here.
+export const gameCatalog: readonly GameMeta[] = showUnreleased
+  ? [onceUponADoodle, goFetch, haikona]
+  : [onceUponADoodle, goFetch];
 
 /** The studio's own pages, apart from the home page. */
 export const studioPages = {
@@ -23,7 +30,11 @@ export type Page =
 
 /** Games a visitor may see, in catalogue order. */
 export function publicGames(catalog: readonly GameMeta[] = gameCatalog) {
-  return catalog.filter((game) => game.visibility === "public");
+  return catalog.filter(
+    (game) =>
+      game.visibility === "public" ||
+      (showUnreleased && game.visibility === "unreleased"),
+  );
 }
 
 /** Every page the site prerenders (apart from the 404 page), home first. */
