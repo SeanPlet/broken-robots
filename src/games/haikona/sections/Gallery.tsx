@@ -16,7 +16,10 @@ const shot = (name: string, width: 640 | 1280) =>
 /** Screenshots recorded in the game (see docs/MEDIA.md). */
 const shots: [name: string, alt: string][] = [
   // The first four are the ones on the page.
-  ["block", "The word Haikona! across the table: a +2 has just been stopped."],
+  [
+    "block",
+    "The word Haikona! across the table: picking up 6 cards has just been stopped.",
+  ],
   ["stars", "Star Grab: four animals race each other to the next star."],
   ["bowl", "Bowled Over: giant bowling balls roll at four animals."],
   ["lobby", "Choosing an animal before a match."],

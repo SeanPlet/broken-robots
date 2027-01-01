@@ -98,8 +98,6 @@ export interface GameMeta {
     label: string;
     /** One or two sentences, said to someone who has never heard of it. */
     pitch: string;
-    /** What you do in it, in a few words, for the sign at the top. */
-    sign: string;
     /** What the link into the game's page says. */
     action: string;
     /** The logo at the size it has here. */
@@ -108,8 +106,11 @@ export interface GameMeta {
     cutout: { src: string; width: number; height: number };
     colors: { surface: string; ink: string; accent: string; accentInk: string };
   };
-  /** Somebody from the game who hops over the studio's zebra crossing. */
-  crossing?: { src: string; width: number; height: number };
+  /**
+   * Somebody from the game who walks over the studio's zebra crossing: how
+   * many steps are side by side in the picture, and the size of one.
+   */
+  crossing?: { src: string; steps: number; width: number; height: number };
   /** The game's logo for press and share use, below the site root. */
   logo: string;
   /** Favicon used while the game is shown, below the site root. */

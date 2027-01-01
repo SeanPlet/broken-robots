@@ -14,7 +14,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { outfits } from "./outfits.mjs";
+import { outfits, WALK } from "./outfits.mjs";
 
 const root = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const args = Object.fromEntries(
@@ -260,10 +260,44 @@ if (want("brand")) {
     .resize({ height: 400 })
     .webp({ quality: 86, alphaQuality: 92 })
     .toFile(join(publicDir, "cutout.webp"));
-  await sharp(art("pig-3"))
-    .trim()
-    .resize({ height: 320 })
-    .webp({ quality: 86, alphaQuality: 92 })
+  // Every step cut to the same frame, side by side.
+  const steps = Array.from({ length: WALK }, (_, i) => art(`walk-${i}`));
+  const { info } = await sharp(
+    await sharp(steps[0])
+      .composite(steps.slice(1).map((input) => ({ input })))
+      .png()
+      .toBuffer(),
+  )
+    .trim({ threshold: 1 })
+    .toBuffer({ resolveWithObject: true });
+  const height = 300;
+  const width = Math.round((info.width / info.height) * height);
+  const walk = await Promise.all(
+    steps.map(async (input, i) => ({
+      input: await sharp(input)
+        .extract({
+          left: -info.trimOffsetLeft,
+          top: -info.trimOffsetTop,
+          width: info.width,
+          height: info.height,
+        })
+        .resize(width, height)
+        .png()
+        .toBuffer(),
+      left: i * width,
+      top: 0,
+    })),
+  );
+  await sharp({
+    create: {
+      width: width * WALK,
+      height,
+      channels: 4,
+      background: "#0000",
+    },
+  })
+    .composite(walk)
+    .webp({ quality: 84, alphaQuality: 90 })
     .toFile(join(publicDir, "crossing.webp"));
   const size = async (file) => {
     const { width, height } = await sharp(file).metadata();

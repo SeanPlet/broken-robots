@@ -40,7 +40,6 @@ export const goFetch = {
       "Dogs chasing a tennis ball down the road, past pastel houses, a riverside, a beach and a festival with bunting.",
     pitch:
       "Throw a ball and run after it with your dog. Collect biscuits along the way, then spend them on upgrades so you can go further next time.",
-    sign: "Play fetch with your dog",
     action: "Meet the dogs",
     logo: {
       src: "games/go-fetch/go-fetch-logo-560.webp",

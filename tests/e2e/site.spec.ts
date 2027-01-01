@@ -82,7 +82,7 @@ test.describe("the studio's home page", () => {
     }
   });
 
-  test("the name, the line and the signs line up in any window", async ({
+  test("the name, the line and the sign line up in any window", async ({
     page,
   }) => {
     for (const [width, height] of [
@@ -100,13 +100,10 @@ test.describe("the studio's home page", () => {
       };
       const words = await box(".home-hero-words");
       const centre = (words.left + words.right) / 2;
-      for (const part of [".home-hero-line", ".home-signs"]) {
+      for (const part of [".home-hero-line", ".home-sign"]) {
         const { left, right } = await box(part);
         expect(Math.abs((left + right) / 2 - centre)).toBeLessThan(1);
       }
-      // The rims of the signs reach 3 px further than the signs.
-      const signs = await box(".home-signs");
-      expect(Math.abs(signs.left - 3.2 - words.left)).toBeLessThan(1);
       // The letters end where the block does, give or take the empty edge.
       const [broken, robot] = [
         await box(".home-word-broken"),
@@ -117,25 +114,56 @@ test.describe("the studio's home page", () => {
     }
   });
 
-  test("the robot sits by itself, with a sign of the same size to each game", async ({
-    page,
-  }) => {
+  test("the robot sits by itself on the pavement", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator(".home-hero");
     await expect(hero.getByRole("img", { name: /retriever|dog/i })).toHaveCount(
       0,
     );
-    const signs = hero.locator(".home-sign");
-    await expect(signs).toHaveCount(2);
-    const [doodle, fetch] = await signs.evaluateAll((all) =>
-      all.map((sign) => (sign as HTMLElement).offsetWidth),
+    const robot = (await hero.locator(".home-robot").boundingBox())!;
+    const pavement = (await hero.locator(".home-kerb").boundingBox())!;
+    // What it sits on is at 0.944 of its picture, and its feet are at the end.
+    expect(robot.y + robot.height * 0.94).toBeGreaterThan(pavement.y);
+    expect(robot.y + robot.height * 0.99).toBeLessThan(
+      pavement.y + pavement.height,
     );
-    expect(Math.abs(doodle - fetch)).toBeLessThan(2);
-    for (const picture of await signs.locator("img").all())
-      await expect(picture).toBeInViewport();
-    await signs.filter({ hasText: "Draw a bedtime story" }).click();
-    await expect(page).toHaveURL("/once-upon-a-doodle/");
-    await expect(page.locator(".transition-layer")).toHaveCount(0);
+  });
+
+  test("one sign leads to every game, however many there are", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const sign = page.locator(".home-hero").getByRole("link");
+    await expect(sign).toHaveCount(1);
+    await expect(sign).toBeInViewport();
+    await sign.click();
+    await expect(
+      page.getByRole("heading", { name: "The games", exact: true }),
+    ).toBeInViewport();
+    await expect(page).toHaveURL("/#games");
+  });
+
+  test("they walk over the crossing as the page goes past", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const at = (share: number) =>
+      page.evaluate(async (share) => {
+        const road = document.querySelector(".home-crossing")!;
+        scrollTo({
+          top: road.getBoundingClientRect().top + scrollY - innerHeight * share,
+          behavior: "instant",
+        });
+        await new Promise((done) => setTimeout(done, 300));
+        return [...road.children].map((one) => one.getBoundingClientRect().x);
+      }, share);
+    await at(0.8);
+    const before = await at(0.8);
+    const after = await at(0.2);
+    expect(before).toHaveLength(2);
+    before.forEach((x, i) =>
+      expect(after[i]! - x).toBeGreaterThan(page.viewportSize()!.width * 0.1),
+    );
   });
 
   test("the robot's lights take turns until one is pressed", async ({

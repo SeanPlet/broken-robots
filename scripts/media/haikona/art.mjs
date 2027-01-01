@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { openGame } from "./stage.mjs";
-import { outfits } from "./outfits.mjs";
+import { outfits, WALK } from "./outfits.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((argument) => {
@@ -80,6 +80,16 @@ await page.evaluate(() => {
     looks.wear(a, fit);
     looks.gab(a, pose.gape ?? 0.55);
     base.rotation.set(0, pose.turn ?? -0.32, pose.lean ?? 0);
+    if (pose.step !== undefined) {
+      // One foot after the other, as the game runs, with a waddle.
+      a.feet.forEach((foot, i) => {
+        const at = pose.step + i * Math.PI;
+        foot.position.z = 0.08 + Math.sin(at) * 0.26;
+        foot.position.y = 0.1 + Math.max(0, Math.cos(at)) * 0.17;
+      });
+      body.position.y = Math.abs(Math.cos(pose.step)) * 0.07;
+      body.rotation.set(0.07, 0, Math.sin(pose.step) * 0.06);
+    }
     const camera = new T.PerspectiveCamera(20, 1, 0.1, 40);
     camera.position.set(0, 1.7, 8.6);
     camera.lookAt(0, 1.18, 0);
@@ -127,6 +137,18 @@ await save(
     window.animal("frog", {}, { turn: 0, gape: 0.9, lean: 0.05 }),
   ),
 );
+
+// The pig crosses the road on the studio's home page, a step at a time.
+for (let step = 0; step < WALK; step++)
+  await save(
+    `walk-${step}`,
+    await page.evaluate(
+      ([fit, at]) =>
+        window.animal("pig", fit, { turn: 1.02, gape: 0.7, step: at }),
+      [outfits.pig[2], (step / WALK) * Math.PI * 2],
+    ),
+    false,
+  );
 
 const card = (kind, color, n) =>
   page.evaluate((face) => window.DODGE.API.card(face), { kind, color, n });

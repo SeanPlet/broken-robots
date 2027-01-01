@@ -52,3 +52,6 @@ export const outfits = {
     { hat: "party", neck: "medal" },
   ],
 };
+
+/** How many pictures two steps of the walk over the crossing are. */
+export const WALK = 12;

@@ -69,11 +69,11 @@ const matches = {
   // A turn goes round, and somebody is skipped.
   table: [11, 3, 9, "first"],
   // A +2 comes at you. You say no.
-  block: [11, 39.6, 7.4, "first"],
+  block: [6, 31.5, 7.4, "first"],
   // A card starts a fight, and the table flips over.
-  flip: [3, 9, 9, "fourth"],
+  flip: [12, 3.8, 9, "fourth"],
   // Two hands change places.
-  swap: [6, 79.6, 6, "second"],
+  swap: [3, 10.7, 6, "second"],
 };
 
 const size = { width: 1280, height: 720 };
@@ -191,15 +191,16 @@ takes.hero = async () => {
   await game.browser.close();
 };
 
-// Where a match is set up, and the shop: one picture of each.
+// Where a match is set up, and the shop: one picture of each, standing still.
+// A later one of the shop can catch the animal in a jump, with its hat off.
 takes.screens = async () => {
   const game = await openGame(gameDir, size);
   await mkdir(join(work, "screens"), { recursive: true });
   for (const [index, open] of [
-    `lobby.show("lobby")`,
-    `lobby.openShop("lobby", "hat"); DODGE.lobby.tryOn("hat", "pirate")`,
+    `lobby.show("lobby"); skip(3)`,
+    `lobby.openShop("lobby", "hat"); DODGE.lobby.tryOn("hat", "pirate"); skip(1)`,
   ].entries()) {
-    await game.page.evaluate(`DODGE.${open}; skip(3)`);
+    await game.page.evaluate(`DODGE.${open}`);
     for (let frame = 0; frame < 20; frame++) await game.step();
     await writeFile(
       join(work, "screens", `${String(index).padStart(4, "0")}.jpg`),

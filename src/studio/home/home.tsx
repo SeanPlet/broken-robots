@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PageNavLink } from "../../app/page-module.ts";
 import { GameCard } from "../../components/GameCard.tsx";
 import { Reveal } from "../../components/Reveal.tsx";
@@ -64,15 +64,16 @@ function Crossing() {
       {publicGames().map(
         ({ id, crossing }) =>
           crossing && (
-            <img
+            <span
               key={id}
-              className="home-crossing-hopper"
-              src={import.meta.env.BASE_URL + crossing.src}
-              alt=""
-              width={crossing.width}
-              height={crossing.height}
-              loading="lazy"
-              decoding="async"
+              className="home-crossing-walker"
+              style={
+                {
+                  "--wide": crossing.width / crossing.height,
+                  "--steps": crossing.steps,
+                  backgroundImage: `url(${import.meta.env.BASE_URL + crossing.src})`,
+                } as CSSProperties
+              }
             />
           ),
       )}

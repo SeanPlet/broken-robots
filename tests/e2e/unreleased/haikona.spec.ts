@@ -131,7 +131,7 @@ test("every picture in the gallery is there", async ({ page }) => {
 test("the studio's home page has it beside the other two", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
-  await expect(page.locator(".home-sign")).toHaveCount(3);
+  await expect(page.locator(".home-crossing-walker")).toHaveCount(1);
   await expect(page.locator(".game-card")).toHaveCount(3);
   const card = page.locator(".game-card", {
     has: page.getByAltText("Haikona!"),
@@ -152,7 +152,7 @@ test.describe("with motion off", () => {
   test("nothing plays by itself", async ({ page }) => {
     await page.goto("/");
     await page
-      .locator(".home-signs")
+      .locator(".game-card")
       .getByRole("link", { name: /Haikona!/ })
       .click();
     await expect(page).toHaveURL(path);
@@ -210,3 +210,26 @@ for (const width of [320, 600, 820, 1024, 1920])
       ).toBe(0);
     }
   });
+
+test("the pig walks over the crossing as the page goes past", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const at = (share: number) =>
+    page.evaluate(async (share) => {
+      const road = document.querySelector(".home-crossing")!;
+      scrollTo({
+        top: road.getBoundingClientRect().top + scrollY - innerHeight * share,
+        behavior: "instant",
+      });
+      await new Promise((done) => setTimeout(done, 300));
+      return [...road.children].map((one) => one.getBoundingClientRect().x);
+    }, share);
+  await at(0.8);
+  const before = await at(0.8);
+  const after = await at(0.2);
+  expect(before).toHaveLength(3);
+  before.forEach((x, i) =>
+    expect(after[i]! - x).toBeGreaterThan(page.viewportSize()!.width * 0.1),
+  );
+});

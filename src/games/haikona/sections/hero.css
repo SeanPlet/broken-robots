@@ -96,7 +96,7 @@ html[data-game="haikona"] .hk-hero-where {
 @media (max-width: 60rem) {
   .hk-hero {
     min-height: 0;
-    background: var(--hk-cream);
+    background: var(--hk-mint);
   }
 
   /* All four animals fit across the window, and stand under the logo. */

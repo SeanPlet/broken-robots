@@ -41,7 +41,6 @@ export const haikona = {
       "Four animals play cards at a round table. Then it flips over, and they roll about on boulders and dodge giant bowling balls.",
     pitch:
       "Be the first to get rid of your cards. Swap hands, skip your friends, and win the minigames to throw away even more.",
-    sign: "Play cards, cause chaos",
     action: "See the cards",
     logo: {
       src: "games/haikona/haikona-logo-560.webp",
@@ -50,13 +49,18 @@ export const haikona = {
     },
     cutout: { src: "games/haikona/cutout.webp", width: 272, height: 400 },
     colors: {
-      surface: "#fff6e3",
-      ink: "#2b1a12",
+      surface: "#0b7370",
+      ink: "#ffffff",
       accent: "#ffd23f",
       accentInk: "#2b1a12",
     },
   },
-  crossing: { src: "games/haikona/crossing.webp", width: 192, height: 320 },
+  crossing: {
+    src: "games/haikona/crossing.webp",
+    steps: 12,
+    width: 179,
+    height: 300,
+  },
   logo: "games/haikona/haikona-logo.png",
   favicon: "games/haikona/favicon.png",
   fonts: ["titan-one-latin-400-normal", "fredoka-latin-wght-normal"],
@@ -78,7 +82,7 @@ export const haikona = {
     inLanguage: languages.map((language) => language.code),
   },
   theme: {
-    themeColor: "#106e6c",
+    themeColor: "#0b7370",
     colorScheme: "light",
     transition: "deal",
   },

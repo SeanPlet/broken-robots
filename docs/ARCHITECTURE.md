@@ -108,7 +108,7 @@ It is plain data that Node can read (no React, no asset imports), shaped by
 - visibility (`public`, `unreleased` or `hidden`; see the next section);
 - tagline and summary;
 - its card on the home page: a loop, one line, its colours, and somebody from
-  the game who looks over the top; and its words for the road sign at the top;
+  the game who looks over the top;
 - each store it is on, and for what device;
 - verified store links: until a store has one, its badge is shown switched off;
 - thumbnail, logo, favicon, first-screen fonts, press kit;

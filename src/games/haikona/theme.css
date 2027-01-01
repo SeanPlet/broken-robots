@@ -1,6 +1,6 @@
 /*
- * Haikona!'s look, from the game's own screens (index.html): cream panels with
- * a thick dark outline, yellow buttons that press down, lettering in Titan One
+ * Haikona!'s look, from the game's own screens (index.html): the teal of its
+ * table, which no other game here has, cream panels with a thick dark outline, yellow buttons that press down, lettering in Titan One
  * with the outline round it, and the colours of the four suits.
  */
 @import "@fontsource/titan-one/latin-400.css";
@@ -8,6 +8,8 @@
 
 html[data-game="haikona"] {
   --hk-sea: #12a5a0;
+  --hk-deep: #0b7370;
+  --hk-mint: #d3f2ea;
   --hk-ink: #2b1a12;
   --hk-cream: #fff6e3;
   --hk-paper: #fffdf7;
@@ -17,7 +19,7 @@ html[data-game="haikona"] {
   --hk-muted: #6b4f40;
   --hk-line: 5px;
 
-  --site-bg: var(--hk-cream);
+  --site-bg: var(--hk-mint);
   --site-ink: var(--hk-ink);
   --site-muted: var(--hk-muted);
   --site-accent: var(--hk-sun);
@@ -30,9 +32,9 @@ html[data-game="haikona"] {
   --site-font-body: "Fredoka Variable", "Segoe UI", system-ui, sans-serif;
   --site-font-display: "Titan One", "Fredoka Variable", system-ui, sans-serif;
   --site-display-weight: 400;
-  --site-nav-bg: rgb(255 246 227 / 0.96);
-  --site-nav-solid: var(--hk-cream);
-  --site-nav-ink: var(--hk-ink);
+  --site-nav-bg: var(--hk-deep);
+  --site-nav-solid: var(--hk-deep);
+  --site-nav-ink: #fff;
   --site-logo-filter: brightness(0) opacity(0.85);
   --site-radius: 1.1rem;
   color-scheme: light;
@@ -62,7 +64,10 @@ html[data-game="haikona"] :focus-visible {
 }
 
 html[data-game="haikona"] .studio-nav {
+  --site-line: rgb(255 255 255 / 0.55);
+  --site-logo-filter: none;
   background: var(--site-nav-bg);
+  box-shadow: 0 4px 0 var(--hk-ink);
 }
 
 /* ------------------------------------------------------- the game's pieces */
@@ -142,7 +147,7 @@ html[data-game="haikona"] .site-button:active {
   position: relative;
   padding: clamp(2.5rem, 5vw, 4.5rem) var(--site-gutter)
     clamp(6rem, 11vw, 9.5rem);
-  background: var(--ground, var(--hk-cream));
+  background: var(--ground, var(--hk-mint));
 }
 
 .hk-section[data-ground="sun"] {
@@ -177,7 +182,7 @@ html[data-game="haikona"] .site-button:active {
   height: clamp(2rem, 6vw, 5.5rem);
   max-width: none;
   overflow: visible;
-  fill: var(--ground, var(--hk-cream));
+  fill: var(--ground, var(--hk-mint));
   stroke: none;
   pointer-events: none;
 }
@@ -251,12 +256,17 @@ html[data-game="haikona"] .gallery-dialog-page figcaption {
 }
 
 html[data-game="haikona"] .studio-section {
+  --site-logo-filter: none;
   position: relative;
   border-top: 6px solid var(--hk-ink);
+  background: var(--hk-deep);
+  color: #fff;
 }
 
 html[data-game="haikona"] .studio-contact {
   padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem) 2rem;
+  background: var(--hk-cream);
+  color: var(--hk-ink);
   border: var(--hk-line) solid var(--hk-ink);
   border-radius: 1.75rem;
   background: var(--hk-paper);

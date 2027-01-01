@@ -22,12 +22,12 @@
   {
     "picture": "now_you_see_them",
     "name": "Now You See Them",
-    "text": "Throw away 5 cards after one minigame"
+    "text": "Throw away 4 cards after one minigame"
   },
   {
     "picture": "full_hands",
     "name": "Full Hands",
-    "text": "Hold 15 cards at once"
+    "text": "Hold 18 cards at once"
   },
   {
     "picture": "rock_and_roll",
@@ -97,7 +97,7 @@
   {
     "picture": "never_say_never",
     "name": "Never Say Never",
-    "text": "Win a match after holding 12 cards"
+    "text": "Win a match after holding 15 cards"
   },
   {
     "picture": "go_on_open_it",

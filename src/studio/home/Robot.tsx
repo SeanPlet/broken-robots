@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { publicGames } from "../../games/catalog.ts";
 import { useMotion } from "../../platform/motion.tsx";
 import { href, Link } from "../../platform/router.tsx";
 import lampAmber from "../assets/art/lamp-yellow.webp";
@@ -57,8 +56,8 @@ const turns: [Lamp, number][] = [
 
 /**
  * The robot from the logo, sitting at the kerb. It is a traffic light, so its
- * lamps take turns until somebody presses one. The signs beside it lead to
- * the games, all the same size.
+ * lamps take turns until somebody presses one. The sign beside it points down
+ * the road to the games.
  */
 export function Robot() {
   const { still } = useMotion();
@@ -143,7 +142,7 @@ export function Robot() {
           <p className="home-hero-line">
             Playful games made after hours by one developer in {studio.country}.
           </p>
-          <Signs />
+          <Sign />
         </div>
       </div>
       <div className="home-kerb" aria-hidden="true" />
@@ -151,24 +150,24 @@ export function Robot() {
   );
 }
 
-/** A road sign to each game, in its own colours. */
-function Signs() {
+/** One road sign, however many games there are: they are all further on. */
+function Sign() {
   return (
-    <ul className="home-signs">
-      {publicGames().map((game) => (
-        <li key={game.id}>
-          <Link className="home-sign" to={href(game.route)}>
-            <img
-              src={import.meta.env.BASE_URL + game.card.logo.src}
-              alt={game.name}
-              width={game.card.logo.width}
-              height={game.card.logo.height}
-            />
-            <span>{game.card.sign}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <p className="home-sign-post">
+      <Link className="home-sign" to={href("", "games")}>
+        See the games
+        <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
+          <path
+            d="M12 4v15m-7-7 7 7 7-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </Link>
+    </p>
   );
 }
 

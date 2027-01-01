@@ -1,6 +1,6 @@
 /*
  * The studio's front door: a street corner at night. The teal robot
- * sits on the kerb beside a sign to each game, the games are on the road, and
+ * sits on the kerb beside a sign to the games, which are on the road, and
  * a crossing leads over to the studio's story. It belongs to the studio, so no
  * game gets more of it than another.
  */
@@ -38,11 +38,11 @@
   /* The words are as wide as the window's height lets them be. */
   grid-template-columns:
     minmax(0, 1fr)
-    min(55%, max(22rem, 121svh - 17.5rem));
+    min(55%, max(22rem, 121svh - 14rem));
   gap: clamp(1.5rem, 4vw, 4rem);
   align-items: end;
   max-width: calc(var(--site-max) + 2 * var(--site-gutter));
-  min-height: min(calc(100svh - var(--site-nav-height) - 3.5rem), 47rem);
+  min-height: min(calc(100svh - var(--site-nav-height) - 5.25rem), 45.5rem);
   margin: 0 auto;
   padding: 1.5rem var(--site-gutter) 0;
 }
@@ -55,10 +55,14 @@
 }
 
 .home-hero .home-robot {
-  width: min(94%, (100svh - 7.25rem) * 0.708, 35rem);
+  --wide: min(94%, (100svh - 7.25rem) * 0.708, 35rem);
+  width: var(--wide);
   justify-self: center;
-  /* It sits on the kerb, not behind it. */
-  margin-bottom: -0.9rem;
+  /*
+   * It sits on the kerb with its feet over the edge. In the picture it sits
+   * 0.1 of its width above its feet; the rest is how far onto the kerb.
+   */
+  margin-bottom: calc(var(--wide) * -0.1 - 0.5rem);
   --home-glow: transparent;
   transition: --home-glow 700ms ease;
 }
@@ -76,6 +80,20 @@
   background: radial-gradient(closest-side, var(--home-glow), transparent);
   translate: -50% -50%;
   pointer-events: none;
+}
+
+/* Its shadow on the kerb, under what it sits on and its hand. */
+.home-hero .home-robot::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 7%;
+  bottom: 3.6%;
+  left: 0;
+  height: 3.4%;
+  border-radius: 50%;
+  background: rgb(10 16 18 / 0.5);
+  filter: blur(0.3rem);
 }
 
 .home-robot[data-lamp="red"] {
@@ -179,7 +197,7 @@
 
 /*
  * In front of the light, on phones too, where it comes first. The name, the
- * line and the signs share both edges and one centre: everything in here is
+ * line and the sign share one centre: everything in here is
  * sized by the block's width (cqi).
  */
 .home-hero-words {
@@ -218,26 +236,19 @@
   text-wrap: balance;
 }
 
-/* The signs stand on the kerb. Their rims reach the edges of the name. */
-.home-signs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: clamp(1rem, 4cqi, 1.75rem);
-  margin: 0 0.2rem;
-  padding: 0;
-  list-style: none;
-}
-
-.home-signs li {
+/* The sign stands on the kerb. */
+.home-sign-post {
   position: relative;
-  padding-bottom: clamp(1.5rem, 5.5svh, 4.5rem);
+  width: min(100%, 24rem);
+  margin: 0 auto -1rem;
+  padding-bottom: clamp(3rem, 9svh, 6rem);
 }
 
 /* Its two posts. */
-.home-signs li::before {
+.home-sign-post::before {
   content: "";
   position: absolute;
-  inset: 2rem 22% 0;
+  inset: 2rem 20% 0;
   border: solid var(--home-stone-dark);
   border-width: 0 0.8rem;
 }
@@ -245,12 +256,10 @@
 .home-sign {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  height: 100%;
-  padding: 1.15rem 0.5rem 1rem;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 1.35rem 1.5rem;
   border-radius: 1.1rem;
   background: var(--home-sign);
   color: #fff;
@@ -259,11 +268,10 @@
     inset 0 0 0 0.45rem rgb(20 25 28 / 0.3),
     0 0 0 0.2rem var(--home-stone-dark),
     0 0.5rem 1rem rgb(0 0 0 / 0.35);
-  font-size: clamp(0.9rem, 2.9cqi, 1.1rem);
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-  text-wrap: balance;
+  font-size: clamp(1.4rem, 5cqi, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   text-decoration: none;
   transform-origin: 50% 100%;
   transition: transform 220ms cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -274,27 +282,37 @@
   transform: translateY(-0.3rem) rotate(-1.2deg);
 }
 
-.home-sign img {
-  width: auto;
-  max-width: 88%;
-  height: clamp(4rem, 15cqi, 7rem);
-  object-fit: contain;
+.home-sign svg {
+  flex: none;
+  animation: home-down 1.6s ease-in-out infinite;
 }
 
-.home-signs:has(> :nth-child(3)) .home-sign span {
-  padding-inline: 0.75rem;
+@keyframes home-down {
+  50% {
+    transform: translateY(0.3rem);
+  }
 }
 
-/* Kerbstones, then the road. */
+/* The pavement, deep enough to sit on, its kerbstones, then the road. */
 .home-kerb {
   position: relative;
-  height: 1.75rem;
+  height: 3.9rem;
   background:
-    linear-gradient(rgb(255 255 255 / 0.35) 0 0.4rem, transparent 0.4rem),
+    linear-gradient(
+      transparent 2.55rem,
+      rgb(255 255 255 / 0.3) 0 2.8rem,
+      transparent 0
+    ),
+    repeating-linear-gradient(
+        90deg,
+        var(--home-stone) 0 8.9rem,
+        var(--home-stone-dark) 8.9rem 9rem
+      )
+      0 2.55rem / 100% 100% no-repeat,
     repeating-linear-gradient(
       90deg,
-      var(--home-stone) 0 8.9rem,
-      var(--home-stone-dark) 8.9rem 9rem
+      #7b888d 0 17.9rem,
+      var(--home-stone-dark) 17.9rem 18rem
     );
   border-bottom: 0.35rem solid var(--home-stone-dark);
 }
@@ -341,7 +359,8 @@
 .home-crossing {
   position: relative;
   height: clamp(9rem, 17vw, 14rem);
-  overflow: hidden;
+  /* Not hidden: that makes it a scroller, and they would wait for it to move. */
+  overflow: clip;
   background:
     linear-gradient(
       var(--home-road) 0 1.5rem,
@@ -357,7 +376,7 @@
 }
 
 /*
- * The two who cross: sprites with their steps side by side. The pencil is cut
+ * Those who cross: sprites with their steps side by side. The pencil is cut
  * out of paper, or its dark legs would be lost on the road.
  */
 .home-crossing span {
@@ -388,27 +407,17 @@
   animation: home-steps-12 560ms steps(12) infinite;
 }
 
-/* Who a game's meta.ts sends over hops, so one still picture is enough. */
-.home-crossing-hopper {
-  position: absolute;
-  bottom: 1.75rem;
+/* Whoever a game's meta.ts sends over. */
+.home-crossing .home-crossing-walker {
+  --tall: clamp(5.25rem, 10vw, 8.25rem);
   left: 41%;
-  width: auto;
-  height: clamp(5.5rem, 10vw, 8.5rem);
-  filter: drop-shadow(0 0.4rem 0.3rem rgb(0 0 0 / 0.4));
-  transform-origin: 50% 100%;
-  animation: home-hop 640ms infinite;
+  background-size: calc(100% * var(--steps)) 100%;
+  animation: home-steps 760ms steps(var(--steps)) infinite;
 }
 
-@keyframes home-hop {
-  0%,
-  100% {
-    transform: scale(1.06, 0.92);
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
-  }
-  50% {
-    transform: translateY(-22%) scale(0.98, 1.03);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+@keyframes home-steps {
+  to {
+    background-position-x: calc(var(--tall) * var(--wide) * var(--steps) * -1);
   }
 }
 
@@ -429,50 +438,58 @@
     html:not([data-motion-paused]) .home-crossing-pencil {
       animation:
         home-steps-8 900ms steps(8) infinite,
-        home-cross-pencil linear both;
+        home-cross linear both;
       animation-timeline: auto, view();
     }
 
     html:not([data-motion-paused]) .home-crossing-dog {
       animation:
         home-steps-12 560ms steps(12) infinite,
-        home-cross-dog linear both;
+        home-cross linear both;
       animation-timeline: auto, view();
     }
 
-    html:not([data-motion-paused]) .home-crossing-hopper {
+    html:not([data-motion-paused]) .home-crossing-walker {
       animation:
-        home-hop 640ms infinite,
-        home-cross-hopper linear both;
+        home-steps 760ms steps(var(--steps)) infinite,
+        home-cross linear both;
       animation-timeline: auto, view();
+    }
+
+    .home-crossing-pencil {
+      --from: 30%;
+      --to: 82%;
+    }
+
+    .home-crossing-dog {
+      --from: -12%;
+      --to: 64%;
+    }
+
+    /* With a third, they cross in a row, each with room to walk. */
+    .home-crossing:has(.home-crossing-walker) .home-crossing-pencil {
+      --from: 40%;
+      --to: 92%;
+    }
+
+    .home-crossing-walker {
+      --from: 14%;
+      --to: 68%;
+    }
+
+    .home-crossing:has(.home-crossing-walker) .home-crossing-dog {
+      --from: -14%;
+      --to: 36%;
     }
   }
 }
 
-@keyframes home-cross-hopper {
+@keyframes home-cross {
   from {
-    left: 8%;
+    left: var(--from);
   }
   to {
-    left: 62%;
-  }
-}
-
-@keyframes home-cross-pencil {
-  from {
-    left: 30%;
-  }
-  to {
-    left: 82%;
-  }
-}
-
-@keyframes home-cross-dog {
-  from {
-    left: -12%;
-  }
-  to {
-    left: 64%;
+    left: var(--to);
   }
 }
 
@@ -630,33 +647,17 @@
   }
 
   /* Hung up instead of standing, as the robot comes next. */
-  .home-signs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
+  .home-sign-post {
+    margin-bottom: 0;
+    padding-bottom: 0;
   }
 
-  .home-signs li {
-    padding: 0;
-  }
-
-  /* A third by itself goes in the middle, no bigger than the others. */
-  .home-signs li:nth-child(odd):last-child {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: calc(50% - 0.45rem);
-  }
-
-  .home-signs li::before {
+  .home-sign-post::before {
     content: none;
   }
 
-  .home-sign {
-    padding-inline: 0.75rem;
-    font-size: 0.95rem;
-  }
-
   .home-hero .home-robot {
-    width: min(72%, 19rem);
+    --wide: min(72%, 19rem);
     justify-self: center;
     margin-left: -4rem;
   }

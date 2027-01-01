@@ -15,12 +15,12 @@ const steps = [
     title: "Mess with everybody",
     text: "Make them pick up, skip their turn or swap hands with them. And when they come for you, shout Haikona!",
     label:
-      "The pig plays a +2 on you, and a Haikona! card stops it. You don’t pick up anything.",
+      "You have to pick up 6 cards, and a Haikona! card stops it. You don’t pick up anything.",
   },
   {
     clip: "flip",
     title: "Fight for it",
-    text: "Some cards flip the whole table over into a minigame. Win it and you throw away half your hand. Come last and you pick up 2.",
+    text: "Some cards flip the whole table over into a minigame. Win it and you throw away a third of your hand. Come last and you pick up 2.",
     label:
       "An Everybody card is played. The cards fly off and the table turns over into an arena.",
   },
