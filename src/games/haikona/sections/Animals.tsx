@@ -1,13 +1,42 @@
 import { useState, type CSSProperties } from "react";
 import { animals, looks, outfitsEach, type AnimalId } from "../data/facts.ts";
-import { AnimalPicture, CardPicture, Heading, Rim } from "../kit.tsx";
+import { usePictureSwap } from "../../../components/use-picture-swap.ts";
+import { useInView } from "../../../platform/use-in-view.ts";
+import {
+  animalFile,
+  AnimalPicture,
+  CardPicture,
+  Heading,
+  Rim,
+} from "../kit.tsx";
 import "./animals.css";
+
+type Dressed = `${AnimalId}-${number}`;
+const parts = (key: Dressed) => {
+  const [id, outfit] = key.split("-");
+  return [id as AnimalId, Number(outfit)] as const;
+};
 
 /** The ten animals, one at a time on the table, with something to try on. */
 export function Animals() {
   const [chosen, setChosen] = useState<AnimalId>("raccoon");
   const [outfit, setOutfit] = useState(1);
-  const animal = animals.find((entry) => entry.id === chosen)!;
+  const [stage, near] = useInView<HTMLDivElement>({ rootMargin: "600px 0px" });
+  // Next is either more for this one to wear, or another in the same outfit.
+  const shown = usePictureSwap<Dressed>(
+    `${chosen}-${outfit}`,
+    (key) => ({ src: animalFile(...parts(key)) }),
+    [
+      ...animals.map(({ id }): Dressed => `${id}-${outfit}`),
+      ...Array.from(
+        { length: outfitsEach + 1 },
+        (_, i): Dressed => `${chosen}-${i}`,
+      ),
+    ],
+    near,
+  );
+  const [id, wearing] = parts(shown);
+  const animal = animals.find((entry) => entry.id === id)!;
 
   return (
     <section
@@ -27,13 +56,14 @@ export function Animals() {
           className="hk-animals-screen"
           style={{ "--back": animal.back } as CSSProperties}
         >
-          <div className="hk-animals-stage">
+          <div ref={stage} className="hk-animals-stage">
             <span className="hk-animals-table" aria-hidden="true" />
             <AnimalPicture
-              key={`${chosen}-${outfit}`}
-              animal={chosen}
-              outfit={outfit}
-              alt={`The ${animal.name.toLowerCase()}${outfit ? ", dressed up" : ""}`}
+              key={shown}
+              animal={id}
+              outfit={wearing}
+              alt={`The ${animal.name.toLowerCase()}${wearing ? ", dressed up" : ""}`}
+              ready={near}
               className="hk-animal-arrives"
             />
             <button

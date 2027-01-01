@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { isMobile, watchErrors } from "../support/page.ts";
 
 // Haikona!, in the build with the feature toggle on (`build:unreleased`). When
@@ -100,6 +100,51 @@ test("an animal can be chosen and dressed up", async ({ page }) => {
   const wearing = await shown.getAttribute("src");
   await animals.getByRole("button", { name: "Try something else on" }).click();
   await expect(shown).not.toHaveAttribute("src", wearing!);
+});
+
+/** Presses something, and counts the frames in which its picture is missing. */
+const gaps = (page: Page, picture: string, press: string) =>
+  page.evaluate(
+    async ([picture, press]) => {
+      const shown = () => document.querySelector<HTMLImageElement>(picture!)!;
+      const before = shown().currentSrc;
+      document.querySelector<HTMLElement>(press!)!.click();
+      const until = performance.now() + 4000;
+      let missing = 0;
+      while (shown().currentSrc === before || !shown().complete) {
+        if (!shown().naturalWidth) missing++;
+        if (performance.now() > until) return "it never changed";
+        await new Promise(requestAnimationFrame);
+      }
+      return missing;
+    },
+    [picture, press],
+  );
+
+test("an animal stays until the next one can be drawn", async ({
+  page,
+}) => {
+  // On a slow connection, pressed before the next pictures are there.
+  await page.route("**/*.webp", async (route) => {
+    await new Promise((done) => setTimeout(done, 400));
+    await route.continue();
+  });
+  await page.goto(path);
+  for (const [picture, press] of [
+    [".hk-animals-stage img", "#animals label:nth-of-type(3) input"],
+    [".hk-animals-stage img", ".hk-animals-stage button"],
+  ] as const) {
+    await page.locator(picture).scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        page
+          .locator(picture)
+          .evaluate((one) => (one as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    expect(await gaps(page, picture, press)).toBe(0);
+    expect(await gaps(page, picture, press.replace("(3)", "(4)"))).toBe(0);
+  }
 });
 
 test("every picture in the gallery is there", async ({ page }) => {

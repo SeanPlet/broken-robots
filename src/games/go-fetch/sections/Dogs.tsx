@@ -1,8 +1,13 @@
 import { useId, useState } from "react";
 import { dogs, metres, type DogId } from "../data/facts.ts";
 import { Heading, Hill, Icon } from "../kit.tsx";
-import { SittingDog } from "../SittingDog.tsx";
+import { dogPicture, SittingDog } from "../SittingDog.tsx";
+import { usePictureSwap } from "../../../components/use-picture-swap.ts";
+import { useInView } from "../../../platform/use-in-view.ts";
 import "./dogs.css";
+
+const dogIds = dogs.map((dog) => dog.id);
+const sizes = "24rem";
 
 const base = import.meta.env.BASE_URL;
 const pictures = import.meta.glob<string>("../media/dogs/*-320.webp", {
@@ -16,7 +21,16 @@ export function Dogs() {
   const [names, setNames] = useState<Partial<Record<DogId, string>>>({});
   const nameId = useId();
   const dog = dogs.find((entry) => entry.id === chosen)!;
-  const called = names[chosen]?.trim() || dog.suggestion;
+  const [yard, near] = useInView<HTMLDivElement>({ rootMargin: "600px 0px" });
+  const sitting = usePictureSwap(
+    chosen,
+    (id) => dogPicture(id, sizes),
+    dogIds,
+    near,
+  );
+  const called =
+    names[sitting]?.trim() ||
+    dogs.find((entry) => entry.id === sitting)!.suggestion;
 
   return (
     <section
@@ -69,7 +83,7 @@ export function Dogs() {
             ))}
           </fieldset>
 
-          <div className="gf-dogs-yard">
+          <div ref={yard} className="gf-dogs-yard">
             <div className="gf-yard">
               <img
                 className="gf-yard-picture"
@@ -82,11 +96,11 @@ export function Dogs() {
                 loading="lazy"
               />
               <SittingDog
-                key={chosen}
-                id={chosen}
+                key={sitting}
+                id={sitting}
                 name={called}
-
-                sizes="24rem"
+                sizes={sizes}
+                ready={near}
                 className="gf-dog-arrives"
               />
             </div>

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { isMobile, watchErrors } from "./support/page.ts";
 
 const path = "/go-fetch/";
@@ -216,6 +216,49 @@ test("a dog changes its clothes", async ({ page }) => {
   await expect(corgi.locator("img")).toHaveAttribute("alt", /hero cape/);
   await corgi.click();
   await expect(corgi.locator("img")).toHaveAttribute("alt", /party hat/);
+});
+
+/** Presses something, and counts the frames in which its picture is missing. */
+const gaps = (page: Page, picture: string, press: string) =>
+  page.evaluate(
+    async ([picture, press]) => {
+      const shown = () => document.querySelector<HTMLImageElement>(picture!)!;
+      const before = shown().currentSrc;
+      document.querySelector<HTMLElement>(press!)!.click();
+      const until = performance.now() + 4000;
+      let missing = 0;
+      while (shown().currentSrc === before || !shown().complete) {
+        if (!shown().naturalWidth) missing++;
+        if (performance.now() > until) return "it never changed";
+        await new Promise(requestAnimationFrame);
+      }
+      return missing;
+    },
+    [picture, press],
+  );
+
+test("a dog stays until the next one can be drawn", async ({ page }) => {
+  // On a slow connection, pressed before the next pictures are there.
+  await page.route("**/*.webp", async (route) => {
+    await new Promise((done) => setTimeout(done, 400));
+    await route.continue();
+  });
+  await page.goto(path);
+  for (const [picture, press] of [
+    ["#dogs .sitting-dog > img", "#dogs label:nth-of-type(3) input"],
+    [".gf-pack li:nth-child(2) img", ".gf-pack li:nth-child(2) button"],
+  ] as const) {
+    await page.locator(picture).scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        page
+          .locator(picture)
+          .evaluate((one) => (one as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    expect(await gaps(page, picture, press)).toBe(0);
+    expect(await gaps(page, picture, press.replace("(3)", "(4)"))).toBe(0);
+  }
 });
 
 test("the film and the screenshots open, and the press kit is there", async ({

@@ -100,14 +100,15 @@
   translate: 0 -50%;
 }
 
+/* It is there from the first frame: fading in would leave the yard empty. */
 .gf-dog-arrives > img {
+  transform-origin: 50% 96%;
   animation: gf-dog-arrives 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 @keyframes gf-dog-arrives {
   from {
-    transform: translateY(6%) scale(0.94);
-    opacity: 0;
+    transform: scale(1.05, 0.9);
   }
 }
 

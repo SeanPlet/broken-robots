@@ -79,27 +79,34 @@ const animalFiles = import.meta.glob<string>("./media/animals/*.webp", {
   import: "default",
 });
 
+/** Where that picture is. */
+export const animalFile = (animal: string, outfit = 0) =>
+  animalFiles[`./media/animals/${animal}-${outfit}.webp`]!;
+
 /** An animal as it is (0) or in one of its outfits. */
 export function AnimalPicture({
   animal,
   outfit = 0,
   className = "",
   alt = "",
+  ready = false,
 }: {
   animal: string;
   outfit?: number;
   className?: string;
   alt?: string;
+  /** It is there already: draw it at once. */
+  ready?: boolean;
 }) {
   return (
     <img
       className={`hk-animal ${className}`}
-      src={animalFiles[`./media/animals/${animal}-${outfit}.webp`]}
+      src={animalFile(animal, outfit)}
       alt={alt}
       width="480"
       height="651"
       loading="lazy"
-      decoding="async"
+      decoding={ready ? "sync" : "async"}
       draggable={false}
     />
   );

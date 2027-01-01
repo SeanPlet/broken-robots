@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { h264, av1, LoopVideo } from "../../components/LoopVideo.tsx";
+import type { Picture } from "../../components/use-picture-swap.ts";
 import type { DogId } from "./data/facts.ts";
 import places from "./data/sitting-dogs.json";
 import heart from "./assets/icons/icon-heart.webp";
@@ -36,6 +37,18 @@ const within = (box: Box, outer: Box): CSSProperties => ({
   height: `${(box.height / outer.height) * 100}%`,
 });
 
+/** Its picture, until the loop plays. */
+export function dogPicture(id: DogId, sizes: string): Picture {
+  const { dog } = placeOf(id);
+  const wide = (height: number) =>
+    `${Math.round((height * dog.width) / dog.height)}w`;
+  return {
+    src: file(`${id}-640.webp`)!,
+    srcSet: `${file(`${id}-320.webp`)} ${wide(320)}, ${file(`${id}-640.webp`)} ${wide(640)}`,
+    sizes,
+  };
+}
+
 /**
  * The dog. It is a button: anybody can stroke it, with a keyboard too. Its
  * picture shows until the loop plays, and stays for reduced motion.
@@ -46,6 +59,7 @@ export function SittingDog({
   className = "",
   sizes,
   eager = false,
+  ready = false,
 }: {
   id: DogId;
   /** What it is called, for the button. */
@@ -54,6 +68,8 @@ export function SittingDog({
   sizes: string;
   /** For the first screen: the picture loads with the page. */
   eager?: boolean;
+  /** Its picture is there already: draw it at once. */
+  ready?: boolean;
 }) {
   const { dog, loop } = placeOf(id);
   const [playing, setPlaying] = useState(false);
@@ -68,8 +84,6 @@ export function SittingDog({
     ]);
   }
 
-  const wide = (height: number) =>
-    `${Math.round((height * dog.width) / dog.height)}w`;
   return (
     <button
       type="button"
@@ -79,15 +93,13 @@ export function SittingDog({
       onClick={stroke}
     >
       <img
-        src={file(`${id}-640.webp`)}
-        srcSet={`${file(`${id}-320.webp`)} ${wide(320)}, ${file(`${id}-640.webp`)} ${wide(640)}`}
-        sizes={sizes}
+        {...dogPicture(id, sizes)}
         width={dog.width}
         height={dog.height}
         alt=""
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : undefined}
-        decoding="async"
+        decoding={ready ? "sync" : "async"}
         draggable={false}
       />
       <span

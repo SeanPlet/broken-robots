@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Reveal } from "../../../components/Reveal.tsx";
+import { usePictureSwap } from "../../../components/use-picture-swap.ts";
+import { useInView } from "../../../platform/use-in-view.ts";
 import { facts } from "../data/facts.ts";
 import { Heading, Hill, Icon } from "../kit.tsx";
 import "./looks.css";
@@ -34,9 +36,46 @@ const groups = [
   ["icon-home", facts.looks.home, "yard decorations"],
 ] as const;
 
-/** The pack, dressed up. Pressing a dog changes its clothes. */
+type Clothes = "first" | "other";
+const sets: readonly Clothes[] = ["first", "other"];
+
+/** One dog. Pressing it changes its clothes. */
+function Dressed({ index, near }: { index: number; near: boolean }) {
+  const [breed, first, other] = pack[index]!;
+  const [wanted, setWanted] = useState<Clothes>("first");
+  const picture = (set: Clothes) => {
+    const number = set === "other" ? index + pack.length : index;
+    return {
+      src: look(number, 280)!,
+      srcSet: `${look(number, 280)} 280w, ${look(number, 560)} 560w`,
+      sizes: "(max-width: 48rem) 44vw, 15rem",
+    };
+  };
+  const wearing = usePictureSwap(wanted, picture, sets, near);
+  return (
+    <button
+      type="button"
+      onClick={() => setWanted((now) => (now === "first" ? "other" : "first"))}
+    >
+      <img
+        key={wearing}
+        {...picture(wearing)}
+        width="280"
+        height="344"
+        alt={`The ${breed} wearing ${wearing === "other" ? other : first}`}
+        loading="lazy"
+        decoding={near ? "sync" : "async"}
+      />
+      <span className="visually-hidden">. Change clothes</span>
+    </button>
+  );
+}
+
+/** The pack, dressed up. */
 export function Looks() {
-  const [second, setSecond] = useState<boolean[]>(pack.map(() => false));
+  const [dogs, near] = useInView<HTMLUListElement>({
+    rootMargin: "600px 0px",
+  });
   return (
     <section
       id="looks"
@@ -50,35 +89,12 @@ export function Looks() {
           Dress your dogs up in hats, capes, jumpers and scarves. Pick a dog to
           see another outfit.
         </Heading>
-        <ul className="gf-pack">
-          {pack.map(([breed, first, other], index) => {
-            const number = second[index] ? index + 6 : index;
-            return (
-              <Reveal as="li" key={breed} delay={index * 60}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSecond((all) =>
-                      all.map((value, at) => (at === index ? !value : value)),
-                    )
-                  }
-                >
-                  <img
-                    key={number}
-                    src={look(number, 280)}
-                    srcSet={`${look(number, 280)} 280w, ${look(number, 560)} 560w`}
-                    sizes="(max-width: 48rem) 44vw, 15rem"
-                    width="280"
-                    height="344"
-                    alt={`The ${breed} wearing ${second[index] ? other : first}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="visually-hidden">. Change clothes</span>
-                </button>
-              </Reveal>
-            );
-          })}
+        <ul ref={dogs} className="gf-pack">
+          {pack.map(([breed], index) => (
+            <Reveal as="li" key={breed} delay={index * 60}>
+              <Dressed index={index} near={near} />
+            </Reveal>
+          ))}
         </ul>
         <div className="gf-looks-shop gf-panel">
           <ul>
